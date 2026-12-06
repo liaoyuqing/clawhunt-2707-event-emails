@@ -1,0 +1,9 @@
+# 模板统一 LF：Windows 的 git 默认 autocrlf 会把 .txt 转成 CRLF，
+# 导致纯文本邮件在部分客户端里多出空行，也让校验用例在干净 clone 上误报。
+* text=auto eol=lf
+*.png binary
+*.html text eol=lf
+*.txt text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
