@@ -19,5 +19,11 @@ CASE neg-6-real-phone  exit=1  RED_AS_EXPECTED
 CASE neg-7-drop-member-invite  exit=1  RED_AS_EXPECTED
   scenario: 删掉会员专享邀请变体，3 种活动类型的覆盖应立刻缺格
   FAIL  AC-整体：3 种活动类型都有对应邀请变体  -> 活动类型 member 没有对应邀请变体
+CASE neg-8-unescaped-html  exit=1  RED_AS_EXPECTED
+  scenario: 把 escapeHtml 的尖括号转义改回原样，注入用例应立刻变红
+  FAIL  安全：escapeHtml 转义 & < > " ' 五个字符  -> 输出仍含裸 <
+CASE neg-9-open-protocol  exit=1  RED_AS_EXPECTED
+  scenario: 拆掉 safeUrl 的 https 协议闸门，javascript: 与 data: 应被放行并让用例变红
+  FAIL  安全：safeUrl 拒绝 javascript: 与 data: 协议  -> safeUrl 放行了 javascript:alert(1)
 
-SUMMARY negative=7 red=7 unexpected_green=0
+SUMMARY negative=9 red=9 unexpected_green=0

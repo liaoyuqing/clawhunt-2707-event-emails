@@ -86,6 +86,32 @@
         }
       ],
       "expect_fail": "3 种活动类型都有对应邀请变体"
+    },
+    {
+      "id": "neg-8-unescaped-html",
+      "desc": "把 escapeHtml 的尖括号转义改回原样，注入用例应立刻变红",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": ".replace(/</g, '&lt;')",
+          "to": ".replace(/</g, '<')"
+        }
+      ],
+      "expect_fail": "escapeHtml 转义"
+    },
+    {
+      "id": "neg-9-open-protocol",
+      "desc": "拆掉 safeUrl 的 https 协议闸门，javascript: 与 data: 应被放行并让用例变红",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);",
+          "to": "if (false) throw new Error('URL 协议不允许: ' + u.protocol);"
+        }
+      ],
+      "expect_fail": "safeUrl 拒绝 javascript"
     }
   ]
 }

@@ -58,7 +58,7 @@ npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：7 条篡改，要求逐条变红
+npm run negative     # 反向对照：9 条篡改，要求逐条变红
 ```
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
@@ -127,8 +127,10 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 | 5 | 往模板里塞一个清单里没有的变量标记 | AC4 变量标记与清单双向对应 |
 | 6 | 塞入真实手机号 `13800001234` | AC5 不含真实联系方式 |
 | 7 | 删掉 `invite-member` 变体 | AC-整体：3 种活动类型都有邀请变体 |
+| 8 | 把 `escapeHtml` 的 `<` 转义改回原样 | 安全：转义五字符 |
+| 9 | 拆掉 `safeUrl` 的 https 闸门 | 安全：拒绝 `javascript:` 与 `data:` |
 
-实测输出见 `docs/checks/negative.log`：7 条全部按预期变红（`red=7 unexpected_green=0`）。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
+实测输出见 `docs/checks/negative.log`：9 条全部按预期变红（`red=9 unexpected_green=0）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，证明安全用例盯的是真实注入层，不是清单字段。。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
 
 ## 10. 截图索引
 

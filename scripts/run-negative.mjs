@@ -26,6 +26,9 @@ function apply(manifest, mutations) {
       v.variables.push(m.value);
     } else if (m.op === 'set_variable_sample') {
       v.variables.find((x) => x.name === m.name).sample = m.value;
+    } else if (m.op === 'replace_in_file') {
+      // 文件级改动：用于证明安全用例能抓住未转义的渲染实现
+      continue;
     } else {
       throw new Error('未知改动 op=' + m.op);
     }
@@ -47,7 +50,16 @@ for (const c of specs.cases) {
     filter: (p) => !p.includes('node_modules') && !p.includes('.git') && !p.includes('screenshots') && !p.includes('rendered'),
   });
   const target = join(dir, 'templates', 'manifest.json');
-  writeFileSync(target, JSON.stringify(apply(clone(), c.mutate), null, 2) + '\n', 'utf8');
+  const nextManifest = apply(clone(), c.mutate);
+  writeFileSync(target, JSON.stringify(nextManifest, null, 2) + '\n', 'utf8');
+  // 文件级改动：把副本里的实现改坏，验证对应用例确实会红
+  for (const m of c.mutate) {
+    if (m.op !== 'replace_in_file') continue;
+    const file = join(dir, m.file);
+    const src = readFileSync(file, 'utf8');
+    if (!src.includes(m.from)) throw new Error(c.id + ' 找不到待篡改片段: ' + m.from);
+    writeFileSync(file, src.split(m.from).join(m.to), 'utf8');
+  }
   const r = spawnSync(process.execPath, [join(dir, 'scripts', 'check.mjs')], { cwd: dir, encoding: 'utf8' });
   const hit = (r.stdout || '').split(/\r?\n/).find((l) => l.startsWith('FAIL') && l.includes(c.expect_fail));
   const verdict = r.status !== 0 && hit ? 'RED_AS_EXPECTED' : 'STILL_GREEN_BAD';
