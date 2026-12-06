@@ -82,7 +82,8 @@
       "preheader": "时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。",
       "primary_button": "立即报名",
       "trigger": {
-        "event": "invite_issued",
+        "event": "signup_state",
+        "to": "invited",
         "condition": "活动运营方确认名单后 invitation.status 变为 issued（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）"
       },
       "timing": "名单确认后 T-14d 起分批发送；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封",
@@ -191,7 +192,8 @@
       "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
       "primary_button": "会员通道报名",
       "trigger": {
-        "event": "invite_issued",
+        "event": "signup_state",
+        "to": "invited",
         "condition": "活动运营方确认名单后 invitation.status 变为 issued 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过"
       },
       "timing": "名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
@@ -302,7 +304,8 @@
       "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
       "primary_button": "提交申请",
       "trigger": {
-        "event": "invite_issued",
+        "event": "signup_state",
+        "to": "invited",
         "condition": "活动运营方确认名单后 invitation.status 变为 issued 且 invitation.access_mode 为 invite_only"
       },
       "timing": "名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒",
@@ -384,7 +387,8 @@
       "preheader": "签到二维码已生成，可加入日历。",
       "primary_button": "加入日历",
       "trigger": {
-        "event": "signup_state_changed",
+        "event": "signup_state",
+        "to": "confirmed",
         "condition": "signup_state 由 pending 或 waitlisted 变为 confirmed"
       },
       "timing": "状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发",
@@ -486,7 +490,8 @@
       "preheader": "您的候补序号为 7，有空位会第一时间通知。",
       "primary_button": "确认继续候补",
       "trigger": {
-        "event": "signup_state_changed",
+        "event": "signup_state",
+        "to": "waitlisted",
         "condition": "signup_state 由 pending 变为 waitlisted（名额已满时写入 waitlist_no）"
       },
       "timing": "状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板",
@@ -568,7 +573,8 @@
       "preheader": "我们会在 2 个工作日内告知审核结果。",
       "primary_button": "查看申请状态",
       "trigger": {
-        "event": "signup_state_changed",
+        "event": "signup_state",
+        "to": "pending_review",
         "condition": "signup_state 由 draft 变为 pending_review（提交报名后进入待审核状态，三种活动类型通用；公开与会员活动仅在开启人工审核时出现）"
       },
       "timing": "提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板",
@@ -650,7 +656,8 @@
       "preheader": "本次席位已满，另一场活动仍可报名。",
       "primary_button": "浏览其他活动",
       "trigger": {
-        "event": "signup_state_changed",
+        "event": "signup_state",
+        "to": "rejected",
         "condition": "signup_state 由 submitted 或 pending_review 变为 rejected（人工审核未通过或名额不足，三种活动类型通用）"
       },
       "timing": "审核结论落库后 60 秒内发送；同一报名只发一次，不重复触达",
@@ -737,7 +744,8 @@
       "preheader": "签到开放时间与交通须知见正文，二维码在下方。",
       "primary_button": "查看签到码",
       "trigger": {
-        "event": "reminder_scheduled",
+        "event": "time_reached",
+        "to": "T-24h",
         "condition": "signup_state 为 confirmed 且距 event_start 恰好 24 小时（定时任务每小时扫描一次）"
       },
       "timing": "活动开始前 24 小时（T-24h），按活动开始时间倒推，误差不超过 15 分钟",
@@ -829,7 +837,8 @@
       "preheader": "会场已就绪，到场出示二维码即可签到。",
       "primary_button": "查看签到码",
       "trigger": {
-        "event": "reminder_scheduled",
+        "event": "time_reached",
+        "to": "T-2h",
         "condition": "signup_state 为 confirmed 且距 event_start 恰好 2 小时（定时任务每 15 分钟扫描一次）"
       },
       "timing": "活动开始前 2 小时（T-2h），误差不超过 10 分钟；未签到时不再补发",
@@ -920,7 +929,8 @@
       "preheader": "资料已上传，1 分钟问卷帮我们做得更好。",
       "primary_button": "下载资料",
       "trigger": {
-        "event": "event_ended",
+        "event": "event_status",
+        "to": "ended",
         "condition": "event.status 变为 ended 且该收件人的 attendance 为 checked_in"
       },
       "timing": "活动结束后次日 10:00 发送；未签到者不发，改走「未能到场」单独流程",

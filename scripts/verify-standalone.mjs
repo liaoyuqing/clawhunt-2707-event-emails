@@ -6,7 +6,7 @@ ok(man.length >= 9, '变体数不足');
 for (const v of man) {
   ok([...v.subject].length <= 25, v.id + ' 主题行 >25');
   ok([...v.preheader].length <= 40, v.id + ' 预览 >40');
-  ok(v.trigger && v.trigger.event && v.trigger.condition && v.timing, v.id + ' 缺触发/时机');
+  ok(v.trigger && v.trigger.event && v.trigger.to && v.trigger.condition && v.timing, v.id + ' 缺触发/时机');
   const t = readFileSync(D + v.id + '.html', 'utf8') + readFileSync(D + v.id + '.txt', 'utf8');
   const used = [...new Set([...t.matchAll(/\{\{([a-z0-9_]+)\}\}/g)].map((m) => m[1]))].sort();
   ok(JSON.stringify(used) === JSON.stringify(v.variables.map((x) => x.name).sort()), v.id + ' 变量清单不一致');

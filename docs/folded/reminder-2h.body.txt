@@ -1,0 +1,89 @@
+<body style="·">
+<div style="·">会场已就绪，到场出示二维码即可签到。</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td align="center" style="·">
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td class="px" style="·">
+{{org_name}}<span style="·">&nbsp;|&nbsp;</span><span style="·">开始前提醒 &middot; 2 小时</span>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="·">2 小时后开始</td>
+</tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<h1 class="h1" style="·">{{recipient_name}}，两小时后见</h1>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{event_name}} &middot; {{event_datetime}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td width="88" valign="top" style="·">到场</td>
+<td valign="top" style="·">{{arrival_note}}</td>
+</tr>
+<tr>
+<tr>
+<td width="88" valign="top" style="·">交通</td>
+<td valign="top" style="·">{{transport_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">签到</td>
+<td valign="top" style="·">{{checkin_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">座位</td>
+<td valign="top" style="·">{{seat_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">票号</td>
+<td valign="top" style="·">{{ticket_no}}</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" align="center" style="·">
+<tr>
+<td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{checkin_qr_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">查看签到码</center></v:roundrect><![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{checkin_qr_url}}" style="·">查看签到码</a><!--<![endif]-->
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{event_venue}} 已按报名名单准备好席位，凭票号即可入场。</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="·">&nbsp;</td></tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{contact_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
+<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<span style="·">&nbsp;|&nbsp;</span>
+<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>

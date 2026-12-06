@@ -21,6 +21,14 @@ export const escapeHtml = (s) => String(s)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
+// 属性上下文专用：URL 变量只会落在 href / src / action 这类属性里，单引号也必须转成数字实体，
+// 否则属性若被写成单引号或无引号形式，&#39; 在某些解析器里会被还原成 ' 而逃逸出属性。
+export const escapeAttr = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#x27;');
 
 // 主机白名单只从环境变量注入，代码里不留任何默认域名：
 //   EMAIL_HOST_POLICY       内联 JSON
@@ -164,9 +172,9 @@ function fill(template, vars, variant, opts) {
     }
     const raw = vars[name];
     if (isUrlVar(name)) {
-      if (opts.snapshot && SNAPSHOT_RELATIVE.has(name)) return escapeHtml(String(raw));
-      if (opts.strictUrl) return escapeHtml(safeUrl(raw, urlKind(name)));
-      return escapeHtml(safeUrlOrFallback(raw, variant, name));
+      if (opts.snapshot && SNAPSHOT_RELATIVE.has(name)) return escapeAttr(String(raw));
+      if (opts.strictUrl) return escapeAttr(safeUrl(raw, urlKind(name)));
+      return escapeAttr(safeUrlOrFallback(raw, variant, name));
     }
     return escapeHtml(raw);
   });

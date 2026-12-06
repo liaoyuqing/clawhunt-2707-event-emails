@@ -87,6 +87,11 @@ for (const f of files) {
     if (attr === 'src' && !imgHosts.has(host)) { add(f, at, '图片主机不在 image_hosts（' + value + '）'); continue; }
     if (attr === 'href' && !isAllowed(host)) add(f, at, '主机不在白名单（' + attr + ' 字段 ' + value + '）');
   }
+  // ①b 属性上下文：href / src / action 的取值必须被双引号包裹。
+  // 否则变量值即使转义过，也可能因属性无引号被空格或单引号截断（escapeAttr 已把 ' 转成 &#x27; 兜底）。
+  for (const m of html.matchAll(/\b(href|src|action)=([^"'][^\s>]*)/g)) {
+    add(f, lineOf(html, m.index), '属性值未被双引号包裹 ' + m[1] + '=' + m[2].slice(0, 40));
+  }
   // ② 禁内联事件属性 / 表单 / 脚本 / iframe
   for (const m of html.matchAll(/\son[a-z]+\s*=/gi)) add(f, lineOf(html, m.index), '内联事件 ' + m[0].trim());
   for (const m of html.matchAll(/<(form|script|iframe|object|embed)\b/gi)) add(f, lineOf(html, m.index), '禁用标签 ' + m[1]);
@@ -121,10 +126,10 @@ if (existsSync(manifestFile)) {
 if (P.ticketing.length === 0) console.log('NOTE ticketing=0：外部票务/直播主机需运营审批后追加到 EMAIL_HOST_POLICY(_FILE) 指向的清单');
 const hosts = [...seenHosts].sort().join(',');
 if (viol.length) {
-  console.log('FAIL audit templates=' + files.length + ' violations=' + viol.length + ' hosts=[' + hosts + ']');
+  console.log('FAIL audit templates=' + files.length + ' violations=' + viol.length + ' attrs_quoted=' + (viol.some((x) => x.includes('未被双引号包裹')) ? 'no' : 'yes') + ' hosts=[' + hosts + ']');
   for (const v of viol) console.log('  ' + v);
 } else {
-  console.log('OK audit templates=' + files.length + ' hrefs=' + hrefs + ' srcs=' + srcs + ' violations=0');
+  console.log('OK audit templates=' + files.length + ' hrefs=' + hrefs + ' srcs=' + srcs + ' attrs_quoted=yes violations=0');
   console.log('hosts=[' + hosts + '] policy static=' + P.static.length + ' parents=' + P.parents.join('|') + ' ticketing=' + P.ticketing.length + ' image=' + P.image_hosts.length + ' calendar=' + P.calendar_hosts.length);
 }
 process.exitCode = viol.length ? 1 : 0;

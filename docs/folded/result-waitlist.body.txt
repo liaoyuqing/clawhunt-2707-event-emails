@@ -1,0 +1,93 @@
+<body style="·">
+<div style="·">您的候补序号为 7，有空位会第一时间通知。</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td align="center" style="·">
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td class="px" style="·">
+{{org_name}}<span style="·">&nbsp;|&nbsp;</span><span style="·">报名结果</span>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="·">候补中</td>
+</tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<h1 class="h1" style="·">{{recipient_name}}，您已进入候补</h1>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{event_name}} &middot; {{event_datetime}}</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="·">
+<tr>
+<td align="center" style="·">
+<div style="·">您的候补序号</div>
+<div style="·">{{waitlist_no}}</div>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{queue_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td width="88" valign="top" style="·">最晚通知</td>
+<td valign="top" style="·">{{notice_window}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">确认时限</td>
+<td valign="top" style="·">{{confirm_deadline}}</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" align="center" style="·">
+<tr>
+<td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{status_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">确认继续候补</center></v:roundrect><![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{status_url}}" style="·">确认继续候补</a><!--<![endif]-->
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<a rel="noopener noreferrer" href="{{status_url}}" style="·">查看我的报名状态</a>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="·">&nbsp;</td></tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{contact_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
+<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<span style="·">&nbsp;|&nbsp;</span>
+<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>

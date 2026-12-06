@@ -177,8 +177,8 @@
         {
           "op": "replace_in_file",
           "file": "scripts/render.mjs",
-          "from": "return escapeHtml(safeUrlOrFallback(raw, variant, name));",
-          "to": "return escapeHtml('');"
+          "from": "return escapeAttr(safeUrlOrFallback(raw, variant, name));",
+          "to": "return escapeAttr('');"
         }
       ],
       "expect_fail": "未登记主机的链接回落到 fallback"

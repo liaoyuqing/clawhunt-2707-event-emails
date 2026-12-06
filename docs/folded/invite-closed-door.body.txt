@@ -1,0 +1,85 @@
+<body style="·">
+<div style="·">限邀约制，需提交申请，审核通过后告知地点。</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td align="center" style="·">
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td class="px" style="·">
+{{org_name}}<span style="·">&nbsp;|&nbsp;</span><span style="·">闭门会</span>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<h1 class="h1" style="·">{{recipient_name}}，{{event_name}} 闭门会邀请</h1>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">限邀约制，需提交申请</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td width="88" valign="top" style="·">席位</td>
+<td valign="top" style="·">{{seat_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">参会范围</td>
+<td valign="top" style="·">{{audience_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">地点</td>
+<td valign="top" style="·">{{location_disclosure_note}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">申请截止</td>
+<td valign="top" style="·">{{application_deadline}}</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">本场为小范围闭门交流，席位有限。提交申请后由活动组人工审核，结果以邮件告知。</td>
+</tr>
+<tr>
+<td class="px" style="·">审核时长：{{review_window}}</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" align="center" style="·">
+<tr>
+<td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{application_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">提交申请</center></v:roundrect><![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{application_url}}" style="·">提交申请</a><!--<![endif]-->
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">先了解会员空间（虚构）</a>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="·">&nbsp;</td></tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{contact_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
+<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<span style="·">&nbsp;|&nbsp;</span>
+<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>

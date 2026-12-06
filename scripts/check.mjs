@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, safeUrl, safeUrlOrFallback, renderVariant, ALLOWED_HOSTS, IMAGE_HOSTS, CALENDAR_HOSTS, HOST_POLICY, isAllowedHost, preheaderOf, reversePreheaderStyle } from './render.mjs';
+import { escapeHtml, escapeAttr, safeUrl, safeUrlOrFallback, renderVariant, ALLOWED_HOSTS, IMAGE_HOSTS, CALENDAR_HOSTS, HOST_POLICY, isAllowedHost, preheaderOf, reversePreheaderStyle } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -201,6 +201,38 @@ test('安全：escapeHtml 转义 & < > " \' 五个字符', () => {
   assert(!out.includes('"'), '输出仍含裸双引号');
   assert(out.includes('&lt;img'), '未转义 <');
   return 'escaped=' + out.length + 'B';
+});
+
+test('安全：属性上下文用 escapeAttr，单引号转成数字实体 &#x27;（不留给单引号属性）', () => {
+  const out = escapeAttr("a'b\"c<d>&e");
+  assert(!out.includes("'"), '输出仍含裸单引号');
+  assert(!out.includes('"'), '输出仍含裸双引号');
+  assert(out.includes('&#x27;'), '未把单引号转成 &#x27;');
+  assert(out.includes('&amp;') && out.includes('&lt;'), '基础转义丢失');
+  return 'attr_escaped=' + out.length + 'B';
+});
+
+test('安全：渲染后的 href / src 值里注入单引号也逃不出属性（URL 变量走 escapeAttr）', () => {
+  const v = variants.find((x) => x.id === 'result-confirmed');
+  const vars = {};
+  for (const x of v.variables) vars[x.name] = x.sample;
+  // 用一个合法 https 主机但路径里带单引号与双引号，模拟上游拼接
+  vars.checkin_qr_url = "https://events.example.com/qr.png?a=1'b\"c";
+  const html = renderVariant('result-confirmed', vars, { snapshot: true }).html;
+  assert(!/src="[^"]*'/.test(html), 'src 属性里出现裸单引号');
+  assert(html.includes('&#x27;') || !html.includes("a=1'"), '单引号未被转义');
+  return "src quote-safe, escaped entities present";
+});
+
+test('安全：静态审计断言——所有 href / src / action 取值都被双引号包裹', () => {
+  let bad = 0;
+  const rows = [];
+  for (const f of readdirSync(join(ROOT, 'templates')).filter((x) => x.endsWith('.html')).sort()) {
+    const html = readFileSync(join(ROOT, 'templates', f), 'utf8');
+    for (const m of html.matchAll(/\b(href|src|action)=([^"'][^\s>]*)/g)) { bad += 1; rows.push(f + ' ' + m[1] + '=' + m[2].slice(0, 30)); }
+  }
+  assert(bad === 0, '未被双引号包裹的属性 ' + bad + ' 处：' + rows.slice(0, 5).join(' | '));
+  return 'attrs_quoted=yes templates=' + readdirSync(join(ROOT, 'templates')).filter((x) => x.endsWith('.html')).length;
 });
 
 test('安全：safeUrl 拒绝 javascript: / data: / vbscript: / 相对路径 / http: 五种输入', () => {
@@ -468,10 +500,11 @@ test('AC4：每个变体都有预览文本且不超过 40 字', () => {
 test('AC4：每个变体都写明触发事件与发送时机', () => {
   for (const v of variants) {
     assert(v.trigger && typeof v.trigger.event === 'string' && v.trigger.event.length > 0, v.id + ' 缺少触发事件');
+    assert(typeof v.trigger.to === 'string' && v.trigger.to.length > 0, v.id + ' 缺少触发事件的目标值（字段 → 目标值）');
     assert(v.trigger.condition && v.trigger.condition.length > 8, v.id + ' 触发条件过于简略');
     assert(typeof v.timing === 'string' && v.timing.length > 8, v.id + ' 缺少发送时机');
   }
-  return 'variants=' + variants.length;
+  return variants.map((v) => v.id + '=' + v.trigger.event + '→' + v.trigger.to).slice(0, 4).join(' ') + ' … ' + variants.length + ' 条';
 });
 
 test('AC4：每个变体的变量清单非空且字段完整', () => {

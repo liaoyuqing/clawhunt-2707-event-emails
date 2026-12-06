@@ -39,7 +39,7 @@ vars += '约定：变量标记统一写作 ' + BT + '{{snake_case}}' + BT + '；
 vars += '## 汇总' + NL + NL;
 vars += '| 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |' + NL + '| --- | --- | --- | --- | --- | --- |' + NL;
 for (const v of m.variants) {
-  vars += '| ' + v.id + ' | ' + catLabel[v.category] + ' | ' + v.subject + ' | ' + v.variables.length + ' | ' + BT + v.trigger.event + BT + ' | ' + v.timing + ' |' + NL;
+  vars += '| ' + v.id + ' | ' + catLabel[v.category] + ' | ' + v.subject + ' | ' + v.variables.length + ' | ' + BT + v.trigger.event + ' → ' + v.trigger.to + BT + ' | ' + v.timing + ' |' + NL;
 }
 
 for (const v of m.variants) {
@@ -48,7 +48,7 @@ for (const v of m.variants) {
   vars += '- 主题行：' + v.subject + '（' + len(v.subject) + ' 字）' + NL;
   vars += '- 预览文本：' + v.preheader + '（' + len(v.preheader) + ' 字）' + NL;
   vars += '- 主按钮：' + v.primary_button + NL;
-  vars += '- 触发事件：' + BT + v.trigger.event + BT + NL;
+  vars += '- 触发事件：' + BT + v.trigger.event + ' → ' + v.trigger.to + BT + NL;
   vars += '- 触发条件：' + v.trigger.condition + NL;
   vars += '- 发送时机：' + v.timing + NL;
   vars += '- 适用活动类型：' + typeLabel(v) + NL + NL;

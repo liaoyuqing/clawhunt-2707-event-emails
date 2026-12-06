@@ -1,0 +1,116 @@
+<body style="·">
+<div style="·">会员席位提前 48 小时开放，登录会员账号即可锁定。</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td align="center" style="·">
+<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td class="px" style="·">
+<div style="·">会员专享</div>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+{{org_name}}<span style="·">&nbsp;|&nbsp;</span><span style="·">{{event_type_label}}</span><span style="·">&nbsp;|&nbsp;</span><span style="·">{{member_tier_label}}</span>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<h1 class="h1" style="·">{{member_org_name}}，{{event_name}} 会员席位已开放</h1>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">会员专享场次 &middot; {{event_datetime}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td width="88" valign="top" style="·">时间</td>
+<td valign="top" style="·">{{event_datetime}}</td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">地点</td>
+<td valign="top" style="·">{{event_venue}}<br><span style="·">{{event_address}}</span></td>
+</tr>
+<tr>
+<td width="88" valign="top" style="·">会员席位</td>
+<td valign="top" style="·">{{member_seat_note}}</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{member_priority_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">报名需登录会员账号，非会员将提示升级。</td>
+</tr>
+<tr>
+<td class="px" style="·">会员专享权益</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<span style="·"></span>{{benefit_1}}
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<span style="·"></span>{{benefit_2}}
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<span style="·"></span>{{benefit_3}}
+</td>
+</tr>
+<tr>
+<td class="px" style="·">会员企业可在 {{member_priority_window}} 内优先锁定席位，逾期转入公开报名。</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="·">
+<tr>
+<td style="·"><strong>会员价 0 元</strong>，非会员价 199 元；差额由会员权益抵扣，报名页自动核验会员等级。</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<table role="presentation" class="btn-table" cellpadding="0" cellspacing="0" border="0" align="center" style="·">
+<tr>
+<td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{member_signup_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">会员通道报名</center></v:roundrect><![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{member_signup_url}}" style="·">会员通道报名</a><!--<![endif]-->
+</td>
+</tr>
+</table>
+</td>
+</tr>
+<tr>
+<td class="px" align="center" style="·">
+<a rel="noopener noreferrer" href="{{member_signup_url}}" style="·">查看会员权益与报名细则</a>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="·">&nbsp;</td></tr></table>
+</td>
+</tr>
+<tr>
+<td class="px" style="·">{{contact_note}}</td>
+</tr>
+<tr>
+<td class="px" style="·">
+本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
+<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<span style="·">&nbsp;|&nbsp;</span>
+<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
