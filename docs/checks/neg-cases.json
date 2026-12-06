@@ -112,6 +112,20 @@
         }
       ],
       "expect_fail": "safeUrl 拒绝 javascript"
+    },
+    {
+      "id": "neg-10-result-scope",
+      "desc": "把 result-pending 的类型标注改回只写闭门会，「四态全类型」用例应立刻变红",
+      "expect_fail": "<四态> 报名结果对三种活动类型均适用",
+      "mutate": [
+        {
+          "op": "set_applicable_types",
+          "variant": "result-pending",
+          "value": [
+            "closed_door"
+          ]
+        }
+      ]
     }
   ]
 }

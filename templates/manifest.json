@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "locale": "zh-CN",
-  "updated_for": "【S4-BRAND-019】活动邮件四件套 · 9 个变体",
+  "updated_for": "【S4-BRAND-019】活动邮件四件套 · 10 个变体",
   "sender": {
     "brand": "示例会员空间（虚构）",
     "from_name": "示例会员空间 · 活动组",
@@ -557,8 +557,10 @@
       "title": "报名结果 · 申请已提交待审核",
       "category": "result",
       "result_kind": "pending_review",
-      "event_type": "closed_door",
+      "event_type": "public",
       "applicable_event_types": [
+        "public",
+        "member",
         "closed_door"
       ],
       "subject": "申请已提交｜示例产业沙龙（虚构）",
@@ -566,7 +568,7 @@
       "primary_button": "查看申请状态",
       "trigger": {
         "event": "signup_state_changed",
-        "condition": "signup_state 由 draft 变为 submitted（闭门会报名需人工审核）"
+        "condition": "signup_state 由 draft 变为 pending_review（提交报名后进入待审核状态，三种活动类型通用；公开与会员活动仅在开启人工审核时出现）"
       },
       "timing": "提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板",
       "variables": [
@@ -637,17 +639,18 @@
       "title": "报名结果 · 审核未通过（语气得体 + 其他活动推荐位）",
       "category": "result",
       "result_kind": "rejected",
-      "event_type": "closed_door",
+      "event_type": "public",
       "applicable_event_types": [
-        "closed_door",
-        "member"
+        "public",
+        "member",
+        "closed_door"
       ],
       "subject": "关于您的申请｜示例产业沙龙（虚构）",
       "preheader": "本次席位已满，另一场活动仍可报名。",
       "primary_button": "浏览其他活动",
       "trigger": {
         "event": "signup_state_changed",
-        "condition": "signup_state 由 submitted 或 pending 变为 rejected（含人工审核拒绝与名额不足）"
+        "condition": "signup_state 由 submitted 或 pending_review 变为 rejected（人工审核未通过或名额不足，三种活动类型通用）"
       },
       "timing": "审核结论落库后 60 秒内发送；同一报名只发一次，不重复触达",
       "variables": [

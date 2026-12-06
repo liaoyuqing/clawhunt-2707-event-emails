@@ -8,6 +8,12 @@ const m = JSON.parse(readFileSync(join(ROOT, 'templates', 'manifest.json'), 'utf
 const len = (s) => [...s].length;
 const BT = String.fromCharCode(96);
 const catLabel = { invitation: '① 活动邀请', result: '② 报名结果', reminder: '③ 开始前提醒', thankyou: '④ 会后感谢' };
+const allTypes = ['public', 'member', 'closed_door'];
+// 适用活动类型的展示口径：三种类型全适当时写「三种活动类型通用」，
+// 避免读者把「result-pending 出现在实例里」误读成「该状态只属于某一种活动」。
+const typeLabel = (v) => (allTypes.every((k) => v.applicable_event_types.includes(k)) && v.applicable_event_types.length === allTypes.length
+  ? '三种活动类型通用'
+  : v.applicable_event_types.join(' / '));
 
 // ---------- 主题行与预览文本表 ----------
 let subjects = '# 主题行与预览文本表' + String.fromCharCode(10) + String.fromCharCode(10);
@@ -15,7 +21,7 @@ subjects += '全部主题行 ≤ 25 字、预览文本（preheader）≤ 40 字�
 subjects += '| # | 变体 | 类别 | 适用活动类型 | 主题行 | 字数 | 预览文本 | 字数 | 主按钮 |';
 subjects += String.fromCharCode(10) + '| --- | --- | --- | --- | --- | --- | --- | --- | --- |' + String.fromCharCode(10);
 m.variants.forEach((v, i) => {
-  subjects += '| ' + (i + 1) + ' | ' + v.id + ' | ' + catLabel[v.category] + ' | ' + v.applicable_event_types.join(' / ') + ' | ' + v.subject + ' | ' + len(v.subject) + ' | ' + v.preheader + ' | ' + len(v.preheader) + ' | ' + v.primary_button + ' |' + String.fromCharCode(10);
+  subjects += '| ' + (i + 1) + ' | ' + v.id + ' | ' + catLabel[v.category] + ' | ' + typeLabel(v) + ' | ' + v.subject + ' | ' + len(v.subject) + ' | ' + v.preheader + ' | ' + len(v.preheader) + ' | ' + v.primary_button + ' |' + String.fromCharCode(10);
 });
 subjects += String.fromCharCode(10) + '> 预览文本写在正文最前的隐藏 div 中，桌面阅读窗格与移动端通知栏都会显示。';
 subjects += String.fromCharCode(10) + '> 隐藏方式为 font-size:1px / line-height:1px / max-height:0 / opacity:0，不用 display:none —— 后者会让 Gmail 连预览文本一起丢弃。' + String.fromCharCode(10);
@@ -43,7 +49,7 @@ for (const v of m.variants) {
   vars += '- 触发事件：' + BT + v.trigger.event + BT + NL;
   vars += '- 触发条件：' + v.trigger.condition + NL;
   vars += '- 发送时机：' + v.timing + NL;
-  vars += '- 适用活动类型：' + v.applicable_event_types.join(' / ') + NL + NL;
+  vars += '- 适用活动类型：' + typeLabel(v) + NL + NL;
   vars += '| 变量 | 示例值（虚构） | 说明 |' + NL + '| --- | --- | --- |' + NL;
   for (const x of v.variables) {
     vars += '| ' + BT + '{{' + x.name + '}}' + BT + ' | ' + x.sample + ' | ' + x.note + ' |' + NL;

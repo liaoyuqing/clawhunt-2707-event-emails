@@ -26,6 +26,8 @@ function apply(manifest, mutations) {
       v.variables.push(m.value);
     } else if (m.op === 'set_variable_sample') {
       v.variables.find((x) => x.name === m.name).sample = m.value;
+    } else if (m.op === 'set_applicable_types') {
+      v.applicable_event_types = m.value;
     } else if (m.op === 'replace_in_file') {
       // 文件级改动：用于证明安全用例能抓住未转义的渲染实现
       continue;

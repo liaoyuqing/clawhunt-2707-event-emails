@@ -25,5 +25,8 @@ CASE neg-8-unescaped-html  exit=1  RED_AS_EXPECTED
 CASE neg-9-open-protocol  exit=1  RED_AS_EXPECTED
   scenario: 拆掉 safeUrl 的 https 协议闸门，javascript: 与 data: 应被放行并让用例变红
   FAIL  安全：safeUrl 拒绝 javascript: 与 data: 协议  -> safeUrl 放行了 javascript:alert(1)
+CASE neg-10-result-scope  exit=1  RED_AS_EXPECTED
+  scenario: 把 result-pending 的类型标注改回只写闭门会，「四态全类型」用例应立刻变红
+  FAIL  AC1：<四态> 报名结果对三种活动类型均适用  -> result-pending 只标了 closed_door
 
-SUMMARY negative=9 red=9 unexpected_green=0
+SUMMARY negative=10 red=10 unexpected_green=0

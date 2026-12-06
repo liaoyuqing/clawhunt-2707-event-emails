@@ -13,19 +13,21 @@
 | 3 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
 | 4 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
 | 5 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
-| 6 | `result-pending` | ② 报名结果 | 闭门会 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
-| 7 | `result-rejected` | ② 报名结果 | 闭门会 / 会员专享 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
+| 6 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
+| 7 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
 | 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日 14:00 开始｜示例产业沙龙（虚构） | 查看签到码 |
 | 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 2 小时后开始｜示例产业沙龙（虚构） | 查看签到码 |
 | 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
 
-三种活动类型各有独立的邀请变体：公开活动直接报名、会员专享需登录态与企业归属校验、闭门会需提交申请并人工审核。报名结果/提醒/感谢按语义复用，靠变量与分支文案区分，映射见下：
+三种活动类型各有独立的邀请变体：公开活动直接报名、会员专享需登录态与企业归属校验、闭门会需提交申请并人工审核。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
 
 | 活动类型 | 邀请 | 报名结果 | 提醒 | 感谢 |
 | --- | --- | --- | --- | --- |
-| 公开活动 | `invite-public` | `result-confirmed` / `result-waitlist` | `reminder-24h` / `reminder-2h` | `thankyou` |
-| 会员专享 | `invite-member` | `result-confirmed` + `{{member_seat_note}}` | 同上 | 同上 |
-| 闭门会 | `invite-closed-door` | `result-pending` / `result-rejected` / `result-confirmed` | 同上 + `{{access_note}}` | 同上 |
+| 公开活动 | `invite-public` | 四态任选其一 | `reminder-24h` / `reminder-2h` | `thankyou` |
+| 会员专享 | `invite-member` | 四态任选其一，成功版换 `{{member_seat_note}}` | 同上 | 同上 |
+| 闭门会 | `invite-closed-door` | 四态任选其一 | 同上，另加 `{{access_note}}` | 同上 |
+
+报名结果的四态 `result-confirmed` / `result-waitlist` / `result-pending` / `result-rejected` **各自独立、对三种活动类型一视同仁**：只要某场活动开了人工审核，报名后先发 `pending_review`，结论出来再发 `confirmed` 或 `rejected`；没开审核的活动直接发 `confirmed` 或 `waitlist`。`manifest.json` 里这四个变体的 `applicable_event_types` 都是三种类型全列，不是「出现这个状态的活动才列」。
 
 ## 2. 目录结构
 
@@ -35,7 +37,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，37 条用例，即 npm test
+  check.mjs          校验脚本，38 条用例，即 npm test
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
@@ -53,12 +55,13 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 37 条校验用例，输出落 docs/checks/test.log
+npm test             # 38 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：9 条篡改，要求逐条变红
+npm run negative     # 反向对照：10 条篡改，要求逐条变红
+npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
@@ -109,8 +112,8 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（37 条，全 PASS）
-- AC 状态对照：`docs/checks/ac-states.log`
+- 校验用例：`docs/checks/test.log`（38 条，全 PASS）
+- AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
 ## 9. 反向对照（证明校验不是空转）
@@ -120,17 +123,18 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 | # | 篡改 | 应当变红的用例 |
 | --- | --- | --- |
-| 1 | 删掉候补变体里的 `{{waitlist_no}}` | AC1 候补序号 |
-| 2 | 闭门会邀请的主按钮改成「立即报名」 | AC2 按钮文案 |
-| 3 | 删除 `reminder-2h` 的纯文本版 | AC3 提醒两版齐全 |
-| 4 | 把某条主题行加长到 33 字 | AC4 主题行不超过 25 字 |
-| 5 | 往模板里塞一个清单里没有的变量标记 | AC4 变量标记与清单双向对应 |
-| 6 | 塞入真实手机号 `13800001234` | AC5 不含真实联系方式 |
+| 1 | 删掉 `result-waitlist` 变体 | AC1：四态覆盖 |
+| 2 | 闭门会邀请的主按钮改成「立即报名」 | AC2：按钮文案 |
+| 3 | 删掉 `reminder-2h` 变体 | AC3：提醒两版齐全 |
+| 4 | 把某条主题行加长到 33 字 | AC4：主题行不超过 25 字 |
+| 5 | 清单里声明一个模板没用到的变量 | AC4：变量标记与清单双向对应 |
+| 6 | 塞入真实手机号 `13800001234` | AC5：不含真实联系方式 |
 | 7 | 删掉 `invite-member` 变体 | AC-整体：3 种活动类型都有邀请变体 |
 | 8 | 把 `escapeHtml` 的 `<` 转义改回原样 | 安全：转义五字符 |
 | 9 | 拆掉 `safeUrl` 的 https 闸门 | 安全：拒绝 `javascript:` 与 `data:` |
+| 10 | 把 `result-pending` 的类型标注改回只写闭门会 | AC1：报名结果四态对三种类型均适用 |
 
-实测输出见 `docs/checks/negative.log`：9 条全部按预期变红（`red=9 unexpected_green=0）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，证明安全用例盯的是真实注入层，不是清单字段。。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
+实测输出见 `docs/checks/negative.log`：10 条全部按预期变红（`red=10 unexpected_green=0`）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，第 10 条改的是类型标注，证明用例盯的是真实注入层与实际口径，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
 
 ## 10. 截图索引
 

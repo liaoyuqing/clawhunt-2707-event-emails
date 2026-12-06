@@ -123,7 +123,7 @@
 - 触发事件：`signup_state_changed`
 - 触发条件：signup_state 由 pending 或 waitlisted 变为 confirmed
 - 发送时机：状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发
-- 适用活动类型：public / member / closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -153,7 +153,7 @@
 - 触发事件：`signup_state_changed`
 - 触发条件：signup_state 由 pending 变为 waitlisted（名额已满时写入 waitlist_no）
 - 发送时机：状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板
-- 适用活动类型：public / member / closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -177,9 +177,9 @@
 - 预览文本：我们会在 2 个工作日内告知审核结果。（19 字）
 - 主按钮：查看申请状态
 - 触发事件：`signup_state_changed`
-- 触发条件：signup_state 由 draft 变为 submitted（闭门会报名需人工审核）
+- 触发条件：signup_state 由 draft 变为 pending_review（提交报名后进入待审核状态，三种活动类型通用；公开与会员活动仅在开启人工审核时出现）
 - 发送时机：提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板
-- 适用活动类型：closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -203,9 +203,9 @@
 - 预览文本：本次席位已满，另一场活动仍可报名。（17 字）
 - 主按钮：浏览其他活动
 - 触发事件：`signup_state_changed`
-- 触发条件：signup_state 由 submitted 或 pending 变为 rejected（含人工审核拒绝与名额不足）
+- 触发条件：signup_state 由 submitted 或 pending_review 变为 rejected（人工审核未通过或名额不足，三种活动类型通用）
 - 发送时机：审核结论落库后 60 秒内发送；同一报名只发一次，不重复触达
-- 适用活动类型：closed_door / member
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -232,7 +232,7 @@
 - 触发事件：`reminder_scheduled`
 - 触发条件：signup_state 为 confirmed 且距 event_start 恰好 24 小时（定时任务每小时扫描一次）
 - 发送时机：活动开始前 24 小时（T-24h），按活动开始时间倒推，误差不超过 15 分钟
-- 适用活动类型：public / member / closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -260,7 +260,7 @@
 - 触发事件：`reminder_scheduled`
 - 触发条件：signup_state 为 confirmed 且距 event_start 恰好 2 小时（定时任务每 15 分钟扫描一次）
 - 发送时机：活动开始前 2 小时（T-2h），误差不超过 10 分钟；未签到时不再补发
-- 适用活动类型：public / member / closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -287,7 +287,7 @@
 - 触发事件：`event_ended`
 - 触发条件：event.status 变为 ended 且该收件人的 attendance 为 checked_in
 - 发送时机：活动结束后次日 10:00 发送；未签到者不发，改走「未能到场」单独流程
-- 适用活动类型：public / member / closed_door
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |

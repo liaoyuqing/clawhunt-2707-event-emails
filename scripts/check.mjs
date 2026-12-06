@@ -198,6 +198,24 @@ test('安全：仓库脚本不读环境变量注入的清单路径', () => {
   return 'no env input';
 });
 
+// 结果态的类型标注守口径：四种报名结果对三种活动类型一视同仁，
+// 不能因为模板文案里有「申请」字样就把它绑死到闭门会。
+test('AC1：<四态> 报名结果对三种活动类型均适用', () => {
+  const results = variants.filter((v) => v.category === 'result');
+  assert(results.length === 4, '报名结果变体为 ' + results.length + ' 个');
+  for (const v of results) {
+    assert(v.applicable_event_types.length === 3, v.id + ' 只标了 ' + v.applicable_event_types.join('/'));
+    const missing = ['public', 'member', 'closed_door'].filter((k) => !v.applicable_event_types.includes(k));
+    assert(missing.length === 0, v.id + ' 缺少类型 ' + missing.join(','));
+  }
+  // 文档口径同上：pending/rejected 不得再被写成「仅限闭门会」
+  const rows = readFileSync(join(ROOT, 'docs', 'subjects.md'), 'utf8')
+    .split('\n').filter((l) => /^\| \d+ \| result-(pending|rejected) /.test(l));
+  assert(rows.length === 2, '主题行表里 pending/rejected 行数为 ' + rows.length);
+  for (const row of rows) assert(/三种活动类型通用/.test(row), '主题行表未注明全类型适用: ' + row);
+  for (const row of rows) assert(!/仅限闭门会|only closed-door/.test(row), '文档仍把结果态绑到闭门会: ' + row);
+  return 'four result kinds x 3 types';
+});
 // ---------- AC2：闭门会不展示嘉宾与议程，按钮为「提交申请」 ----------
 test('AC2：闭门会邀请按钮文案为「提交申请」', () => {
   const v = byId.get('invite-closed-door');
@@ -411,7 +429,7 @@ test('框架：纯文本版为 UTF-8 且不含 HTML 标签', () => {
 });
 
 // ---------- 证据：截图与文档 ----------
-test('证据：9 个变体各有 desktop 与 mobile 两组截图', () => {
+test('证据：10 个变体各有 desktop 与 mobile 两组截图', () => {
   const dir = join(ROOT, 'docs', 'screenshots');
   assert(existsSync(dir), '缺少 docs/screenshots');
   for (const v of variants) {
