@@ -8,6 +8,8 @@
     "render": "node scripts/render.mjs",
     "screenshots": "node scripts/screenshot.mjs",
     "gen-docs": "node scripts/gen-docs.mjs",
+    "shot-index": "node scripts/shot-index.mjs",
+    "negative": "node scripts/run-negative.mjs",
     "test": "node scripts/check.mjs"
   },
   "engines": {

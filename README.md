@@ -48,6 +48,8 @@ npm test             # 29 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
+npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
+npm run negative     # 反向对照：6 条篡改，要求逐条变红
 ```
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
@@ -91,3 +93,23 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 - 校验用例：`docs/checks/test.log`（29 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`
 - 截图：`docs/screenshots/`，9 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
+
+## 8. 反向对照（证明校验不是空转）
+
+`npm test` 全绿只能说明当前产物符合规则，不能说明校验本身有效。`scripts/run-negative.mjs` 会按
+`docs/checks/neg-cases.json` 逐条对模板做定向篡改，每改一条就重跑全部用例，要求指定用例变红：
+
+| # | 篡改 | 应当变红的用例 |
+| --- | --- | --- |
+| 1 | 删掉候补变体里的 `{{waitlist_no}}` | AC1 候补序号 |
+| 2 | 闭门会邀请的主按钮改成「立即报名」 | AC2 按钮文案 |
+| 3 | 删除 `reminder-2h` 的纯文本版 | AC3 提醒两版齐全 |
+| 4 | 把某条主题行加长到 33 字 | AC4 主题行不超过 25 字 |
+| 5 | 往模板里塞一个清单里没有的变量标记 | AC4 变量标记与清单双向对应 |
+| 6 | 塞入真实手机号 `13800001234` | AC5 不含真实联系方式 |
+
+实测输出见 `docs/checks/negative.log`：6 条全部按预期变红（`red=6 unexpected_green=0`）。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
+
+## 9. 截图索引
+
+`docs/checks/screenshot-index.log` 由 `npm run shot-index`（`scripts/shot-index.mjs`）读取 PNG 头生成，记录每张图的真实像素尺寸、字节数与画面要点，避免尺寸靠记忆。
