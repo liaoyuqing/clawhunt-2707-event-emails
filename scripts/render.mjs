@@ -8,6 +8,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = join(ROOT, 'templates', 'manifest.json');
+// 本文件同时是库和命令行入口（npm run render）。只有被当作入口直接执行时才注入示例清单；
+// 被 import 时（check.mjs / run-negative 副本 / 离线包）一律不注入，缺 env 就 fail-closed。
+const IS_MAIN = Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url;
+if (IS_MAIN && !process.env.EMAIL_HOST_POLICY_NO_DEFAULT) {
+  process.env.EMAIL_HOST_POLICY_FILE ||= join(ROOT, 'config', 'allowed-hosts.example.json');
+}
 
 export const escapeHtml = (s) => String(s)
   .replace(/&/g, '&amp;')
@@ -16,37 +22,41 @@ export const escapeHtml = (s) => String(s)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// 主机白名单外置到 config/allowed-hosts.json，运营可改配置而不用改代码：
-//   static    精确主机（全等匹配）
-//   parents   允许其任意子域，边界必须是「.」+ 父域（host.endsWith('.' + parent)），
-//             因此 events.example.com、2024.example.com 直接可用，而 example.com.evil.com 不通过
-//   ticketing 外部票务/直播等第三方主机，运营审批后追加
-// fail-closed：配置文件缺失、不是合法 JSON、schema 不合规（缺三个数组、主机名非法、fallback 非 https）
-// 一律抛错并让进程非 0 退出 —— 白名单坏了宁可不发送，也不静默放宽策略。
-const CONFIG = join(ROOT, 'config', 'allowed-hosts.json');
+// 主机白名单只从环境变量注入，代码里不留任何默认域名：
+//   EMAIL_HOST_POLICY       内联 JSON
+//   EMAIL_HOST_POLICY_FILE  指向一份 JSON 文件（不入库，示例见 config/allowed-hosts.example.json）
+// 结构：static 精确主机（全等） / parents 允许其任意子域，边界必须是「.」+ 父域
+//       （故 2024.<parent> 与 bjee.<parent> 直接可用，而 <parent>.evil.com 这类后缀伪装不通过）
+//       / ticketing 第三方票务主机，运营审批后追加 / fallback_url 未登记主机的回落目标
+// fail-closed：两者都没注入、JSON 非法、缺三个数组、主机名非法、fallback 非 https —— 任一情况抛错并非 0 退出。
 const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 function loadHostPolicy() {
+  const inline = process.env.EMAIL_HOST_POLICY;
+  const file = process.env.EMAIL_HOST_POLICY_FILE;
+  if (!inline && !file) throw new Error('拒绝渲染（fail-closed）：未注入 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE');
   let raw;
   try {
-    raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
+    raw = JSON.parse(inline || readFileSync(file, 'utf8'));
   } catch (err) {
-    throw new Error('config/allowed-hosts.json 不可用（' + (err.code || err.message) + '），拒绝渲染（fail-closed）');
+    throw new Error('主机白名单不可用（' + (err.code || err.message) + '），拒绝渲染（fail-closed）');
   }
   const list = (k) => {
-    if (!Array.isArray(raw[k])) throw new Error('config/allowed-hosts.json 缺少 ' + k + ' 数组，拒绝渲染（fail-closed）');
+    if (!Array.isArray(raw[k])) throw new Error('主机白名单缺少 ' + k + ' 数组，拒绝渲染（fail-closed）');
     return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
   };
   const policy = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
   for (const k of ['static', 'parents', 'ticketing']) for (const h of policy[k]) {
-    if (!HOST_RE.test(h)) throw new Error('config/allowed-hosts.json 的 ' + k + ' 含非法主机名 ' + h + '，拒绝渲染（fail-closed）');
+    if (!HOST_RE.test(h)) throw new Error('主机白名单的 ' + k + ' 含非法主机名 ' + h + '，拒绝渲染（fail-closed）');
   }
   if (typeof raw.fallback_url !== 'string' || !/^https:\/\//.test(raw.fallback_url))
-    throw new Error('config/allowed-hosts.json 的 fallback_url 必须是 https 绝对地址，拒绝渲染（fail-closed）');
+    throw new Error('主机白名单的 fallback_url 必须是 https 绝对地址，拒绝渲染（fail-closed）');
   policy.fallback_url = raw.fallback_url;
-  policy.source = 'config';
+  policy.source = inline ? 'env:inline' : 'env:file';
   return policy;
 }
 export const HOST_POLICY = loadHostPolicy();
+// 示例白名单的路径：只供 scripts/ 与 examples/ 的**入口**显式注入用，render 自身从不默认读取
+export const EXAMPLE_POLICY_FILE = join(ROOT, 'config', 'allowed-hosts.example.json');
 // 兼容旧调用方：导出扁平集合（static + ticketing 的精确项），仅用于展示与自检
 export const ALLOWED_HOSTS = new Set([...HOST_POLICY.static, ...HOST_POLICY.ticketing]);
 

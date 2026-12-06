@@ -185,14 +185,23 @@
     },
     {
       "id": "neg-15-fail-closed",
-      "desc": "把 config/allowed-hosts.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值",
+      "desc": "把 config/allowed-hosts.example.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值",
       "mutate": [
         {
           "op": "remove_file",
-          "file": "config/allowed-hosts.json"
+          "file": "config/allowed-hosts.example.json"
         }
       ],
       "expect_fail": "拒绝渲染（fail-closed）",
+      "expect_command": "audit-templates.mjs",
+      "expect_command_fail": "审计中止（fail-closed）"
+    },
+    {
+      "id": "neg-16-no-env",
+      "desc": "把副本的 EMAIL_HOST_POLICY 与 EMAIL_HOST_POLICY_FILE 都摘掉、并禁止入口注入示例配置，渲染与静态审计都必须以非 0 退出并打印 fail-closed（配置只从环境变量读，无任何内置默认值）",
+      "mutate": [],
+      "env_unset": true,
+      "expect_fail": "未注入 EMAIL_HOST_POLICY",
       "expect_command": "audit-templates.mjs",
       "expect_command_fail": "审计中止（fail-closed）"
     }

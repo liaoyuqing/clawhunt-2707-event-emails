@@ -1,6 +1,7 @@
 // 校验脚本：把需求里的硬约束变成可复跑断言。
 // 只读 templates/ 与 docs/，不联网；每条用例打印 PASS/FAIL 与实测值。
 // 用法：node scripts/check.mjs [--only=关键字]  只跑名字里含该关键字的用例（大小写不敏感）。
+import './_policy-env.mjs'; // 必须第一条：在 render.mjs 求值前注入示例白名单（部署时改用真实 env）
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -394,6 +395,31 @@ test('AC3：开始前提醒同时存在 24 小时与 2 小时版本', () => {
   return 'offsets=' + offsets.join(',');
 });
 
+test('AC3：reminder 两版的「变量—txt 行—html 行」逐行可核（行号写死，不许推断）', () => {
+  // 期望表：变量名 → [txt 行号, html 行号]，与本文件同目录的产物逐行比对（改模板会让这条立刻红）
+  const want = {
+    'reminder-24h': { transport_note: [15, 82], checkin_open_time: [8, 67], checkin_note: [12, 76], ticket_no: [9, 67] },
+    'reminder-2h': { arrival_note: [5, 59], transport_note: [6, 64], checkin_note: [7, 68], seat_note: [8, 72] },
+  };
+  const out = [];
+  for (const [id, map] of Object.entries(want)) {
+    const txtL = readFileSync(join(ROOT, 'templates', id + '.txt'), 'utf8').split(/\r?\n/);
+    const htmlL = readFileSync(join(ROOT, 'templates', id + '.html'), 'utf8').split(/\r?\n/);
+    for (const [name, [tl, hl]] of Object.entries(map)) {
+      assert((txtL[tl - 1] || '').includes('{{' + name + '}}'), id + '.txt:' + tl + ' 不是 {{' + name + '}} 所在行');
+      assert((htmlL[hl - 1] || '').includes('{{' + name + '}}'), id + '.html:' + hl + ' 不是 {{' + name + '}} 所在行');
+    }
+    out.push(id + ' txt[' + Object.entries(map).map(([n, v]) => n + ':' + v[0]).join(',') + '] html[' + Object.entries(map).map(([n, v]) => n + ':' + v[1]).join(',') + ']');
+  }
+  // 两版的口径差异：24h 说「明天见」= T-24h；2h 说「将在 2 小时后开始」= T-2h
+  const t24 = readFileSync(join(ROOT, 'templates', 'reminder-24h.txt'), 'utf8');
+  const t2 = readFileSync(join(ROOT, 'templates', 'reminder-2h.txt'), 'utf8');
+  assert(t24.includes('明天见'), '24h 版缺少「明天见」口径');
+  assert(t2.includes('将在 2 小时后开始'), '2h 版缺少「将在 2 小时后开始」口径');
+  assert(!t2.includes('明天见'), '2h 版误用了 24h 的「明天见」口径');
+  return 'line-pinned ' + out.join(' | ');
+});
+
 test('AC3：两版提醒都含交通与签到须知占位（变量清单 + 两份产物都要有）', () => {
   for (const id of ['reminder-24h', 'reminder-2h']) {
     const v = byId.get(id);
@@ -725,7 +751,7 @@ test('安全：签到二维码与日历附件链接走同一份白名单（QR / 
   return 'qr+ics both whitelisted, fallback+strict verified';
 });
 test('安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）', () => {
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-templates.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-templates.mjs')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, EMAIL_HOST_POLICY_NO_DEFAULT: '1' } });
   const out = ((r.stdout || '') + (r.stderr || '')).trim();
   assert(r.status === 0, 'audit-templates 非 0 退出：' + out);
   assert(/violations=0/.test(out), 'audit-templates 报违规：' + out);
@@ -734,8 +760,8 @@ test('安全：静态模板独立审计（协议白名单 + 主机白名单 + �
   assert(Number(m[1]) === variants.length, 'audit 扫描模板数 ' + m[1] + ' != 变体数 ' + variants.length);
   assert(/hosts=\[[^\]]*\]/.test(out), 'audit 未打印实际用到的 host 集合：' + out);
   assert(/policy static=\d+ parents=/.test(out), 'audit 未打印白名单策略来源：' + out);
-  const cfg = JSON.parse(readFileSync(join(ROOT, 'config', 'allowed-hosts.json'), 'utf8'));
-  for (const k of ['static', 'parents', 'ticketing']) assert(Array.isArray(cfg[k]), 'config/allowed-hosts.json 缺少 ' + k + ' 数组');
+  const cfg = JSON.parse(readFileSync(join(ROOT, 'config', 'allowed-hosts.example.json'), 'utf8'));
+  for (const k of ['static', 'parents', 'ticketing']) assert(Array.isArray(cfg[k]), 'allowed-hosts.example.json 缺少 ' + k + ' 数组');
   assert(typeof cfg.fallback_url === 'string' && cfg.fallback_url.startsWith('https://'), 'config 的 fallback_url 必须是 https 绝对地址');
   return 'audit templates=' + m[1] + ' hrefs=' + m[2] + ' srcs=' + m[3] + ' violations=0 hosts=' + (out.match(/hosts=\[([^\]]*)\]/) || [])[1] + ' config=ok';
 });
@@ -764,15 +790,39 @@ test('安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名', () 
   return 'hosts=' + hosts.length + ' all *.example.com';
 });
 
-test('安全：白名单配置无内置默认值，渲染与审计都 fail-closed', () => {
+test('安全：白名单只从环境变量读，代码里无默认域名且两脚本都 fail-closed', () => {
   for (const f of ['scripts/render.mjs', 'scripts/audit-templates.mjs']) {
     const src = readFileSync(join(ROOT, f), 'utf8');
     assert(/fail-closed/.test(src), f + ' 未声明 fail-closed 策略');
     assert(!/DEFAULT_HOSTS|using built-in defaults/.test(src), f + ' 仍存在内置默认白名单回落');
+    assert(!/example\.(com|org)/.test(src), f + ' 代码里写死了默认示例域名');
+    assert(!/allowed-hosts\.json/.test(src), f + ' 代码里仍硬编码默认配置路径');
+    assert(/EMAIL_HOST_POLICY/.test(src), f + ' 未从 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE 读取');
   }
-  const cfg = join(ROOT, 'config', 'allowed-hosts.json');
-  assert(existsSync(cfg), '缺少 config/allowed-hosts.json');
-  return 'no builtin fallback, both scripts fail-closed';
+  const envSrc = readFileSync(join(ROOT, 'scripts', 'render.mjs'), 'utf8');
+  assert(/process\.env\.EMAIL_HOST_POLICY\b/.test(envSrc) && /process\.env\.EMAIL_HOST_POLICY_FILE/.test(envSrc), 'render.mjs 未读两个环境变量');
+  assert(/未注入 EMAIL_HOST_POLICY \/ EMAIL_HOST_POLICY_FILE/.test(envSrc), 'render.mjs 缺「未注入即拒绝」的 throw');
+  for (const p of ['config/allowed-hosts.example.json', '.env.example']) assert(existsSync(join(ROOT, p)), '缺少示例文件 ' + p);
+  const host = JSON.parse(readFileSync(join(ROOT, 'config', 'allowed-hosts.example.json'), 'utf8'));
+  assert(Array.isArray(host.static) && Array.isArray(host.parents) && Array.isArray(host.ticketing), '示例配置结构不合规');
+  return 'env-only: EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE, no default domain, example cfg ok';
+});
+
+test('安全：两个环境变量都没注入时渲染与审计都拒绝工作（neg-16 的断言层）', () => {
+  // 用干净 env（去掉两个变量与示例注入开关）分别跑 render 与 audit，要求非 0 退出且报错含 fail-closed 与变量名
+  const bare = { ...process.env };
+  delete bare.EMAIL_HOST_POLICY;
+  delete bare.EMAIL_HOST_POLICY_FILE;
+  bare.EMAIL_HOST_POLICY_NO_DEFAULT = '1';
+  const probe = 'process.env.EMAIL_HOST_POLICY_NO_DEFAULT="1";delete process.env.EMAIL_HOST_POLICY;delete process.env.EMAIL_HOST_POLICY_FILE;';
+  for (const f of ['scripts/render.mjs', 'scripts/audit-templates.mjs']) {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', probe + 'await import(' + JSON.stringify('./' + f) + ');'], { cwd: ROOT, encoding: 'utf8', env: bare });
+    const text = (r.stdout || '') + (r.stderr || '');
+    assert(r.status !== 0, f + ' 在没有环境变量时仍然退出 0');
+    assert(/fail-closed/.test(text), f + ' 报错缺少 fail-closed');
+    assert(/EMAIL_HOST_POLICY/.test(text), f + ' 报错缺少 EMAIL_HOST_POLICY 变量名');
+  }
+  return 'render+audit both exit!=0 with fail-closed + EMAIL_HOST_POLICY when env absent';
 });
 
 // ---------- 证据：截图与文档 ----------

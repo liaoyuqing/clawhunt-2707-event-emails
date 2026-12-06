@@ -28,6 +28,7 @@ PASS  AC2：闭门会模板不含嘉宾与议程内容  [banned=7]
 PASS  AC2：闭门会模板变量清单也不含嘉宾/议程变量  [vars=13]
 PASS  AC2：通用邀请版四要素齐备（活动名/时间地点/亮点 3 条/嘉宾称呼）且按钮为「立即报名」  [general: event/datetime/venue + 3 highlights + guest + 立即报名]
 PASS  AC3：开始前提醒同时存在 24 小时与 2 小时版本  [offsets=24h,2h]
+PASS  AC3：reminder 两版的「变量—txt 行—html 行」逐行可核（行号写死，不许推断）  [line-pinned reminder-24h txt[transport_note:15,checkin_open_time:8,checkin_note:12,ticket_no:9] html[transport_note:82,checkin_open_time:67,checkin_note:76,ticket_no:67] | reminder-2h txt[arrival_note:5,transport_note:6,checkin_note:7,seat_note:8] html[arrival_note:59,transport_note:64,checkin_note:68,seat_note:72]]
 PASS  AC3：两版提醒都含交通与签到须知占位（变量清单 + 两份产物都要有）  [24h=transport_note+checkin_open_time+checkin_note, 2h=transport_note+checkin_note]
 PASS  AC3：提醒发送时机分别写明 T-24h 与 T-2h  [timing ok]
 PASS  AC4：每个变体都有主题行且不超过 25 字  [invite-general=13 invite-member=15 invite-closed-door=16 result-confirmed=15 result-waitlist=16 result-pending=16 result-rejected=17 reminder-24h=15 reminder-2h=15 thankyou=15]
@@ -55,9 +56,10 @@ PASS  安全：签到二维码与日历附件链接走同一份白名单（QR / 
 PASS  安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）  [audit templates=10 hrefs=47 srcs=1 violations=0 hosts=events.example.com config=ok]
 PASS  安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符  [ics_filename=example-salon-20260321.ics]
 PASS  安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名  [hosts=4 all *.example.com]
-PASS  安全：白名单配置无内置默认值，渲染与审计都 fail-closed  [no builtin fallback, both scripts fail-closed]
+PASS  安全：白名单只从环境变量读，代码里无默认域名且两脚本都 fail-closed  [env-only: EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE, no default domain, example cfg ok]
+PASS  安全：两个环境变量都没注入时渲染与审计都拒绝工作（neg-16 的断言层）  [render+audit both exit!=0 with fail-closed + EMAIL_HOST_POLICY when env absent]
 PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=20]
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 61  PASS 61  FAIL 0
+TOTAL 63  PASS 63  FAIL 0

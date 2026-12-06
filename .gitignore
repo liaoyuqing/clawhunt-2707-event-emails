@@ -2,3 +2,7 @@
 .tmp-browser-profile/
 *.log.tmp
 node_modules/
+
+# 真实主机清单与部署密钥不入库（示例见 config/allowed-hosts.example.json / .env.example）
+config/hosts.json
+.env

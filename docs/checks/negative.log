@@ -41,7 +41,10 @@ CASE neg-14-empty-href  exit=1  RED_AS_EXPECTED
   scenario: 拆掉未登记主机的 fallback 回落（改成输出空串），空 href 用例应立刻变红
   FAIL  安全：未登记主机的链接回落到 fallback 且不产生空 href  -> 渲染结果出现空 href
 CASE neg-15-fail-closed  exit=1  audit-templates.mjs exit=1  RED_AS_EXPECTED
-  scenario: 把 config/allowed-hosts.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值
-  FAIL audit config 不可用（ENOENT），审计中止（fail-closed）
+  scenario: 把 config/allowed-hosts.example.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值
+  FAIL audit 主机白名单不可用（ENOENT），审计中止（fail-closed）
+CASE neg-16-no-env  exit=1  audit-templates.mjs exit=1  RED_AS_EXPECTED
+  scenario: 把副本的 EMAIL_HOST_POLICY 与 EMAIL_HOST_POLICY_FILE 都摘掉、并禁止入口注入示例配置，渲染与静态审计都必须以非 0 退出并打印 fail-closed（配置只从环境变量读，无任何内置默认值）
+  FAIL audit 未注入 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE，审计中止（fail-closed）
 
-SUMMARY negative=15 red=15 unexpected_green=0
+SUMMARY negative=16 red=16 unexpected_green=0

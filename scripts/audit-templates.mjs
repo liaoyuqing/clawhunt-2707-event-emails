@@ -1,33 +1,40 @@
 // audit-templates.mjs —— 对「已生成的静态 HTML」做一次独立安全审计，不依赖 render.mjs。
 // 渲染期 safeUrl 管的是「变量取值」，本审计管的是「模板里写死的东西」：协议白名单 + 主机白名单 + 禁内联事件/表单/脚本 + 不出现空 href。
-// 主机白名单与渲染期同源：config/allowed-hosts.json（static 精确 / parents 子域带点边界 / ticketing 审批追加）。
+// 主机白名单与渲染期同源：只从 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE 读（static 精确 / parents 子域带点边界 / ticketing 审批追加）。
 // 用法：node scripts/audit-templates.mjs   （违规非 0 退出，并打印文件、行号与字段）
+import './_policy-env.mjs'; // 必须第一条：在读取白名单之前注入示例配置（部署时改用真实 env）
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'templates');
-const CONFIG = join(ROOT, 'config', 'allowed-hosts.json');
+// 白名单只从环境变量读（与渲染期同源、同策略）：EMAIL_HOST_POLICY 内联 JSON 或 EMAIL_HOST_POLICY_FILE 文件路径。
+// 本文件不设默认路径、不读 config/allowed-hosts.example.json —— 示例注入由入口脚本负责。
+const CONFIGS = { inline: process.env.EMAIL_HOST_POLICY, file: process.env.EMAIL_HOST_POLICY_FILE };
 const BAD_PROTO = /^(javascript|data|vbscript|file):/i;
 const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
 // 与渲染期同源、同策略：配置缺失或不合规一律非 0 退出（fail-closed），不回落到内置默认值。
 function policy() {
+  if (!CONFIGS.inline && !CONFIGS.file) {
+    console.log('FAIL audit 未注入 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE，审计中止（fail-closed）');
+    process.exit(1);
+  }
   let raw;
   try {
-    raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
+    raw = JSON.parse(CONFIGS.inline || readFileSync(CONFIGS.file, 'utf8'));
   } catch (err) {
-    console.log('FAIL audit config 不可用（' + (err.code || err.message) + '），审计中止（fail-closed）');
+    console.log('FAIL audit 主机白名单不可用（' + (err.code || err.message) + '），审计中止（fail-closed）');
     process.exit(1);
   }
   const list = (k) => {
-    if (!Array.isArray(raw[k])) { console.log('FAIL audit config 缺少 ' + k + ' 数组（fail-closed）'); process.exit(1); }
+    if (!Array.isArray(raw[k])) { console.log('FAIL audit 主机白名单缺少 ' + k + ' 数组（fail-closed）'); process.exit(1); }
     return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
   };
   const out = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
   for (const k of ['static', 'parents', 'ticketing']) for (const h of out[k]) {
-    if (!HOST_RE.test(h)) { console.log('FAIL audit config 的 ' + k + ' 含非法主机名 ' + h + '（fail-closed）'); process.exit(1); }
+    if (!HOST_RE.test(h)) { console.log('FAIL audit 主机白名单的 ' + k + ' 含非法主机名 ' + h + '（fail-closed）'); process.exit(1); }
   }
   return out;
 }
@@ -85,7 +92,7 @@ if (existsSync(manifestFile)) {
   }
 }
 
-if (P.ticketing.length === 0) console.log('NOTE ticketing=0：外部票务/直播主机需运营审批后追加到 config/allowed-hosts.json');
+if (P.ticketing.length === 0) console.log('NOTE ticketing=0：外部票务/直播主机需运营审批后追加到 EMAIL_HOST_POLICY(_FILE) 指向的清单');
 const hosts = [...seenHosts].sort().join(',');
 if (viol.length) {
   console.log('FAIL audit templates=' + files.length + ' violations=' + viol.length + ' hosts=[' + hosts + ']');

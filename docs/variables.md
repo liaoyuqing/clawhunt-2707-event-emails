@@ -2,11 +2,11 @@
 
 本文件由 `scripts/gen-docs.mjs` 从 `templates/manifest.json` 生成，与模板变量标记、校验脚本同源，不手工维护。
 
-> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，主机按 `config/allowed-hosts.json` 三级判定：static 精确全等、parents 允许其任意子域但边界必须是点（故 2024.example.com 可用而 example.com.evil.com 不通过）、ticketing 为运营审批后追加的第三方票务主机；其余协议与未登记主机抛错）。
+> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，主机按 `EMAIL_HOST_POLICY(_FILE)` 注入的清单三级判定：static 精确全等、parents 允许其任意子域但边界必须是点（故 2024.example.com 可用而 example.com.evil.com 不通过）、ticketing 为运营审批后追加的第三方票务主机；其余协议与未登记主机抛错）。
 
 > **未登记主机不破链路**：渲染期遇到白名单外的主机不丢弃链接，改为输出一行 `WARN unlisted-host variant=<id> field=<name> host=<host> action=fallback` 并把该链接回落到配置里的 `fallback_url`（携带 ?ref=）——邮件照发、按钮始终有有效目标，永远不产生空 href；严格模式可用 `renderVariant(id, vars, { strictUrl: true })`。这类主机在 `npm run audit` 的静态审计阶段即 FAIL 并列出 host。
 
-> **配置缺失即拒绝工作（fail-closed）**：`config/allowed-hosts.json` 缺失、不是合法 JSON、缺 static/parents/ticketing 任一数组、主机名不合规、fallback_url 非 https —— 任一情况 `scripts/render.mjs` 与 `scripts/audit-templates.mjs` 都直接抛错 / 非 0 退出，**不存在内置默认白名单**；由反向对照 neg-15 逐次验证。
+> **白名单只从环境变量读（fail-closed）**：`scripts/render.mjs` 与 `scripts/audit-templates.mjs` 只读 `EMAIL_HOST_POLICY`（内联 JSON）或 `EMAIL_HOST_POLICY_FILE`（文件路径），代码里没有任何内置默认域名、也不默认读仓库内的配置文件（`config/allowed-hosts.example.json` 只是示例，部署时由入口脚本或部署环境注入）。两个变量都没注入、文件缺失、不是合法 JSON、缺 static/parents/ticketing 任一数组、主机名不合规、fallback_url 非 https —— 任一情况 `scripts/render.mjs` 与 `scripts/audit-templates.mjs` 都直接抛错 / 非 0 退出，**不存在内置默认白名单**；由反向对照 neg-15（示例清单被删）与 neg-16（两个环境变量都摘掉）逐次验证。
 
 > 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的对抗用例（HTTPS 协议、后缀欺骗主机、未登记主机回落、空 href、isAllowedHost 三分支）就是在守住这条线。
 
