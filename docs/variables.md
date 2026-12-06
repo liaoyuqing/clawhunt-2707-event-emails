@@ -17,8 +17,8 @@
 | 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |
 | --- | --- | --- | --- | --- | --- |
 | invite-general | ① 活动邀请 | 邀请｜示例产业沙龙（虚构） | 18 | `signup_state → invited` | 名单确认后 T-14d 起分批发送；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封 |
-| invite-member | ① 活动邀请 | 会员专享｜示例产业沙龙（虚构） | 18 | `signup_state → invited` | 名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封 |
-| invite-closed-door | ① 活动邀请 | 闭门会邀请｜示例产业沙龙（虚构） | 12 | `signup_state → invited` | 名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒 |
+| invite-member | ① 活动邀请 | 会员专享｜示例产业沙龙（虚构） | 18 | `membership_upgraded → invited` | 名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封 |
+| invite-closed-door | ① 活动邀请 | 闭门会邀请｜示例产业沙龙（虚构） | 12 | `access_mode → invite_only` | 名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒 |
 | result-confirmed | ② 报名结果 | 报名成功｜示例产业沙龙（虚构） | 16 | `signup_state → confirmed` | 状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发 |
 | result-waitlist | ② 报名结果 | 已进入候补｜示例产业沙龙（虚构） | 12 | `signup_state → waitlisted` | 状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板 |
 | result-pending | ② 报名结果 | 申请已提交｜示例产业沙龙（虚构） | 12 | `signup_state → pending_review` | 提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板 |
@@ -65,8 +65,8 @@
 - 主题行：会员专享｜示例产业沙龙（虚构）（15 字）
 - 预览文本：会员席位提前 48 小时开放，登录会员账号即可锁定。（26 字）
 - 主按钮：会员通道报名
-- 触发事件：`signup_state → invited`
-- 触发条件：活动运营方确认名单后 invitation.status 变为 issued 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过
+- 触发事件：`membership_upgraded → invited`
+- 触发条件：会员等级由 free 升为 paid 或续费成功后 membership.status 变为 active，且该会员在名录内（member_eligible=true）、登录态与企业归属校验通过
 - 发送时机：名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封
 - 适用活动类型：member
 
@@ -97,8 +97,8 @@
 - 主题行：闭门会邀请｜示例产业沙龙（虚构）（16 字）
 - 预览文本：限邀约制，需提交申请，审核通过后告知地点。（21 字）
 - 主按钮：提交申请
-- 触发事件：`signup_state → invited`
-- 触发条件：活动运营方确认名单后 invitation.status 变为 issued 且 invitation.access_mode 为 invite_only
+- 触发事件：`access_mode → invite_only`
+- 触发条件：活动名单确认后 invitation.access_mode 由 public 或 member_only 切换为 invite_only，且已为该收件人建立邀请记录
 - 发送时机：名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒
 - 适用活动类型：closed_door
 

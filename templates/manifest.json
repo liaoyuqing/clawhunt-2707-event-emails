@@ -192,9 +192,9 @@
       "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
       "primary_button": "会员通道报名",
       "trigger": {
-        "event": "signup_state",
+        "event": "membership_upgraded",
         "to": "invited",
-        "condition": "活动运营方确认名单后 invitation.status 变为 issued 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过"
+        "condition": "会员等级由 free 升为 paid 或续费成功后 membership.status 变为 active，且该会员在名录内（member_eligible=true）、登录态与企业归属校验通过"
       },
       "timing": "名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
       "variables": [
@@ -304,9 +304,9 @@
       "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
       "primary_button": "提交申请",
       "trigger": {
-        "event": "signup_state",
-        "to": "invited",
-        "condition": "活动运营方确认名单后 invitation.status 变为 issued 且 invitation.access_mode 为 invite_only"
+        "event": "access_mode",
+        "to": "invite_only",
+        "condition": "活动名单确认后 invitation.access_mode 由 public 或 member_only 切换为 invite_only，且已为该收件人建立邀请记录"
       },
       "timing": "名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒",
       "variables": [

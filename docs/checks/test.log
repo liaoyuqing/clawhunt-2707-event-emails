@@ -36,7 +36,8 @@ PASS  AC3：两版提醒都含交通与签到须知占位（变量清单 + 两�
 PASS  AC3：提醒发送时机分别写明 T-24h 与 T-2h  [timing ok]
 PASS  AC4：每个变体都有主题行且不超过 25 字  [invite-general=13 invite-member=15 invite-closed-door=16 result-confirmed=15 result-waitlist=16 result-pending=16 result-rejected=17 reminder-24h=15 reminder-2h=15 thankyou=15]
 PASS  AC4：每个变体都有预览文本且不超过 40 字  [invite-general=27 invite-member=26 invite-closed-door=21 result-confirmed=15 result-waitlist=21 result-pending=19 result-rejected=17 reminder-24h=22 reminder-2h=18 thankyou=20]
-PASS  AC4：每个变体都写明触发事件与发送时机  [invite-general=signup_state→invited invite-member=signup_state→invited invite-closed-door=signup_state→invited result-confirmed=signup_state→confirmed … 10 条]
+PASS  AC4：每个变体都写明触发事件与发送时机  [invite-general=signup_state→invited invite-member=membership_upgraded→invited invite-closed-door=access_mode→invite_only result-confirmed=signup_state→confirmed … 10 条]
+PASS  AC4：10 个变体的触发事件两两不同（event→to 组合唯一，会员专享版不走通用版链路）  [invite-general=signup_state→invited invite-member=membership_upgraded→invited invite-closed-door=access_mode→invite_only … 唯一 10/10]
 PASS  AC4：每个变体的变量清单非空且字段完整  [min_vars=12]
 PASS  AC4：模板里的变量标记与 manifest 变量清单逐一对应（双向）  [invite-general=18 invite-member=18 invite-closed-door=12 result-confirmed=16 result-waitlist=12 result-pending=12 result-rejected=13 reminder-24h=14 reminder-2h=14 thankyou=17]
 PASS  AC5：示例活动名固定为「示例产业沙龙（虚构）」  [demo_event ok]
@@ -68,4 +69,4 @@ PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 69  PASS 69  FAIL 0
+TOTAL 70  PASS 70  FAIL 0

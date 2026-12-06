@@ -507,6 +507,17 @@ test('AC4：每个变体都写明触发事件与发送时机', () => {
   return variants.map((v) => v.id + '=' + v.trigger.event + '→' + v.trigger.to).slice(0, 4).join(' ') + ' … ' + variants.length + ' 条';
 });
 
+test('AC4：10 个变体的触发事件两两不同（event→to 组合唯一，会员专享版不走通用版链路）', () => {
+  const seen = new Map();
+  for (const v of variants) {
+    const key = v.trigger.event + '→' + v.trigger.to;
+    assert(!seen.has(key), v.id + ' 与 ' + seen.get(key) + ' 共用触发事件 ' + key + '，无法视为独立变体');
+    seen.set(key, v.id);
+  }
+  assert(seen.size === variants.length, '触发事件组合数 ' + seen.size + ' ≠ 变体数 ' + variants.length);
+  return [...seen.entries()].slice(0, 3).map(([k, id]) => id + '=' + k).join(' ') + ' … 唯一 ' + seen.size + '/' + variants.length;
+});
+
 test('AC4：每个变体的变量清单非空且字段完整', () => {
   for (const v of variants) {
     assert(Array.isArray(v.variables) && v.variables.length >= 5, v.id + ' 变量数量不足');

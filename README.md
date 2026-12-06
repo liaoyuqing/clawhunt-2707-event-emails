@@ -36,7 +36,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，69 条用例，即 npm test
+  check.mjs          校验脚本，70 条用例，即 npm test
   check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
@@ -61,7 +61,7 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 69 条校验用例，输出落 docs/checks/test.log
+npm test             # 70 条校验用例，输出落 docs/checks/test.log
 npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
 npm run audit        # 静态安全审计：协议/主机白名单、空 href、禁内联事件与表单脚本
 cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
@@ -119,13 +119,26 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 模板本身不含业务逻辑，发送端需要提供三样东西：
 
 1. **变量值**：按 `docs/variables.md` 的清单逐项填充，空值会导致变量标记原样发出。
-2. **触发**：每个变体在 `manifest.json` 的 `trigger` 里写明「状态字段 → 目标值」与触发条件，统一写作 `{"event":"signup_state","to":"confirmed","condition":"…"}`；例如 `signup_state → confirmed` 时发 `result-confirmed`。十个变体的映射见 `docs/variables.md` 汇总表。
+2. **触发**：每个变体在 `manifest.json` 的 `trigger` 里写明「状态字段 → 目标值」与触发条件，统一写作 `{"event":"signup_state","to":"confirmed","condition":"…"}`；例如 `signup_state → confirmed` 时发 `result-confirmed`。十变体的 event→to 两两不同（`signup_state→invited`、`membership_upgraded→invited`、`access_mode→invite_only`、`signup_state→confirmed/waitlisted/pending_review/rejected`、`time_reached→T-24h/T-2h`、`event_status→ended`），会员专享版由会员等级升级事件触发，与通用版是两条独立发送链路。
+
+| 变体 | 触发事件（字段 → 目标值） | 发送时机 |
+| --- | --- | --- |
+| `invite-general` | `signup_state → invited` | 名单确认后 T-14d 起分批发送 |
+| `invite-member` | `membership_upgraded → invited` | 名单确认后 T-16d 起分批向会员发送 |
+| `invite-closed-door` | `access_mode → invite_only` | 名单确认后 T-21d 起分批发送 |
+| `result-confirmed` | `signup_state → confirmed` | 状态变更后 60 秒内发送 |
+| `result-waitlist` | `signup_state → waitlisted` | 状态变更后 60 秒内发送 |
+| `result-pending` | `signup_state → pending_review` | 提交成功后即时发送 |
+| `result-rejected` | `signup_state → rejected` | 审核结论落库后 60 秒内发送 |
+| `reminder-24h` | `time_reached → T-24h` | 活动开始前 24 小时（T-24h），按活动开始时间倒推，误差不超过 15 分钟 |
+| `reminder-2h` | `time_reached → T-2h` | 活动开始前 2 小时（T-2h），误差不超过 10 分钟 |
+| `thankyou` | `event_status → ended` | 活动结束后次日 10:00 发送 |
 3. **附件**：`result-confirmed` 需附带 `.ics`，字段与坑位见 `docs/ics-attachment.md`。
 4. **渲染**：变量必须经 `scripts/render.mjs` 注入（文本转义 + URL 白名单），不要自己拼字符串，见第 4 节。
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（69 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（70 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张，共 20 张
 - 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0` + `hosts=[events.example.com] policy static=4 parents=example.com ticketing=0`（协议白名单 + 主机白名单 + 空 href + 禁内联事件/表单/脚本），已串进 `npm test`
