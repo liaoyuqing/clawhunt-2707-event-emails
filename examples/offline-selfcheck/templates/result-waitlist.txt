@@ -1,19 +1,4 @@
-{{recipient_name}}，您好
-
-{{event_name}}（{{event_datetime}}）名额已满，您已进入候补。
-
-您的候补序号：{{waitlist_no}}
-
-{{queue_note}}
-最晚通知时间：{{notice_window}}
-确认时限：{{confirm_deadline}}
-
-确认继续候补：{{status_url}}
-查看报名状态：{{status_url}}
-
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+{{recipient_name}}，{{event_name}}（{{event_datetime}}）已满，您在候补第 {{waitlist_no}} 位。
+{{queue_note}}{{notice_window}}通知，{{confirm_deadline}}内确认。
+确认继续候补 {{status_url}}
+退订 {{unsubscribe_url}}

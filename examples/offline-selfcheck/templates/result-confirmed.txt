@@ -1,27 +1,6 @@
-{{recipient_name}}，您好
-
-您的席位已确认：{{event_name}}，{{event_datetime}}。
-
-时间：{{event_datetime}}
-地点：{{event_venue}}
-地址：{{event_address}}
-票号：{{ticket_no}}
-
-签到二维码图片：{{checkin_qr_url}}
-{{checkin_note}}
-
-加入日历：{{calendar_url}}
-
-日历附件
-文件名：{{ics_filename}}
-类型：text/calendar; charset=utf-8; method=REQUEST
-UID：{{ics_uid}}
-SEQUENCE：{{ics_sequence}}
-双击附件即可导入 Outlook、QQ 邮箱或 Gmail 日历。
-
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+{{recipient_name}}，报名成功
+{{event_name}} {{event_datetime}}｜{{event_venue}}｜票号 {{ticket_no}}
+签到 {{checkin_qr_url}}｜{{checkin_note}}
+加入日历 {{calendar_url}}
+{{ics_filename}}｜text/calendar｜UID {{ics_uid}}｜SEQUENCE {{ics_sequence}}
+退订 {{unsubscribe_url}}

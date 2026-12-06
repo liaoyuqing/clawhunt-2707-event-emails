@@ -1,21 +1,4 @@
-{{recipient_name}}，您好
-
-关于您对{{event_name}}（{{event_datetime}}）的申请：
-
-{{decision_note}}
-
-感谢您的关注。同系列还有一场活动尚有余位，供您参考。
-
-推荐活动：{{recommend_event_name}}
-时间：{{recommend_event_date}}
-说明：{{recommend_event_note}}
-
-浏览其他活动：{{recommend_url}}
-查看本次申请记录：{{status_url}}
-
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+{{recipient_name}}，感谢申请{{event_name}}。{{decision_note}}
+推荐 {{recommend_event_name}}（{{recommend_event_date}}）：{{recommend_event_note}}
+浏览其他活动 {{recommend_url}}｜申请状态 {{status_url}}
+退订 {{unsubscribe_url}}

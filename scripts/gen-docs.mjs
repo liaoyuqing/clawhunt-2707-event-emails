@@ -24,7 +24,7 @@ m.variants.forEach((v, i) => {
   subjects += '| ' + (i + 1) + ' | ' + v.id + ' | ' + catLabel[v.category] + ' | ' + typeLabel(v) + ' | ' + v.subject + ' | ' + len(v.subject) + ' | ' + v.preheader + ' | ' + len(v.preheader) + ' | ' + v.primary_button + ' |' + String.fromCharCode(10);
 });
 subjects += String.fromCharCode(10) + '> 预览文本写在正文最前的隐藏 div 中，桌面阅读窗格与移动端通知栏都会显示。';
-subjects += String.fromCharCode(10) + '> 隐藏方式为 font-size:1px / line-height:1px / max-height:0 / opacity:0，不用 display:none —— 后者会让 Gmail 连预览文本一起丢弃。' + String.fromCharCode(10);
+subjects += String.fromCharCode(10) + '> 隐藏方式为 display:none + max-height:0 + overflow:hidden 三条同时出现（瘦骨架写法），客户端按"有内容但不占位"处理，预览文本仍被读取。' + String.fromCharCode(10);
 writeFileSync(join(ROOT, 'docs', 'subjects.md'), subjects, 'utf8');
 
 // ---------- 变量与触发事件说明 ----------

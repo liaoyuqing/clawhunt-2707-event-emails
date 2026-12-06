@@ -145,41 +145,6 @@ test('AC-整体：每类邮件都标注了适用的活动类型', () => {
   return 'variants=' + variants.length;
 });
 
-// 会员专享是**独立变体**（invite-member），不是通用版换一个变量值：
-// 5 处差异逐条可 grep——主题行、预览、CTA 文案、会员身份校验说明、会员权益区块与徽标。
-test('AC2：会员专享为独立邀请变体，与通用版有 5 处可核差异', () => {
-  const invites = variants.filter((v) => v.category === 'invitation').map((v) => v.id).sort();
-  assert(invites.length === 3, '邀请变体应为 3 个，实际 ' + invites.join(','));
-  assert(invites.join(',') === 'invite-closed-door,invite-general,invite-member', '邀请变体为 ' + invites.join(','));
-  const g = byId.get('invite-general');
-  const m = byId.get('invite-member');
-  assert(m, '缺少 invite-member');
-  assert(m.coverage === 'member', 'invite-member 的 coverage = ' + m.coverage);
-  assert(JSON.stringify(m.applicable_event_types) === '["member"]', 'invite-member 适用类型 = ' + m.applicable_event_types);
-  // ① 主题行与预览都不同
-  assert(m.subject !== g.subject, '会员版与通用版主题行相同');
-  assert(m.preheader !== g.preheader, '会员版与通用版预览相同');
-  // ② CTA 文案不同
-  assert(g.primary_button === '立即报名', '通用版按钮 = ' + g.primary_button);
-  assert(m.primary_button === '会员通道报名', '会员版按钮 = ' + m.primary_button);
-  const mh = readFileSync(join(ROOT, 'templates', 'invite-member.html'), 'utf8');
-  const gh = readFileSync(join(ROOT, 'templates', 'invite-general.html'), 'utf8');
-  assert(mh.includes('会员通道报名'), '会员版 HTML 缺按钮文案「会员通道报名」');
-  assert(!gh.includes('会员通道报名'), '通用版混入了「会员通道报名」');
-  // ③ 会员身份校验说明只在会员版
-  const VERIFY = '报名需登录会员账号，非会员将提示升级。';
-  assert(mh.includes(VERIFY), '会员版缺身份校验说明');
-  assert(!gh.includes(VERIFY), '通用版混入了会员身份校验说明');
-  // ④ 会员权益区块只在会员版
-  for (const kw of ['会员席位由会员企业权益覆盖', '会员专享权益']) assert(mh.includes(kw), '会员版缺「' + kw + '」');
-  assert(!gh.includes('会员席位由会员企业权益覆盖') && !gh.includes('会员专享权益'), '通用版混入了会员权益区块');
-  // ⑤ 会员徽标与层级标签只在会员版
-  assert(/background:#fef3c7[^"]*">会员专享</.test(mh), '会员版缺「会员专享」徽标');
-  assert(!/background:#fef3c7[^"]*">会员专享</.test(gh), '通用版混入了「会员专享」徽标');
-  assert(m.variables.some((x) => x.name === 'member_tier_label'), '会员版缺 member_tier_label');
-  return 'invites=3 member_variant=distinct(5 diffs) btn=' + m.primary_button;
-});
-
 // 工单原文「邀请 2」的第一版是通用版（不限定活动类型），
 // 因此通用版必须覆盖全部三类活动，而不是只服务其中一类或两类。
 test('AC2：通用版邀请的 coverage=general 且覆盖全部三类活动', () => {
@@ -366,15 +331,11 @@ test('AC2：闭门会邀请按钮文案为「提交申请」', () => {
   assert(v, '缺少 invite-closed-door 变体');
   assert(v.primary_button === '提交申请', 'manifest 按钮为 ' + v.primary_button);
   const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-  // 邮件按钮写两遍：Outlook 走 VML roundrect，其余客户端走 <a>，两处文案必须一致
   const hits = (html.match(/>提交申请</g) || []).length;
-  assert(hits === 2, 'VML 与 <a> 两处应各有一处「提交申请」，实际 ' + hits + ' 处');
-  // 文件里不止一个 MSO 条件块（head 里还有一个 PixelsPerInch），只挑按钮那个 v:roundrect 块
-  const vml = [...html.matchAll(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g)]
-    .map((m) => m[0])
-    .find((block) => block.includes('v:roundrect'));
-  assert(vml, '缺少 VML roundrect 按钮块');
-  assert(vml.includes('提交申请'), 'VML 按钮文案不是「提交申请」');
+  assert(hits === 1, '按钮文案应为「提交申请」且只出现一次（瘦骨架单按钮），实际 ' + hits + ' 处');
+  assert(/<a href="\{\{application_url\}\}"[^>]*>提交申请<\/a>/.test(html), '按钮链接应指向 {{application_url}}');
+  const txt = readFileSync(join(ROOT, 'templates', v.id + '.txt'), 'utf8');
+  assert(txt.includes('提交申请：{{application_url}}'), '纯文本缺少「提交申请」按钮行');
   return 'primary_button=提交申请 x' + hits;
 });
 
@@ -427,21 +388,21 @@ test('AC3：开始前提醒同时存在 24 小时与 2 小时版本', () => {
   return 'offsets=' + offsets.join(',');
 });
 
-test('AC3：reminder 两版的「变量—txt 行—html 行」逐行可核（行号写死，不许推断）', () => {
-  // 期望表：变量名 → [txt 行号, html 行号]，与本文件同目录的产物逐行比对（改模板会让这条立刻红）
+test('AC3：reminder 两版的变量按名字定位在 txt 与 html 里（不写死行号）', () => {
+  // 新瘦骨架每份只有 7-9 行，行号会随文案微调漂移，这里改为「变量必须同时出现在 html 与 txt 里」
   const want = {
-    'reminder-24h': { transport_note: [15, 82], checkin_open_time: [8, 67], checkin_note: [12, 76], ticket_no: [9, 67] },
-    'reminder-2h': { arrival_note: [5, 59], transport_note: [6, 64], checkin_note: [7, 68], seat_note: [8, 72] },
+    'reminder-24h': ['transport_note', 'checkin_open_time', 'checkin_note', 'ticket_no'],
+    'reminder-2h': ['arrival_note', 'transport_note', 'checkin_note', 'seat_note'],
   };
   const out = [];
-  for (const [id, map] of Object.entries(want)) {
-    const txtL = readFileSync(join(ROOT, 'templates', id + '.txt'), 'utf8').split(/\r?\n/);
-    const htmlL = readFileSync(join(ROOT, 'templates', id + '.html'), 'utf8').split(/\r?\n/);
-    for (const [name, [tl, hl]] of Object.entries(map)) {
-      assert((txtL[tl - 1] || '').includes('{{' + name + '}}'), id + '.txt:' + tl + ' 不是 {{' + name + '}} 所在行');
-      assert((htmlL[hl - 1] || '').includes('{{' + name + '}}'), id + '.html:' + hl + ' 不是 {{' + name + '}} 所在行');
+  for (const [id, names] of Object.entries(want)) {
+    const txt = readFileSync(join(ROOT, 'templates', id + '.txt'), 'utf8');
+    const html = readFileSync(join(ROOT, 'templates', id + '.html'), 'utf8');
+    for (const name of names) {
+      assert(txt.includes('{{' + name + '}}'), id + '.txt 缺少 {{' + name + '}}');
+      assert(html.includes('{{' + name + '}}'), id + '.html 缺少 {{' + name + '}}');
     }
-    out.push(id + ' txt[' + Object.entries(map).map(([n, v]) => n + ':' + v[0]).join(',') + '] html[' + Object.entries(map).map(([n, v]) => n + ':' + v[1]).join(',') + ']');
+    out.push(id + '[' + names.join(',') + ']');
   }
   // 两版的口径差异：24h 说「明天见」= T-24h；2h 说「将在 2 小时后开始」= T-2h
   const t24 = readFileSync(join(ROOT, 'templates', 'reminder-24h.txt'), 'utf8');
@@ -449,7 +410,7 @@ test('AC3：reminder 两版的「变量—txt 行—html 行」逐行可核（�
   assert(t24.includes('明天见'), '24h 版缺少「明天见」口径');
   assert(t2.includes('将在 2 小时后开始'), '2h 版缺少「将在 2 小时后开始」口径');
   assert(!t2.includes('明天见'), '2h 版误用了 24h 的「明天见」口径');
-  return 'line-pinned ' + out.join(' | ');
+  return 'name-pinned ' + out.join(' | ');
 });
 
 test('AC3：两版提醒都含交通与签到须知占位（变量清单 + 两份产物都要有）', () => {
@@ -507,7 +468,7 @@ test('AC4：每个变体都写明触发事件与发送时机', () => {
   return variants.map((v) => v.id + '=' + v.trigger.event + '→' + v.trigger.to).slice(0, 4).join(' ') + ' … ' + variants.length + ' 条';
 });
 
-test('AC4：10 个变体的触发事件两两不同（event→to 组合唯一，会员专享版不走通用版链路）', () => {
+test('AC4：9 个变体的触发事件两两不同（event→to 组合唯一）', () => {
   const seen = new Map();
   for (const v of variants) {
     const key = v.trigger.event + '→' + v.trigger.to;
@@ -661,19 +622,18 @@ test('证据：离线自检包的 templates 副本与主目录逐字节相等（
 });
 
 // ---------- 框架：HTML 邮件技术约束 ----------
-test('框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询', () => {
+test('框架：600px 宽 + table 布局 + 移动端媒体查询 + 隐藏预览', () => {
+  // 瘦骨架：单表格单单元格 + head 内一条媒体查询 + 一行隐藏预览 div；不再用 Outlook 条件注释与逐段内联样式
   for (const v of variants) {
     const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-    assert(/<table role="presentation"/.test(html), v.id + ' 未用 table 布局');
-    assert(/width="600"/.test(html) && /max-width:600px/.test(html), v.id + ' 缺少 600px 固定宽');
-    assert(/@media only screen and \(max-width:600px\)/.test(html), v.id + ' 缺少移动端媒体查询');
+    assert(/<table role="presentation" width="600">/.test(html), v.id + ' 未用 600px table 布局');
+    assert(/@media\(max-width:600px\)\{table\{width:100%\}\}/.test(html), v.id + ' 缺少移动端媒体查询');
     assert(/<style>/.test(html) === true, v.id + ' 缺少 head 内样式块');
-    const inlineCount = (html.match(/style="/g) || []).length;
-    assert(inlineCount > 30, v.id + ' 内联样式仅 ' + inlineCount + ' 处');
-    assert(/<!--\[if mso\]>/.test(html), v.id + ' 缺少 Outlook 条件注释');
-    assert(html.includes('role="presentation"'), v.id + ' 缺少无障碍表格角色');
+    assert(/<div style="display:none;max-height:0;overflow:hidden">/.test(html), v.id + ' 缺少隐藏预览 div');
+    assert(html.split('\n').length <= 12, v.id + ' 行数过多（应为单行骨架 + 4-5 行正文，实际 ' + html.split('\n').length + ' 行）');
+    assert(html.length <= 1000, v.id + ' 全文过长（瘦骨架应 <=1000 字符，实际 ' + html.length + '）');
   }
-  return 'html framework ok';
+  return 'html framework ok (lean skeleton <=1000 chars)';
 });
 
 test('框架：正文不写死真实邮箱与电话，发件信息由平台注入', () => {
@@ -697,21 +657,19 @@ test('框架：纯文本版为 UTF-8 且不含 HTML 标签', () => {
   return 'txt clean';
 });
 
-test('AC-整体：10 份 HTML 共用同一段骨架，仅 title 与隐藏预览逐变体不同', () => {
-  const heads = variants.map((v) => readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8').split('\n').slice(0, 33));
-  const ref = heads[0];
-  // 骨架 = 第 1-7 行、第 9-28 行（head 与 CSS）、第 30-33 行（body 与 600px 容器外壳）
-  for (const idx of [0, 1, 2, 3, 4, 5, 6]) assert(heads.every((h) => h[idx] === ref[idx]), '第 ' + (idx + 1) + ' 行跨变体不一致');
-  for (let i = 8; i <= 27; i += 1) assert(heads.every((h) => h[i] === ref[i]), '第 ' + (i + 1) + ' 行跨变体不一致');
-  for (let i = 29; i <= 32; i += 1) assert(heads.every((h) => h[i] === ref[i]), '第 ' + (i + 1) + ' 行跨变体不一致');
-  // 第 8 行是 title、第 29 行是隐藏预览，必须各自等于清单里的主题行与预览文本
-  for (let k = 0; k < variants.length; k += 1) {
-    const v = variants[k];
-    assert('<' + 'title>' + v.subject + '</' + 'title>' === heads[k][7], v.id + ' 的 title 与主题行不一致');
-    assert(heads[k][28].endsWith('>' + v.preheader + '</div>'), v.id + ' 的隐藏预览与预览文本不一致');
+test('AC-整体：9 份 HTML 共用同一 HEAD 与 TAIL，仅 title 与隐藏预览逐变体不同', () => {
+  // 瘦骨架每份第 1 行 = HEAD（title/preheader 两处值不同）、末行 = TAIL（完全不含变量差异）
+  const files = variants.map((v) => ({ v, L: readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8').split('\n').filter((x, i, a) => i < a.length - 1 || x !== '') }));
+  const headMask = (line) => line.replace(/<title>[^<]*<\/title>/, '<title>*</title>').replace(/(overflow:hidden">)[^<]*(<\/div>)/, '$1*$2');
+  const refHead = headMask(files[0].L[0]);
+  const refTail = files[0].L[files[0].L.length - 1];
+  for (const f of files) {
+    assert(headMask(f.L[0]) === refHead, f.v.id + ' 首行 HEAD 骨架与基准不同');
+    assert(f.L[f.L.length - 1] === refTail, f.v.id + ' 末行 TAIL 与基准不同');
+    assert(f.L[0].includes('<' + 'title>' + f.v.subject + '</' + 'title>'), f.v.id + ' 的 title 与主题行不一致');
+    assert(f.L[0].includes('overflow:hidden">' + f.v.preheader + '</div>'), f.v.id + ' 的隐藏预览与预览文本不一致');
   }
-  // 骨架本身必须是真文件里的真片段：第 1-33 行的字符数可与仓库自证
-  return 'shared skeleton=33 lines, title+preheader vary x' + variants.length + ', head chars=' + ref.join('\n').length;
+  return 'shared HEAD/TAIL x' + variants.length + ', head chars=' + refHead.length + ', tail chars=' + refTail.length;
 });
 
 // ---------- 安全：邮件模板的展示层防护 ----------
@@ -827,7 +785,7 @@ test('安全：变量值注入 HTML 特殊字符后经 fill() 全部转义，产
   const v = byId.get('invite-general');
   const base = Object.fromEntries(v.variables.map((x) => [x.name, x.sample]));
   const payload = '<script>alert("x")</script> & \'q\'';
-  for (const name of ['recipient_name', 'event_name', 'org_name', 'contact_note']) {
+  for (const name of ['recipient_name', 'event_name', 'event_venue', 'seat_note']) {
     const bad = Object.assign({}, base);
     bad[name] = payload;
     const out = renderVariant('invite-general', bad);

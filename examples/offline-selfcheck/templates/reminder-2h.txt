@@ -1,19 +1,5 @@
-{{recipient_name}}，您好
-
-{{event_name}}将在 2 小时后开始（{{event_datetime}}）。
-
-到场指引：{{arrival_note}}
-交通提示：{{transport_note}}
-签到须知：{{checkin_note}}
-座位说明：{{seat_note}}
-票号：{{ticket_no}}
-活动地点：{{event_venue}}
-
-签到二维码：{{checkin_qr_url}}
-
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+{{recipient_name}}，{{event_name}}将在 2 小时后开始
+{{event_datetime}}｜{{event_venue}}｜票号 {{ticket_no}}｜{{seat_note}}
+{{arrival_note}}｜{{checkin_note}}｜交通 {{transport_note}}
+签到码 {{checkin_qr_url}}
+退订 {{unsubscribe_url}}

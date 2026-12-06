@@ -1,27 +1,6 @@
 {{recipient_name}}，您好
-
-{{org_name}}邀请您参加{{event_name}}（{{event_type_label}}）。
-
-时间：{{event_datetime}}
-地点：{{event_venue}}
-地址：{{event_address}}
-席位：{{seat_note}}
-
-{{member_note}}
-
-本场看点
-1. {{highlight_1}}
-2. {{highlight_2}}
-3. {{highlight_3}}
-
-本期嘉宾：{{guest_honorific}}
-
-立即报名：{{signup_url}}
-
-活动系列：{{event_series}}
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+{{event_name}}｜{{event_datetime}}｜{{event_venue}}｜{{seat_note}}
+看点 {{highlight_1}}／{{highlight_2}}／{{highlight_3}}｜嘉宾 {{guest_honorific}}
+{{event_type_label}}，{{member_note}}
+立即报名 {{signup_url}}
+退订 {{unsubscribe_url}}

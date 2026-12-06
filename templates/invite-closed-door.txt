@@ -1,18 +1,6 @@
 {{recipient_name}}，您好
-
-{{org_name}}邀请您参加{{event_name}}闭门会。本场为限邀约制，需提交申请并人工审核。
-
-席位：{{seat_note}}
-参会范围：{{audience_note}}
-地点：{{location_disclosure_note}}
-申请截止：{{application_deadline}}
-审核时长：{{review_window}}
-
+{{event_name}}为闭门会，限邀约制，须提交申请并审核。
+席位 {{seat_note}}｜范围 {{audience_note}}｜{{review_window}}审核｜截止 {{application_deadline}}
+{{location_disclosure_note}}
 提交申请：{{application_url}}
-
-{{contact_note}}
-
-——
-本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
-退订活动通知：{{unsubscribe_url}}
-调整订阅偏好：{{preferences_url}}
+退订 {{unsubscribe_url}}

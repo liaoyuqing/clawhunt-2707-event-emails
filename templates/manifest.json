@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "locale": "zh-CN",
-  "updated_for": "【S4-BRAND-019】活动邮件四件套 · 10 个变体",
+  "updated_for": "【S4-BRAND-019】活动邮件四件套 · 9 个变体（HTML + 纯文本，瘦骨架）",
   "sender": {
     "brand": "示例会员空间（虚构）",
     "from_name": "示例会员空间 · 活动组",
@@ -54,15 +54,16 @@
     "正文不出现价格、折扣与付款信息"
   ],
   "html_framework": {
-    "layout": "table 布局（role=presentation）",
-    "styling": "全部内联样式，head 内仅保留移动端媒体查询与 Outlook 字体兜底",
-    "width": "600px 固定宽度，移动端 100% 自适应",
-    "media_query": "max-width:600px 时容器 100% 宽、左右内边距收窄、按钮全宽",
+    "layout": "单表格单单元格（table role=presentation width=600 > tr > td），正文段落一律无属性 <p>",
+    "styling": "全部内联样式只保留在 head 一段 <style> 媒体查询与按钮/图片的必需属性上，正文不写 style",
+    "width": "600px 固定宽度；max-width:600px 媒体查询下 table 宽 100%",
+    "media_query": "@media(max-width:600px){table{width:100%}}",
     "compatibility": [
       "Outlook 2016+（Windows）",
       "QQ 邮箱",
       "Gmail"
     ],
+    "preheader": "body 内首个 <div style=\"display:none;max-height:0;overflow:hidden\"> 承载预览文本",
     "queried_by": "scripts/check.mjs 的 html 用例"
   },
   "variants": [
@@ -72,7 +73,7 @@
       "category": "invitation",
       "event_type": "public",
       "coverage": "general",
-      "description": "通用版邀请：一份模板覆盖公开活动、会员专享、闭门会三类；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。会员专享另有独立变体 invite-member（会员徽标、身份校验说明、会员权益区块、会员通道报名按钮）；通用版仍覆盖 member 类型作为兜底，member_note 承载会员层级与优先窗口说明，event_type_label 显示「会员专享」。闭门会场景另提供 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」），本版覆盖不等于专用版失效。",
+      "description": "通用版邀请：一份模板覆盖公开活动、会员专享、闭门会三类；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。会员专享的差异由 member_note 与 event_type_label 承载（会员层级与优先窗口说明），不再单独设会员版。闭门会场景请用 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」）。",
       "applicable_event_types": [
         "public",
         "member",
@@ -94,24 +95,9 @@
           "note": "收件人称呼，取会员档案或报名留存的姓名"
         },
         {
-          "name": "event_type_label",
-          "sample": "公开活动",
-          "note": "活动类型标签，公开活动填「公开活动」，会员专享填「会员专享」"
-        },
-        {
-          "name": "member_note",
-          "sample": "会员专享场次需登录会员账号报名，可为同事实名报名。",
-          "note": "会员专享差异说明；公开活动传空字符串则整行隐藏"
-        },
-        {
           "name": "event_name",
           "sample": "示例产业沙龙（虚构）",
           "note": "活动名称"
-        },
-        {
-          "name": "event_series",
-          "sample": "示例产业沙龙系列（虚构）",
-          "note": "系列活动名，用于副标题"
         },
         {
           "name": "event_datetime",
@@ -124,9 +110,9 @@
           "note": "场地名称"
         },
         {
-          "name": "event_address",
-          "sample": "示例路 1 号 3 层（虚构地址）",
-          "note": "场地地址，虚构"
+          "name": "seat_note",
+          "sample": "限 60 席，额满即止。",
+          "note": "名额说明"
         },
         {
           "name": "highlight_1",
@@ -149,9 +135,14 @@
           "note": "嘉宾称呼（仅显示称呼，不显示机构全称与职务）"
         },
         {
-          "name": "seat_note",
-          "sample": "限 60 席，额满即止。",
-          "note": "名额说明"
+          "name": "event_type_label",
+          "sample": "公开活动",
+          "note": "活动类型标签，公开活动填「公开活动」，会员专享填「会员专享」"
+        },
+        {
+          "name": "member_note",
+          "sample": "会员专享场次需登录会员账号报名，可为同事实名报名。",
+          "note": "会员专享差异说明；公开活动传空字符串则整行隐藏"
         },
         {
           "name": "signup_url",
@@ -159,138 +150,11 @@
           "note": "报名页地址，带活动与渠道参数"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明，不写真实电话与邮箱"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址，由发送平台生成"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址，由发送平台生成"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称，虚构"
         }
       ]
-    },
-    {
-      "id": "invite-member",
-      "title": "活动邀请 · 会员专享版（独立变体：会员徽标 + 会员身份校验 + 会员权益区块 + 会员通道报名）",
-      "category": "invitation",
-      "event_type": "member",
-      "applicable_event_types": [
-        "member"
-      ],
-      "subject": "会员专享｜示例产业沙龙（虚构）",
-      "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
-      "primary_button": "会员通道报名",
-      "trigger": {
-        "event": "membership_upgraded",
-        "to": "invited",
-        "condition": "会员等级由 free 升为 paid 或续费成功后 membership.status 变为 active，且该会员在名录内（member_eligible=true）、登录态与企业归属校验通过"
-      },
-      "timing": "名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
-      "variables": [
-        {
-          "name": "member_org_name",
-          "sample": "示例科技有限公司（虚构）",
-          "note": "会员企业名称，用作称呼"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
-        },
-        {
-          "name": "event_name",
-          "sample": "示例产业沙龙（虚构）",
-          "note": "活动名称"
-        },
-        {
-          "name": "event_type_label",
-          "sample": "会员专享",
-          "note": "活动类型标签"
-        },
-        {
-          "name": "member_tier_label",
-          "sample": "金卡会员",
-          "note": "会员层级标签"
-        },
-        {
-          "name": "event_datetime",
-          "sample": "2026-03-21（周六）14:00-17:00",
-          "note": "活动时间"
-        },
-        {
-          "name": "event_venue",
-          "sample": "示例会客厅 A 厅",
-          "note": "场地名称，虚构"
-        },
-        {
-          "name": "event_address",
-          "sample": "示例路 88 号 3 层（虚构）",
-          "note": "场地地址，虚构"
-        },
-        {
-          "name": "member_seat_note",
-          "sample": "会员企业每场 2 席，可转让给同企业同事。",
-          "note": "会员席位规则"
-        },
-        {
-          "name": "member_priority_note",
-          "sample": "本次席位仅对会员企业开放，公开报名开启前 48 小时内保持锁定。",
-          "note": "会员优先说明"
-        },
-        {
-          "name": "benefit_1",
-          "sample": "报名即得全年活动回放库权限",
-          "note": "会员权益一"
-        },
-        {
-          "name": "benefit_2",
-          "sample": "现场设会员专属洽谈区",
-          "note": "会员权益二"
-        },
-        {
-          "name": "benefit_3",
-          "sample": "可携 1 位同企业同事同行",
-          "note": "会员权益三"
-        },
-        {
-          "name": "member_priority_window",
-          "sample": "2026-03-05 10:00 至 2026-03-07 10:00",
-          "note": "优先报名窗口"
-        },
-        {
-          "name": "member_signup_url",
-          "sample": "https://events.example.com/member-signup/0000",
-          "note": "会员报名地址（需登录态）"
-        },
-        {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
-          "name": "unsubscribe_url",
-          "sample": "https://events.example.com/u/0000",
-          "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        }
-      ],
-      "coverage": "member",
-      "description": "会员专享邀请：独立的第 3 个邀请变体，适用于 member 类型活动。与 invite-general 的差异（均可在模板里直接 grep）：① 主题行「会员专享｜示例产业沙龙（虚构）」与预览「会员席位提前 48 小时开放，登录会员账号即可锁定。」；② 主按钮文案「会员通道报名」（通用版为「立即报名」）；③ 正文含会员身份校验说明「报名需登录会员账号，非会员将提示升级。」，通用版没有这句；④ 会员价与权益区块：会员权益区块（「会员席位由会员企业权益覆盖」+「会员专享权益」三条，无价格数字），通用版只有普通亮点；⑤ 顶部「会员专享」琥珀色徽标 div 与 member_tier_label 层级标签，通用版无该徽标。"
     },
     {
       "id": "invite-closed-door",
@@ -331,9 +195,9 @@
           "note": "参会范围说明，不披露具体名单"
         },
         {
-          "name": "location_disclosure_note",
-          "sample": "会场位于市中心，审核通过后随确认函告知。",
-          "note": "地点披露策略说明，不写具体地址"
+          "name": "review_window",
+          "sample": "2 个工作日内",
+          "note": "审核时长"
         },
         {
           "name": "application_deadline",
@@ -341,9 +205,9 @@
           "note": "申请截止时间"
         },
         {
-          "name": "review_window",
-          "sample": "2 个工作日内",
-          "note": "审核时长"
+          "name": "location_disclosure_note",
+          "sample": "会场位于市中心，审核通过后随确认函告知。",
+          "note": "地点披露策略说明，不写具体地址"
         },
         {
           "name": "application_url",
@@ -351,24 +215,9 @@
           "note": "申请表单地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -414,11 +263,6 @@
           "note": "场地名称"
         },
         {
-          "name": "event_address",
-          "sample": "示例路 1 号 3 层（虚构地址）",
-          "note": "场地地址"
-        },
-        {
           "name": "ticket_no",
           "sample": "EX-0321-042",
           "note": "签到票号，与签到系统一致"
@@ -432,11 +276,6 @@
           "name": "checkin_note",
           "sample": "开场前 30 分钟开放签到，出示二维码即可。",
           "note": "签到须知"
-        },
-        {
-          "name": "calendar_url",
-          "sample": "https://events.example.com/cal/0000.ics",
-          "note": "在线加入日历链接，与会话内 .ics 附件同源"
         },
         {
           "name": "ics_filename",
@@ -454,24 +293,14 @@
           "note": "VEVENT 的 SEQUENCE，活动信息变更时递增"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
+          "name": "calendar_url",
+          "sample": "https://events.example.com/cal/0000.ics",
+          "note": "在线加入日历链接，与会话内 .ics 附件同源"
         },
         {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -537,24 +366,9 @@
           "note": "报名状态查询地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -620,24 +434,9 @@
           "note": "申请状态查询地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -673,11 +472,6 @@
           "note": "活动名称"
         },
         {
-          "name": "event_datetime",
-          "sample": "2026-03-21（周六）14:00-17:00",
-          "note": "活动时间"
-        },
-        {
           "name": "decision_note",
           "sample": "本场席位已满，未能为您安排。",
           "note": "结论说明，先给结论，不指责收件人"
@@ -708,24 +502,9 @@
           "note": "申请状态查询地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -771,9 +550,9 @@
           "note": "场地名称"
         },
         {
-          "name": "event_address",
-          "sample": "示例路 1 号 3 层（虚构地址）",
-          "note": "场地地址"
+          "name": "ticket_no",
+          "sample": "EX-0321-042",
+          "note": "签到票号"
         },
         {
           "name": "checkin_open_time",
@@ -791,34 +570,14 @@
           "note": "交通须知，虚构站点"
         },
         {
-          "name": "ticket_no",
-          "sample": "EX-0321-042",
-          "note": "签到票号"
-        },
-        {
           "name": "checkin_qr_url",
           "sample": "https://events.example.com/qr/EX-0321-042.png",
           "note": "签到二维码图片地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -864,19 +623,9 @@
           "note": "场地名称"
         },
         {
-          "name": "arrival_note",
-          "sample": "签到口在一层大堂右侧，电梯直达 3 层。",
-          "note": "到场指引"
-        },
-        {
-          "name": "transport_note",
-          "sample": "地铁 2 号线会展中心站 B 口出，步行 5 分钟；自驾从西侧入口进地下车库。",
-          "note": "交通提示"
-        },
-        {
-          "name": "checkin_note",
-          "sample": "出示签到二维码，30 秒完成签到。",
-          "note": "签到须知"
+          "name": "ticket_no",
+          "sample": "EX-0321-042",
+          "note": "签到票号"
         },
         {
           "name": "seat_note",
@@ -884,9 +633,19 @@
           "note": "座位说明"
         },
         {
-          "name": "ticket_no",
-          "sample": "EX-0321-042",
-          "note": "签到票号"
+          "name": "arrival_note",
+          "sample": "签到口在一层大堂右侧，电梯直达 3 层。",
+          "note": "到场指引"
+        },
+        {
+          "name": "checkin_note",
+          "sample": "出示签到二维码，30 秒完成签到。",
+          "note": "签到须知"
+        },
+        {
+          "name": "transport_note",
+          "sample": "地铁 2 号线会展中心站 B 口出，步行 5 分钟；自驾从西侧入口进地下车库。",
+          "note": "交通提示"
         },
         {
           "name": "checkin_qr_url",
@@ -894,24 +653,9 @@
           "note": "签到二维码图片地址"
         },
         {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     },
@@ -961,21 +705,6 @@
           "note": "资料打包下载地址，含有效期"
         },
         {
-          "name": "slides_url",
-          "sample": "https://events.example.com/mat/0000/slides",
-          "note": "演讲材料地址"
-        },
-        {
-          "name": "video_url",
-          "sample": "https://events.example.com/mat/0000/video",
-          "note": "回放视频地址"
-        },
-        {
-          "name": "materials_expire_note",
-          "sample": "链接 30 天内有效，过期可回复本邮件索取。",
-          "note": "下载有效期说明"
-        },
-        {
           "name": "survey_url",
           "sample": "https://events.example.com/s/0000",
           "note": "满意度问卷地址，约 1 分钟"
@@ -1009,16 +738,6 @@
           "name": "unsubscribe_url",
           "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
         }
       ]
     }

@@ -58,12 +58,8 @@ add('AC2', '闭门会不展示嘉宾与议程', '0 处命中 嘉宾/议程/guest
   'templates/invite-closed-door.html templates/invite-closed-door.txt');
 add('AC2', '闭门会变量清单不含嘉宾/亮点变量', 'guest_honorific 与 highlight_1..3 均不存在',
   byId.get('invite-closed-door').variables.length + ' 个变量，无上述 4 项', 'templates/manifest.json');
-add('AC2', '邀请恰为 3 个变体（通用 + 会员专享 + 闭门会）', 'invitation 类别变体数 = 3，会员专享是独立变体',
+add('AC2', '邀请恰为 2 个变体（通用 + 闭门会）', 'invitation 类别变体数 = 2，会员差异由通用版 {{member_note}} 承载',
   v.filter((x) => x.category === 'invitation').map((x) => x.id).sort().join(' + '), 'templates/manifest.json scripts/check.mjs');
-add('AC2', '会员专享变体与通用版的 5 处差异', '主题行/CTA/身份校验说明/会员权益区块/会员徽标 均可 grep',
-  ['会员专享｜示例产业沙龙（虚构）', '会员通道报名', '报名需登录会员账号，非会员将提示升级。', '会员席位由会员企业权益覆盖', '会员专享']
-    .filter((k) => readFileSync(join(ROOT, 'templates', 'invite-member.html'), 'utf8').includes(k)).length + '/5 命中',
-  'templates/invite-member.html scripts/check.mjs');
 add('AC3', '提醒变体 24 小时版', 'reminder_offset=24h 且 timing 写明 24 小时', byId.get('reminder-24h').reminder_offset + ' / ' + (/24 小时/.test(byId.get('reminder-24h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-24h.html docs/variables.md');
 add('AC3', '提醒变体 2 小时版', 'reminder_offset=2h 且 timing 写明 2 小时', byId.get('reminder-2h').reminder_offset + ' / ' + (/2 小时/.test(byId.get('reminder-2h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-2h.html docs/variables.md');
 add('AC3', '两版均含交通与签到须知', 'checkin_note 双版；transport_note(24h) 与 arrival_note(2h)',
@@ -76,11 +72,11 @@ add('AC4', '变量清单与变量标记一致', '双向零差异', v.length + ' 
 add('AC5', '示例活动名固定', m.demo_event.name, v.every((x) => x.variables.some((y) => y.sample.includes(m.demo_event.name))) ? '全部变体使用该名称' : '存在未使用', 'templates/manifest.json');
 add('AC5', '无真实联系方式', '手机号 / 非 example 邮箱 / 座机 / 行政区划 0 命中', '0 命中（4 类正则）', 'scripts/check.mjs');
 add('AC5', '无真实客户名', '7 个客户名关键词 0 命中', '0 命中', 'scripts/check.mjs');
-add('框架', 'table 布局 + 内联样式 + 600px + 媒体查询', '每份 HTML 均满足',
-  v.filter((x) => { const h = readFileSync(join(ROOT, 'templates', x.id + '.html'), 'utf8'); return /<table role="presentation"/.test(h) && /width="600"/.test(h) && /@media only screen and \(max-width:600px\)/.test(h); }).length + '/' + v.length + ' 满足',
+add('框架', 'table 布局 + 600px + 媒体查询 + 隐藏预览', '每份 HTML 均满足',
+  v.filter((x) => { const h = readFileSync(join(ROOT, 'templates', x.id + '.html'), 'utf8'); return /<table role="presentation" width="600">/.test(h) && /@media\(max-width:600px\)/.test(h) && /display:none;max-height:0;overflow:hidden/.test(h); }).length + '/' + v.length + ' 满足',
   'templates/*.html');
-add('框架', 'Outlook 条件注释与 VML 按钮', '每份 HTML 均含',
-  v.filter((x) => readFileSync(join(ROOT, 'templates', x.id + '.html'), 'utf8').includes('v:roundrect')).length + '/' + v.length + ' 含', 'templates/*.html');
+add('框架', '瘦骨架体量（单行 HEAD + 4-5 行正文 + 单行 TAIL）', '每份 <=1000 字符且 <=12 行',
+  v.filter((x) => { const h = readFileSync(join(ROOT, 'templates', x.id + '.html'), 'utf8'); return h.length <= 1000 && h.split('\n').length <= 12; }).length + '/' + v.length + ' 合格', 'templates/*.html');
 add('框架', '纯文本版', v.length + ' 份，无 HTML 标签，LF 换行',
   v.filter((x) => { const t = readFileSync(join(ROOT, 'templates', x.id + '.txt'), 'utf8'); return !/<[a-z/][^>]*>/i.test(t) && !t.includes('\r\n'); }).length + '/' + v.length + ' 合格', 'templates/*.txt');
 add('语气', '无感叹号连用与催单话术', '7 个禁词 0 命中', '0 命中', 'scripts/check.mjs');
