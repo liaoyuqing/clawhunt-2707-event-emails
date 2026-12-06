@@ -8,10 +8,11 @@ AC1 | 候补模板显示候补序号变量 | {{waitlist_no}} 同时出现在 HTM
 AC1 | 报名成功模板签到二维码图片位 | img src 指向 checkin_qr_url | 变量存在且被模板引用 | templates/result-confirmed.html docs/screenshots/result-confirmed-desktop.png | PASS
 AC1 | 报名成功模板 .ics 字段说明 | 文件名 / 类型 / UID / SEQUENCE 四项 | 4/4 项 | templates/result-confirmed.html docs/ics-attachment.md | PASS
 AC1 | 审核未通过附其他活动推荐位 | 推荐活动名 + 链接 + 按钮 | 浏览其他活动 / 2/2 变量 | templates/result-rejected.html docs/screenshots/result-rejected-desktop.png | PASS
+AC2 | 通用版邀请四要素齐备 | coverage=general 且同时覆盖公开与会员；活动名/时间地点/亮点 3 条/嘉宾称呼 | general / public+member / 7/7 要素变量 | templates/invite-general.html templates/manifest.json docs/screenshots/invite-general-desktop.png | PASS
 AC2 | 闭门会邀请按钮文案 | 提交申请 | 提交申请 | templates/invite-closed-door.html | PASS
 AC2 | 闭门会不展示嘉宾与议程 | 0 处命中 嘉宾/议程/guest/agenda/highlight_/讲者/圆桌 | 0 命中 | templates/invite-closed-door.html templates/invite-closed-door.txt | PASS
 AC2 | 闭门会变量清单不含嘉宾/亮点变量 | guest_honorific 与 highlight_1..3 均不存在 | 13 个变量，无上述 4 项 | templates/manifest.json | PASS
-AC2 | 会员专享版独立成立 | 不复用 recipient_name / highlight_* / guest_honorific | 18 个专属变量，与 invite-public 零交集 | templates/invite-member.html templates/manifest.json | PASS
+AC2 | 会员专享版独立成立 | 不复用 recipient_name / highlight_* / guest_honorific | 18 个专属变量，与 invite-general 零交集 | templates/invite-member.html templates/manifest.json | PASS
 AC3 | 提醒变体 24 小时版 | reminder_offset=24h 且 timing 写明 24 小时 | 24h / timing 命中 | templates/reminder-24h.html docs/variables.md | PASS
 AC3 | 提醒变体 2 小时版 | reminder_offset=2h 且 timing 写明 2 小时 | 2h / timing 命中 | templates/reminder-2h.html docs/variables.md | PASS
 AC3 | 两版均含交通与签到须知 | checkin_note 双版；transport_note(24h) 与 arrival_note(2h) | 2/2 含 checkin_note | templates/reminder-24h.html templates/reminder-2h.html | PASS
@@ -27,5 +28,5 @@ AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts
 框架 | 纯文本版 | 10 份，无 HTML 标签，LF 换行 | 10/10 合格 | templates/*.txt | PASS
 语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
 证据 | 截图覆盖 | 10 变体 x desktop/mobile = 20 | 20 张，最小 117890 字节 | docs/screenshots/ | PASS
-证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=10 red=10 unexpected_green=0 | docs/checks/negative.log | PASS
-证据 | 校验用例 | 全部 PASS | TOTAL 38  PASS 38  FAIL 0 | docs/checks/test.log | PASS
+证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=11 red=11 unexpected_green=0 | docs/checks/negative.log | PASS
+证据 | 校验用例 | 全部 PASS | TOTAL 41  PASS 41  FAIL 0 | docs/checks/test.log | PASS

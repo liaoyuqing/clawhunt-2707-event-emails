@@ -9,7 +9,7 @@ CASE neg-3-missing-2h  exit=1  RED_AS_EXPECTED
   FAIL  AC3：开始前提醒同时存在 24 小时与 2 小时版本  -> 提醒变体数为 1
 CASE neg-4-subject-too-long  exit=1  RED_AS_EXPECTED
   scenario: 主题行拉到 33 字，超过 25 字上限
-  FAIL  AC4：每个变体都有主题行且不超过 25 字  -> invite-public 主题行 33 字，超过 25
+  FAIL  AC4：每个变体都有主题行且不超过 25 字  -> invite-general 主题行 33 字，超过 25
 CASE neg-5-ghost-variable  exit=1  RED_AS_EXPECTED
   scenario: 变量清单里塞一个模板没用到的变量
   FAIL  AC4：模板里的变量标记与 manifest 变量清单逐一对应（双向）  -> thankyou 声明了 ghost_variable 但模板未使用
@@ -17,16 +17,19 @@ CASE neg-6-real-phone  exit=1  RED_AS_EXPECTED
   scenario: 示例收件人里混入真实手机号
   FAIL  AC5：所有示例变量值都带虚构标记且不含真实联系方式  -> reminder-24h.recipient_name 命中真实信息模式：/1[3-9]\d{9}/
 CASE neg-7-drop-member-invite  exit=1  RED_AS_EXPECTED
-  scenario: 删掉会员专享邀请变体，3 种活动类型的覆盖应立刻缺格
+  scenario: 摘掉通用版对会员专享的覆盖并删掉会员加强版，会员专享邀请位应当缺格
   FAIL  AC-整体：3 种活动类型都有对应邀请变体  -> 活动类型 member 没有对应邀请变体
 CASE neg-8-unescaped-html  exit=1  RED_AS_EXPECTED
   scenario: 把 escapeHtml 的尖括号转义改回原样，注入用例应立刻变红
   FAIL  安全：escapeHtml 转义 & < > " ' 五个字符  -> 输出仍含裸 <
 CASE neg-9-open-protocol  exit=1  RED_AS_EXPECTED
   scenario: 拆掉 safeUrl 的 https 协议闸门，javascript: 与 data: 应被放行并让用例变红
-  FAIL  安全：safeUrl 拒绝 javascript: 与 data: 协议  -> safeUrl 放行了 javascript:alert(1)
+  FAIL  安全：safeUrl 拒绝 javascript: / data: / vbscript: / 相对路径 / http: 五种输入  -> safeUrl 放行了 http://example.com/a
 CASE neg-10-result-scope  exit=1  RED_AS_EXPECTED
   scenario: 把 result-pending 的类型标注改回只写闭门会，「四态全类型」用例应立刻变红
   FAIL  AC1：<四态> 报名结果对三种活动类型均适用  -> result-pending 只标了 closed_door
+CASE neg-11-general-highlights  exit=1  RED_AS_EXPECTED
+  scenario: 把通用版邀请的亮点从 3 条砍到 2 条（删掉 highlight_3），四要素用例应立刻变红
+  FAIL  AC2：通用邀请版四要素齐备（活动名/时间地点/亮点 3 条/嘉宾称呼）且按钮为「立即报名」  -> 清单缺少变量 highlight_3
 
-SUMMARY negative=10 red=10 unexpected_green=0
+SUMMARY negative=11 red=11 unexpected_green=0

@@ -2,7 +2,7 @@
   "note": "渲染快照：变量已替换为 manifest 中的虚构示例值，checkin_qr_url 指向仓库内示例二维码",
   "variants": [
     {
-      "id": "invite-public",
+      "id": "invite-general",
       "category": "invitation",
       "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
       "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",

@@ -118,9 +118,16 @@ test('AC-整体：3 种活动类型都有对应邀请变体', () => {
     const hit = variants.filter((v) => v.category === 'invitation' && (v.applicable_event_types || []).includes(k));
     assert(hit.length >= 1, '活动类型 ' + k + ' 没有对应邀请变体');
   }
+  // 工单要求的「通用版邀请」必须是一个可识别的变体，而不是某种活动专用的那一版
+  const g = byId.get('invite-general');
+  assert(g, '缺少 invite-general（通用版邀请）');
+  assert(g.coverage === 'general', 'invite-general 的 coverage = ' + g.coverage);
+  for (const k of ['public', 'member']) {
+    assert(g.applicable_event_types.includes(k), '通用版邀请未覆盖活动类型 ' + k);
+  }
   const invites = variants.filter((v) => v.category === 'invitation');
   assert(invites.length >= 2, '邀请变体只有 ' + invites.length + ' 个');
-  return 'invitations=' + invites.length;
+  return 'invitations=' + invites.length + ' general=public+member';
 });
 
 test('AC-整体：每类邮件都标注了适用的活动类型', () => {
@@ -148,6 +155,19 @@ test('AC2：会员专享邀请版有独立版式（会员称呼 / 权益 / 优�
   return 'member vars=' + names.length;
 });
 
+// 工单原文「邀请 2」的第一版是通用版（不限定活动类型），
+// 因此通用版必须同时覆盖公开与会员专享两类，而不是只服务其中一类。
+test('AC2：通用版邀请的 coverage=general 且同时覆盖公开与会员专享', () => {
+  const g = byId.get('invite-general');
+  assert(g, '缺少 invite-general 变体');
+  assert(g.coverage === 'general', 'coverage = ' + g.coverage);
+  const types = g.applicable_event_types.slice().sort();
+  assert(types.length === 2 && types[0] === 'member' && types[1] === 'public', '适用类型 = ' + types.join('/'));
+  const desc = (g.description || '') + (g.title || '');
+  for (const kw of ['通用版', '公开', '会员专享']) assert(desc.includes(kw), '标题与说明未写明 ' + kw);
+  return 'coverage=general types=' + types.join('+');
+});
+
 // ---------- 安全：变量注入必须转义，URL 必须白名单 ----------
 test('安全：escapeHtml 转义 & < > " \' 五个字符', () => {
   const out = escapeHtml('<img src=x onerror=alert(1)>"\'&');
@@ -157,7 +177,7 @@ test('安全：escapeHtml 转义 & < > " \' 五个字符', () => {
   return 'escaped=' + out.length + 'B';
 });
 
-test('安全：safeUrl 拒绝 javascript: 与 data: 协议', () => {
+test('安全：safeUrl 拒绝 javascript: / data: / vbscript: / 相对路径 / http: 五种输入', () => {
   const bads = ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)', '/relative/path', 'http://example.com/a'];
   for (const b of bads) {
     let threw = false;
@@ -168,6 +188,21 @@ test('安全：safeUrl 拒绝 javascript: 与 data: 协议', () => {
   return 'rejected=' + bads.length;
 });
 
+test('安全：safeUrl 接受大写协议 HTTPS:// 并归一化为 https:', () => {
+  // new URL() 会把协议段转小写，因此大写写法属于合法输入而不是需拒绝的边界
+  const out = safeUrl('HTTPS://example.com/a');
+  assert(out === 'https://example.com/a', '归一化结果 = ' + out);
+  assert(safeUrl('HtTpS://example.com/b?x=1') === 'https://example.com/b?x=1', '混合大小写协议未归一化');
+  return 'uppercase scheme -> ' + out;
+});
+
+test('安全：safeUrl 接受前后空格输入并返回 trim 后的 href', () => {
+  const out = safeUrl('  https://example.com/a  ');
+  assert(out === 'https://example.com/a', 'trim 后 href = ' + out);
+  assert(!/\s/.test(out), '返回值仍含空白字符');
+  return 'trimmed -> ' + out;
+});
+
 test('安全：renderVariant 注入 javascript: 链接时抛错而非渲染', () => {
   const v = byId.get('invite-member');
   const vars = {};
@@ -175,7 +210,7 @@ test('安全：renderVariant 注入 javascript: 链接时抛错而非渲染', ()
   vars.member_signup_url = 'javascript:alert(1)';
   let msg = '';
   try { renderVariant('invite-member', vars); } catch (err) { msg = err.message; }
-  assert(/协议不允许|必须是 https/.test(msg), '未抛出协议错误，实际: ' + (msg || '无错误'));
+  assert(/协议不允许/.test(msg), '未抛出协议错误，实际: ' + (msg || '无错误'));
   return 'blocked javascript:';
 });
 
@@ -255,14 +290,24 @@ test('AC2：闭门会模板变量清单也不含嘉宾/议程变量', () => {
   return 'vars=' + names.length;
 });
 
-test('AC2：通用邀请版保留嘉宾称呼与 3 条亮点，按钮为「立即报名」', () => {
-  const v = byId.get('invite-public');
+test('AC2：通用邀请版四要素齐备（活动名/时间地点/亮点 3 条/嘉宾称呼）且按钮为「立即报名」', () => {
+  const v = byId.get('invite-general');
+  assert(v, '缺少 invite-general 变体');
   const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
   assert(v.primary_button === '立即报名', '按钮为 ' + v.primary_button);
-  for (const key of ['{{guest_honorific}}', '{{highlight_1}}', '{{highlight_2}}', '{{highlight_3}}']) {
+  for (const key of ['{{event_name}}', '{{event_datetime}}', '{{event_venue}}']) {
     assert(html.includes(key), '缺少 ' + key);
   }
-  return 'guest + 3 highlights + 立即报名';
+  // 亮点恰为 3 条：清单里必须有 highlight_1..3，且不得出现 highlight_4
+  const names = v.variables.map((x) => x.name);
+  for (const key of ['highlight_1', 'highlight_2', 'highlight_3']) {
+    assert(names.includes(key), '清单缺少变量 ' + key);
+    assert(html.includes('{{' + key + '}}'), '模板缺少标记 {{' + key + '}}');
+  }
+  assert(!names.includes('highlight_4'), '亮点超过 3 条');
+  assert(names.includes('guest_honorific'), '清单缺少 guest_honorific（嘉宾称呼占位）');
+  assert(html.includes('{{guest_honorific}}'), '模板缺少 {{guest_honorific}}');
+  return 'general: event/datetime/venue + 3 highlights + guest + 立即报名';
 });
 
 // ---------- AC3：提醒 24h 与 2h ----------

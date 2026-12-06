@@ -32,7 +32,7 @@ const NL = String.fromCharCode(10);
 let vars = '# 变量与触发事件说明' + NL + NL;
 vars += '本文件由 ' + BT + 'scripts/gen-docs.mjs' + BT + ' 从 ' + BT + 'templates/manifest.json' + BT + ' 生成，与模板变量标记、校验脚本同源，不手工维护。' + NL + NL;
 vars += '> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 ' + BT + 'scripts/render.mjs' + BT + ' 注入。文本类变量走 ' + BT + 'escapeHtml' + BT + '（转义 & < > 双引号 单引号），' + BT + '_url' + BT + ' 类变量走 ' + BT + 'safeUrl' + BT + '（只放行 https 绝对地址，其余协议抛错）。' + NL + NL;
-vars += '> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：' + BT + '{{member_org_name}}' + BT + ' 里一个 ' + BT + '<img src=x onerror=...>' + BT + ' 就能在收件人客户端执行。' + BT + 'npm test' + BT + ' 的 5 条对抗用例就是在守住这条线。' + NL + NL;
+vars += '> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：' + BT + '{{member_org_name}}' + BT + ' 里一个 ' + BT + '<img src=x onerror=...>' + BT + ' 就能在收件人客户端执行。' + BT + 'npm test' + BT + ' 的 7 条对抗用例就是在守住这条线。' + NL + NL;
 vars += '约定：变量标记统一写作 ' + BT + '{{snake_case}}' + BT + '；发送端必须为每个变量提供非空值，缺值会抛错而不是静默留空。' + NL + NL;
 vars += '## 汇总' + NL + NL;
 vars += '| 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |' + NL + '| --- | --- | --- | --- | --- | --- |' + NL;

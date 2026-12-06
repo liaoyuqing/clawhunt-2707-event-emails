@@ -3,7 +3,7 @@
 // 用法：node scripts/render.mjs                          渲染全部变体的示例快照
 //       node scripts/render.mjs --variant <id> --vars <json> --out <html>
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname, isAbsolute } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,20 +16,15 @@ export const escapeHtml = (s) => String(s)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// 只放行 https:// 绝对地址；其余协议、相对路径、控制字符一律抛错，不做静默降级
+// 只放行 https 绝对地址：先按 URL 规范解析（协议归一化为小写、去首尾空格），
+// 再校验协议与主机名；相对路径、javascript:/data:/vbscript:/http: 一律抛错，不做静默降级
 export function safeUrl(value) {
-  const s = String(value);
+  const s = String(value).trim();
   if (/[\u0000-\u001f\u007f]/.test(s)) throw new Error('URL 含控制字符: ' + JSON.stringify(s));
-  if (isAbsolute(s) || /^[a-z][a-z0-9+.-]*:/i.test(s) === false) {
-    throw new Error('URL 必须是 https 绝对地址，收到: ' + JSON.stringify(s.slice(0, 80)));
-  }
   let u;
-  try {
-    u = new URL(s);
-  } catch (err) {
-    throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80)));
-  }
+  try { u = new URL(s); } catch (err) { throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80))); }
   if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);
+  if (!u.hostname) throw new Error('URL 缺少主机名: ' + JSON.stringify(s.slice(0, 80)));
   return u.href;
 }
 
@@ -72,7 +67,7 @@ function snapshotAll() {
   for (const variant of manifest.variants) {
     const vars = {};
     for (const x of variant.variables) vars[x.name] = x.sample;
-    if (variant.id === 'invite-public' || variant.id === 'invite-member') vars.member_note = '';
+    if (variant.id === 'invite-general' || variant.id === 'invite-member') vars.member_note = '';
     if (Object.prototype.hasOwnProperty.call(vars, 'checkin_qr_url')) vars.checkin_qr_url = '../../assets/checkin-qr-sample.png';
     const out = renderVariant(variant.id, vars, { snapshot: true });
     writeFileSync(join(outDir, variant.id + '.html'), out.html, 'utf8');

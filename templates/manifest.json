@@ -67,12 +67,15 @@
   },
   "variants": [
     {
-      "id": "invite-public",
-      "title": "活动邀请 · 通用版（公开活动）",
+      "id": "invite-general",
+      "title": "活动邀请 · 通用版（公开与会员专享共用）",
       "category": "invitation",
       "event_type": "public",
+      "coverage": "general",
+      "description": "通用版邀请：公开活动与会员专享活动共用；含活动名、时间地点占位、亮点 3 条（highlight_1..3）、嘉宾称呼占位（guest_honorific）、主按钮「立即报名」",
       "applicable_event_types": [
-        "public"
+        "public",
+        "member"
       ],
       "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
       "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",

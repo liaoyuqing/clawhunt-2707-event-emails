@@ -46,6 +46,11 @@ add('AC1', '报名成功模板 .ics 字段说明', '文件名 / 类型 / UID / S
 add('AC1', '审核未通过附其他活动推荐位', '推荐活动名 + 链接 + 按钮',
   byId.get('result-rejected').primary_button + ' / ' + ['recommend_event_name', 'recommend_url'].filter((n) => byId.get('result-rejected').variables.some((x) => x.name === n)).length + '/2 变量',
   'templates/result-rejected.html docs/screenshots/result-rejected-desktop.png');
+add('AC2', '通用版邀请四要素齐备', 'coverage=general 且同时覆盖公开与会员；活动名/时间地点/亮点 3 条/嘉宾称呼',
+  (byId.get('invite-general').coverage || '-') + ' / ' + byId.get('invite-general').applicable_event_types.join('+') + ' / '
+  + ['event_name', 'event_datetime', 'event_venue', 'highlight_1', 'highlight_2', 'highlight_3', 'guest_honorific']
+    .filter((n) => byId.get('invite-general').variables.some((x) => x.name === n)).length + '/7 要素变量',
+  'templates/invite-general.html templates/manifest.json docs/screenshots/invite-general-desktop.png');
 add('AC2', '闭门会邀请按钮文案', '提交申请', byId.get('invite-closed-door').primary_button, 'templates/invite-closed-door.html');
 add('AC2', '闭门会不展示嘉宾与议程', '0 处命中 嘉宾/议程/guest/agenda/highlight_/讲者/圆桌',
   ['html', 'txt'].map((ext) => readFileSync(join(ROOT, 'templates', 'invite-closed-door.' + ext), 'utf8'))
@@ -54,7 +59,7 @@ add('AC2', '闭门会不展示嘉宾与议程', '0 处命中 嘉宾/议程/guest
 add('AC2', '闭门会变量清单不含嘉宾/亮点变量', 'guest_honorific 与 highlight_1..3 均不存在',
   byId.get('invite-closed-door').variables.length + ' 个变量，无上述 4 项', 'templates/manifest.json');
 add('AC2', '会员专享版独立成立', '不复用 recipient_name / highlight_* / guest_honorific',
-  byId.get('invite-member').variables.length + ' 个专属变量，与 invite-public 零交集', 'templates/invite-member.html templates/manifest.json');
+  byId.get('invite-member').variables.length + ' 个专属变量，与 invite-general 零交集', 'templates/invite-member.html templates/manifest.json');
 add('AC3', '提醒变体 24 小时版', 'reminder_offset=24h 且 timing 写明 24 小时', byId.get('reminder-24h').reminder_offset + ' / ' + (/24 小时/.test(byId.get('reminder-24h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-24h.html docs/variables.md');
 add('AC3', '提醒变体 2 小时版', 'reminder_offset=2h 且 timing 写明 2 小时', byId.get('reminder-2h').reminder_offset + ' / ' + (/2 小时/.test(byId.get('reminder-2h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-2h.html docs/variables.md');
 add('AC3', '两版均含交通与签到须知', 'checkin_note 双版；transport_note(24h) 与 arrival_note(2h)',

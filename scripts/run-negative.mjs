@@ -24,6 +24,8 @@ function apply(manifest, mutations) {
       v.subject = m.value;
     } else if (m.op === 'add_variable') {
       v.variables.push(m.value);
+    } else if (m.op === 'remove_variable') {
+      v.variables = v.variables.filter((x) => x.name !== m.name);
     } else if (m.op === 'set_variable_sample') {
       v.variables.find((x) => x.name === m.name).sample = m.value;
     } else if (m.op === 'set_applicable_types') {
