@@ -13,7 +13,6 @@
 | 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |
 | --- | --- | --- | --- | --- | --- |
 | invite-general | ① 活动邀请 | 邀请｜示例产业沙龙（虚构） | 18 | `invitation_created` | 活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封 |
-| invite-member | ① 活动邀请 | 会员专享｜示例产业沙龙（虚构） | 18 | `invitation_created` | 活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封 |
 | invite-closed-door | ① 活动邀请 | 闭门会邀请｜示例产业沙龙（虚构） | 13 | `invitation_created` | 活动开始前 21 天发出；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒 |
 | result-confirmed | ② 报名结果 | 报名成功｜示例产业沙龙（虚构） | 16 | `signup_state_changed` | 状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发 |
 | result-waitlist | ② 报名结果 | 已进入候补｜示例产业沙龙（虚构） | 12 | `signup_state_changed` | 状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板 |
@@ -23,7 +22,7 @@
 | reminder-2h | ③ 开始前提醒 | 即将开始｜示例产业沙龙（虚构） | 13 | `reminder_scheduled` | 活动开始前 2 小时（T-2h），误差不超过 10 分钟；未签到时不再补发 |
 | thankyou | ④ 会后感谢 | 感谢出席｜示例产业沙龙（虚构） | 17 | `event_ended` | 活动结束后次日 10:00 发送；未签到者不发，改走「未能到场」单独流程 |
 
-## invite-general — 活动邀请 · 通用版（公开与会员专享共用）
+## invite-general — 活动邀请 · 通用版（公开 / 会员专享 / 闭门会共用，会员差异走 member_note）
 
 - 类别：① 活动邀请
 - 主题行：邀请｜示例产业沙龙（虚构）（13 字）
@@ -54,38 +53,6 @@
 | `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址，由发送平台生成 |
 | `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址，由发送平台生成 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称，虚构 |
-
-## invite-member — 活动邀请 · 会员专享版（登录态校验 + 优先席位）
-
-- 类别：① 活动邀请
-- 主题行：会员专享｜示例产业沙龙（虚构）（15 字）
-- 预览文本：会员席位提前 48 小时开放，登录会员账号即可锁定。（26 字）
-- 主按钮：立即报名
-- 触发事件：`invitation_created`
-- 触发条件：invitation.status 变为 sent 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过
-- 发送时机：活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封
-- 适用活动类型：member
-
-| 变量 | 示例值（虚构） | 说明 |
-| --- | --- | --- |
-| `{{member_org_name}}` | 示例科技有限公司（虚构） | 会员企业名称，用作称呼 |
-| `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
-| `{{event_name}}` | 示例产业沙龙（虚构） | 活动名称 |
-| `{{event_type_label}}` | 会员专享 | 活动类型标签 |
-| `{{member_tier_label}}` | 金卡会员 | 会员层级标签 |
-| `{{event_datetime}}` | 2026-03-21（周六）14:00-17:00 | 活动时间 |
-| `{{event_venue}}` | 示例会客厅 A 厅 | 场地名称，虚构 |
-| `{{event_address}}` | 示例路 88 号 3 层（虚构） | 场地地址，虚构 |
-| `{{member_seat_note}}` | 会员企业每场 2 席，可转让给同企业同事。 | 会员席位规则 |
-| `{{member_priority_note}}` | 本次席位仅对会员企业开放，公开报名开启前 48 小时内保持锁定。 | 会员优先说明 |
-| `{{benefit_1}}` | 报名即得全年活动回放库权限 | 会员权益一 |
-| `{{benefit_2}}` | 现场设会员专属洽谈区 | 会员权益二 |
-| `{{benefit_3}}` | 可携 1 位同企业同事同行 | 会员权益三 |
-| `{{member_priority_window}}` | 2026-03-05 10:00 至 2026-03-07 10:00 | 优先报名窗口 |
-| `{{member_signup_url}}` | https://events.example.com/member-signup/0000 | 会员报名地址（需登录态） |
-| `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 
 ## invite-closed-door — 活动邀请 · 闭门会版（不展示嘉宾与议程，按钮为提交申请）
 

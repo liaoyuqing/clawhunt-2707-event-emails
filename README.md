@@ -1,6 +1,6 @@
-# 活动邮件模板四件套（10 个变体）
+# 活动邮件模板四件套（9 个变体）
 
-会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 10 个变体，每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
+会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 9 个变体（邀请 2 + 报名结果 4 + 提醒 2 + 感谢 1），每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
 
 所有活动、地点、人物、地址、票号均为虚构示例值；变量标记统一写作 `{{snake_case}}`，发送端注入真实值。
 
@@ -9,22 +9,21 @@
 | # | 变体 | 类别 | 适用活动类型 | 主题行 | 主按钮 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `invite-general` | ① 活动邀请 · **通用版** | 公开 + 会员专享 | 邀请｜示例产业沙龙（虚构） | 立即报名 |
-| 2 | `invite-member` | ① 活动邀请 | 会员专享 | 会员专享｜示例产业沙龙（虚构） | 立即报名 |
-| 3 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
-| 4 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
-| 5 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
-| 6 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
-| 7 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
-| 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
+| 2 | `invite-closed-door` | ① 活动邀请 · 闭门会版 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
+| 3 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
+| 4 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
+| 5 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
+| 6 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
+| 7 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 8 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 9 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
 
-邀请分三版：**通用版 `invite-general`** 是工单「邀请 2」的第一版，公开活动与会员专享活动共用（涵盖活动名、时间地点占位、亮点 3 条 `highlight_1..3`、嘉宾称呼占位 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"`）；`invite-member` 是会员专享的加强版（会员称呼、权益、优先席位，与通用版变量集合零交集）；`invite-closed-door` 是闭门会版（不展嘉宾议程、按钮「提交申请」）。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
+邀请恰为两版，与工单「邀请 2」逐字对应：**通用版 `invite-general`** 覆盖公开活动与会员专享活动（活动名、时间地点、亮点 3 条 `highlight_1..3`、嘉宾称呼 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"` 且 `applicable_event_types` 三类全列）；会员专享**不另建变体**，差异由同一模板的 `{{member_note}}`（会员席位与优先窗口说明）与 `{{event_type_label}}`（显示「会员专享」）承载，避免同一份内容出现两个版本；**闭门会版 `invite-closed-door`** 不展嘉宾与议程、按钮「提交申请」。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
 
 | 活动类型 | 邀请 | 报名结果 | 提醒 | 感谢 |
 | --- | --- | --- | --- | --- |
 | 公开活动 | `invite-general`（通用版） | 四态任选其一 | `reminder-24h` / `reminder-2h` | `thankyou` |
-| 会员专享 | `invite-general`（通用版）+ `invite-member`（加强版） | 四态任选其一，成功版换 `{{member_seat_note}}` | 同上 | 同上 |
+| 会员专享 | `invite-general`（通用版，注入 `{{member_note}}`，`{{event_type_label}}` 填「会员专享」） | 四态任选其一，成功版换 `{{seat_note}}` | 同上 | 同上 |
 | 闭门会 | `invite-closed-door` | 四态任选其一 | 同上，另加 `{{access_note}}` | 同上 |
 
 报名结果的四态 `result-confirmed` / `result-waitlist` / `result-pending` / `result-rejected` **各自独立、对三种活动类型一视同仁**：只要某场活动开了人工审核，报名后先发 `pending_review`，结论出来再发 `confirmed` 或 `rejected`；没开审核的活动直接发 `confirmed` 或 `waitlist`。`manifest.json` 里这四个变体的 `applicable_event_types` 都是三种类型全列，不是「出现这个状态的活动才列」。
@@ -32,7 +31,7 @@
 ## 2. 目录结构
 
 ```
-templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替换
+templates/           9 个 .html + 9 个 .txt 源模板，变量标记未替换
   manifest.json      唯一事实源：变体、主题行、预览文本、变量、触发事件、时机
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
@@ -44,7 +43,7 @@ docs/
   subjects.md        主题行与预览文本表（含实测字数）
   variables.md       逐变体的变量清单、触发事件与发送时机
   ics-attachment.md  .ics 附件字段说明与完整示例
-  screenshots/       20 张 PNG（10 变体 × desktop/mobile）
+  screenshots/       18 张 PNG（9 变体 × desktop/mobile）
   checks/            测试日志与 AC 状态表
 assets/
   checkin-qr-sample.png  示例签到二维码（虚构票号）
@@ -114,7 +113,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 - 校验用例：`docs/checks/test.log`（53 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
-- 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
+- 截图：`docs/screenshots/`，9 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
 ## 9. 反向对照（证明校验不是空转）
 
@@ -129,7 +128,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 | 4 | 把某条主题行加长到 33 字 | AC4：主题行不超过 25 字 |
 | 5 | 清单里声明一个模板没用到的变量 | AC4：变量标记与清单双向对应 |
 | 6 | 塞入真实手机号 `13800001234` | AC5：不含真实联系方式 |
-| 7 | 摘掉通用版的会员覆盖并删掉 `invite-member` | AC-整体：3 种活动类型都有邀请变体 |
+| 7 | 摘掉通用版的会员覆盖（`applicable_event_types` 少了 member） | AC-整体：3 种活动类型都有邀请变体 |
 | 8 | 把 `escapeHtml` 的 `<` 转义改回原样 | 安全：转义五字符 |
 | 9 | 拆掉 `safeUrl` 的 https 闸门 | 安全：拒绝 `javascript:` / `data:` / 相对路径 / `http:` |
 | 10 | 把 `result-pending` 的类型标注改回只写闭门会 | AC1：报名结果四态对三种类型均适用 |

@@ -68,11 +68,11 @@
   "variants": [
     {
       "id": "invite-general",
-      "title": "活动邀请 · 通用版（公开与会员专享共用）",
+      "title": "活动邀请 · 通用版（公开 / 会员专享 / 闭门会共用，会员差异走 member_note）",
       "category": "invitation",
       "event_type": "public",
       "coverage": "general",
-      "description": "通用版邀请：适用于全部三类活动（公开、会员专享、闭门会）；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。闭门会另提供专用版 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」），本版覆盖不等于专用版失效。",
+      "description": "通用版邀请：一份模板覆盖公开活动、会员专享、闭门会三类；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。会员专享场景不另建变体，由 member_note 注入会员层级与优先窗口说明（member_priority_note 的文案），event_type_label 显示「会员专享」。闭门会场景另提供 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」），本版覆盖不等于专用版失效。",
       "applicable_event_types": [
         "public",
         "member",
@@ -176,115 +176,6 @@
           "name": "org_name",
           "sample": "示例会员空间（虚构）",
           "note": "发件方名称，虚构"
-        }
-      ]
-    },
-    {
-      "id": "invite-member",
-      "title": "活动邀请 · 会员专享版（登录态校验 + 优先席位）",
-      "category": "invitation",
-      "event_type": "member",
-      "applicable_event_types": [
-        "member"
-      ],
-      "subject": "会员专享｜示例产业沙龙（虚构）",
-      "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
-      "primary_button": "立即报名",
-      "trigger": {
-        "event": "invitation_created",
-        "condition": "invitation.status 变为 sent 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过"
-      },
-      "timing": "活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
-      "variables": [
-        {
-          "name": "member_org_name",
-          "sample": "示例科技有限公司（虚构）",
-          "note": "会员企业名称，用作称呼"
-        },
-        {
-          "name": "org_name",
-          "sample": "示例会员空间（虚构）",
-          "note": "发件方名称"
-        },
-        {
-          "name": "event_name",
-          "sample": "示例产业沙龙（虚构）",
-          "note": "活动名称"
-        },
-        {
-          "name": "event_type_label",
-          "sample": "会员专享",
-          "note": "活动类型标签"
-        },
-        {
-          "name": "member_tier_label",
-          "sample": "金卡会员",
-          "note": "会员层级标签"
-        },
-        {
-          "name": "event_datetime",
-          "sample": "2026-03-21（周六）14:00-17:00",
-          "note": "活动时间"
-        },
-        {
-          "name": "event_venue",
-          "sample": "示例会客厅 A 厅",
-          "note": "场地名称，虚构"
-        },
-        {
-          "name": "event_address",
-          "sample": "示例路 88 号 3 层（虚构）",
-          "note": "场地地址，虚构"
-        },
-        {
-          "name": "member_seat_note",
-          "sample": "会员企业每场 2 席，可转让给同企业同事。",
-          "note": "会员席位规则"
-        },
-        {
-          "name": "member_priority_note",
-          "sample": "本次席位仅对会员企业开放，公开报名开启前 48 小时内保持锁定。",
-          "note": "会员优先说明"
-        },
-        {
-          "name": "benefit_1",
-          "sample": "报名即得全年活动回放库权限",
-          "note": "会员权益一"
-        },
-        {
-          "name": "benefit_2",
-          "sample": "现场设会员专属洽谈区",
-          "note": "会员权益二"
-        },
-        {
-          "name": "benefit_3",
-          "sample": "可携 1 位同企业同事同行",
-          "note": "会员权益三"
-        },
-        {
-          "name": "member_priority_window",
-          "sample": "2026-03-05 10:00 至 2026-03-07 10:00",
-          "note": "优先报名窗口"
-        },
-        {
-          "name": "member_signup_url",
-          "sample": "https://events.example.com/member-signup/0000",
-          "note": "会员报名地址（需登录态）"
-        },
-        {
-          "name": "contact_note",
-          "sample": "如需协助，请回复本邮件。",
-          "note": "联系说明"
-        },
-        {
-          "name": "unsubscribe_url",
-          "sample": "https://events.example.com/u/0000",
-          "note": "退订地址"
-        },
-        {
-          "name": "preferences_url",
-          "sample": "https://events.example.com/p/0000",
-          "note": "订阅偏好地址"
         }
       ]
     },

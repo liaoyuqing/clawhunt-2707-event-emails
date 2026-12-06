@@ -12,21 +12,21 @@ AC2 | 通用版邀请四要素齐备 | coverage=general 且覆盖全部三类活
 AC2 | 闭门会邀请按钮文案 | 提交申请 | 提交申请 | templates/invite-closed-door.html | PASS
 AC2 | 闭门会不展示嘉宾与议程 | 0 处命中 嘉宾/议程/guest/agenda/highlight_/讲者/圆桌 | 0 命中 | templates/invite-closed-door.html templates/invite-closed-door.txt | PASS
 AC2 | 闭门会变量清单不含嘉宾/亮点变量 | guest_honorific 与 highlight_1..3 均不存在 | 13 个变量，无上述 4 项 | templates/manifest.json | PASS
-AC2 | 会员专享版独立成立 | 不复用 recipient_name / highlight_* / guest_honorific | 18 个专属变量，与 invite-general 零交集 | templates/invite-member.html templates/manifest.json | PASS
+AC2 | 邀请恰为 2 个变体（通用 + 闭门会） | invitation 类别变体数 = 2，会员专享不单独建变体 | invite-closed-door + invite-general | templates/manifest.json scripts/check.mjs | PASS
 AC3 | 提醒变体 24 小时版 | reminder_offset=24h 且 timing 写明 24 小时 | 24h / timing 命中 | templates/reminder-24h.html docs/variables.md | PASS
 AC3 | 提醒变体 2 小时版 | reminder_offset=2h 且 timing 写明 2 小时 | 2h / timing 命中 | templates/reminder-2h.html docs/variables.md | PASS
 AC3 | 两版均含交通与签到须知 | checkin_note 双版；transport_note(24h) 与 arrival_note(2h) | 2/2 含 checkin_note | templates/reminder-24h.html templates/reminder-2h.html | PASS
-AC4 | 主题行长度 | 全部 ≤ 25 字 | 10 个变体，最大 17 字 | docs/subjects.md docs/checks/test.log | PASS
-AC4 | 预览文本长度 | 全部 ≤ 40 字 | 10 个变体，最大 27 字 | docs/subjects.md docs/checks/test.log | PASS
-AC4 | 触发事件与发送时机 | 10 个变体逐条写明事件名 + 条件 + 时机 | 10/10 齐全 | docs/variables.md templates/manifest.json | PASS
-AC4 | 变量清单与变量标记一致 | 双向零差异 | 10 个变体双向零差异，变量数 12-18 | scripts/check.mjs docs/variables.md | PASS
+AC4 | 主题行长度 | 全部 ≤ 25 字 | 9 个变体，最大 17 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 预览文本长度 | 全部 ≤ 40 字 | 9 个变体，最大 27 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 触发事件与发送时机 | 9 个变体逐条写明事件名 + 条件 + 时机 | 9/9 齐全 | docs/variables.md templates/manifest.json | PASS
+AC4 | 变量清单与变量标记一致 | 双向零差异 | 9 个变体双向零差异，变量数 12-18 | scripts/check.mjs docs/variables.md | PASS
 AC5 | 示例活动名固定 | 示例产业沙龙（虚构） | 全部变体使用该名称 | templates/manifest.json | PASS
 AC5 | 无真实联系方式 | 手机号 / 非 example 邮箱 / 座机 / 行政区划 0 命中 | 0 命中（4 类正则） | scripts/check.mjs | PASS
 AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts/check.mjs | PASS
-框架 | table 布局 + 内联样式 + 600px + 媒体查询 | 每份 HTML 均满足 | 10/10 满足 | templates/*.html | PASS
-框架 | Outlook 条件注释与 VML 按钮 | 每份 HTML 均含 | 10/10 含 | templates/*.html | PASS
-框架 | 纯文本版 | 10 份，无 HTML 标签，LF 换行 | 10/10 合格 | templates/*.txt | PASS
+框架 | table 布局 + 内联样式 + 600px + 媒体查询 | 每份 HTML 均满足 | 9/9 满足 | templates/*.html | PASS
+框架 | Outlook 条件注释与 VML 按钮 | 每份 HTML 均含 | 9/9 含 | templates/*.html | PASS
+框架 | 纯文本版 | 9 份，无 HTML 标签，LF 换行 | 9/9 合格 | templates/*.txt | PASS
 语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
-证据 | 截图覆盖 | 10 变体 x desktop/mobile = 20 | 20 张，最小 117890 字节 | docs/screenshots/ | PASS
+证据 | 截图覆盖 | 9 变体 x desktop/mobile = 18 | 18 张，最小 117890 字节 | docs/screenshots/ | PASS
 证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=12 red=12 unexpected_green=0 | docs/checks/negative.log | PASS
 证据 | 校验用例 | 全部 PASS | TOTAL 53  PASS 53  FAIL 0 | docs/checks/test.log | PASS

@@ -58,8 +58,8 @@ add('AC2', '闭门会不展示嘉宾与议程', '0 处命中 嘉宾/议程/guest
   'templates/invite-closed-door.html templates/invite-closed-door.txt');
 add('AC2', '闭门会变量清单不含嘉宾/亮点变量', 'guest_honorific 与 highlight_1..3 均不存在',
   byId.get('invite-closed-door').variables.length + ' 个变量，无上述 4 项', 'templates/manifest.json');
-add('AC2', '会员专享版独立成立', '不复用 recipient_name / highlight_* / guest_honorific',
-  byId.get('invite-member').variables.length + ' 个专属变量，与 invite-general 零交集', 'templates/invite-member.html templates/manifest.json');
+add('AC2', '邀请恰为 2 个变体（通用 + 闭门会）', 'invitation 类别变体数 = 2，会员专享不单独建变体',
+  v.filter((x) => x.category === 'invitation').map((x) => x.id).sort().join(' + '), 'templates/manifest.json scripts/check.mjs');
 add('AC3', '提醒变体 24 小时版', 'reminder_offset=24h 且 timing 写明 24 小时', byId.get('reminder-24h').reminder_offset + ' / ' + (/24 小时/.test(byId.get('reminder-24h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-24h.html docs/variables.md');
 add('AC3', '提醒变体 2 小时版', 'reminder_offset=2h 且 timing 写明 2 小时', byId.get('reminder-2h').reminder_offset + ' / ' + (/2 小时/.test(byId.get('reminder-2h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-2h.html docs/variables.md');
 add('AC3', '两版均含交通与签到须知', 'checkin_note 双版；transport_note(24h) 与 arrival_note(2h)',

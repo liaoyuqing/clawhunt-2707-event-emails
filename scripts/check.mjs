@@ -143,21 +143,24 @@ test('AC-整体：每类邮件都标注了适用的活动类型', () => {
   return 'variants=' + variants.length;
 });
 
-test('AC2：会员专享邀请版有独立版式（会员称呼 / 权益 / 优先席位）', () => {
-  const v = byId.get('invite-member');
-  assert(v, '缺少 invite-member 变体');
-  assert(v.event_type === 'member', 'event_type = ' + v.event_type);
-  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-  for (const key of ['{{member_org_name}}', '{{member_tier_label}}', '{{benefit_1}}', '{{member_priority_window}}']) {
-    assert(html.includes(key), '缺少 ' + key);
-  }
-  // 与通用版的变量集合必须能看出区别：不共用称呼与亮点变量
-  const names = v.variables.map((x) => x.name);
-  for (const no of ['recipient_name', 'highlight_1', 'guest_honorific', 'event_series']) {
-    assert(!names.includes(no), v.id + ' 不应复用 ' + no);
-  }
-  assert(v.primary_button === '立即报名', '按钮为 ' + v.primary_button);
-  return 'member vars=' + names.length;
+// 工单「邀请 2」= 通用版 + 闭门会版，因此会员专享不单独占一个变体：
+// 会员差异由通用版的 member_note 承载，event_type_label 显示「会员专享」。
+test('AC2：会员专享不另设变体，差异由通用版的 member_note 承载', () => {
+  const invites = variants.filter((v) => v.category === 'invitation').map((v) => v.id).sort();
+  assert(invites.length === 2, '邀请变体应恰为 2 个，实际 ' + invites.join(','));
+  assert(invites.join(',') === 'invite-closed-door,invite-general', '邀请变体为 ' + invites.join(','));
+  const g = byId.get('invite-general');
+  const names = g.variables.map((x) => x.name);
+  assert(names.includes('member_note'), '通用版缺少 member_note');
+  assert(names.includes('event_type_label'), '通用版缺少 event_type_label');
+  const html = readFileSync(join(ROOT, 'templates', g.id + '.html'), 'utf8');
+  assert(html.includes('{{member_note}}'), '通用版 HTML 缺少 member_note 注入位');
+  // 会员场景靠取值切换，而不是靠再复制一份模板
+  const idx = variants.findIndex((v) => v.id === 'invite-general');
+  const mem = g.variables.find((x) => x.name === 'member_note');
+  assert(/会员/.test(mem.sample), 'member_note 示例值未体现会员场景: ' + mem.sample);
+  assert(g.applicable_event_types.includes('member'), '通用版未覆盖 member');
+  return 'invites=2 member_via=member_note at variants[' + idx + ']';
 });
 
 // 工单原文「邀请 2」的第一版是通用版（不限定活动类型），
@@ -239,22 +242,22 @@ test('安全：safeUrl 接受前后空格输入并返回 trim 后的 href', () =
 });
 
 test('安全：renderVariant 注入 javascript: 链接时抛错而非渲染', () => {
-  const v = byId.get('invite-member');
+  const v = byId.get('invite-general');
   const vars = {};
   for (const x of v.variables) vars[x.name] = x.sample;
-  vars.member_signup_url = 'javascript:alert(1)';
+  vars.signup_url = 'javascript:alert(1)';
   let msg = '';
-  try { renderVariant('invite-member', vars); } catch (err) { msg = err.message; }
+  try { renderVariant('invite-general', vars); } catch (err) { msg = err.message; }
   assert(/协议不允许/.test(msg), '未抛出协议错误，实际: ' + (msg || '无错误'));
   return 'blocked javascript:';
 });
 
 test('安全：收件人姓名注入 HTML 标签会被转义', () => {
-  const v = byId.get('invite-member');
+  const v = byId.get('invite-general');
   const vars = {};
   for (const x of v.variables) vars[x.name] = x.sample;
-  vars.member_org_name = '<img src=x onerror=alert(1)>';
-  const out = renderVariant('invite-member', vars).html;
+  vars.recipient_name = '<img src=x onerror=alert(1)>';
+  const out = renderVariant('invite-general', vars).html;
   assert(!out.includes('<img src=x onerror'), '标签被原样注入');
   assert(out.includes('&lt;img src=x onerror=alert(1)&gt;'), '未按实体转义输出');
   return 'name escaped';
@@ -605,7 +608,7 @@ test('安全：head 内声明 Content-Security-Policy 且只允许 https 图片'
     assert(/img-src https:/.test(m[1]), v.id + ' CSP 未限定图片来源: ' + m[1]);
     assert(!/unsafe-eval/.test(m[1]), v.id + ' CSP 允许 unsafe-eval');
   }
-  return 'csp=10 img-src https:';
+  return 'csp=' + variants.length + ' img-src https:';
 });
 
 test('安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符', () => {
@@ -646,7 +649,7 @@ test('安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌�
 });
 
 // ---------- 证据：截图与文档 ----------
-test('证据：10 个变体各有 desktop 与 mobile 两组截图', () => {
+test('证据：每个变体各有 desktop 与 mobile 两组截图', () => {
   const dir = join(ROOT, 'docs', 'screenshots');
   assert(existsSync(dir), '缺少 docs/screenshots');
   for (const v of variants) {
