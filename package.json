@@ -11,7 +11,8 @@
     "shot-index": "node scripts/shot-index.mjs",
     "negative": "node scripts/run-negative.mjs",
     "ac-states": "node scripts/ac-states.mjs",
-    "test": "node scripts/check.mjs"
+    "test": "node scripts/check.mjs",
+    "verify": "node scripts/verify-standalone.mjs"
   },
   "engines": {
     "node": ">=20"
