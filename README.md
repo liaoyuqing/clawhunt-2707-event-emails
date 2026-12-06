@@ -36,11 +36,12 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，56 条用例，即 npm test
+  check.mjs          校验脚本，58 条用例，即 npm test
   check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
-  audit-templates.mjs 静态安全审计：协议/主机白名单、禁内联事件与表单脚本
+  audit-templates.mjs 静态安全审计：协议/主机白名单、空 href、禁内联事件与表单脚本
+  ../config/allowed-hosts.json 主机白名单配置（static 精确 / parents 子域 / ticketing 审批追加 / fallback_url）
 docs/
   subjects.md        主题行与预览文本表（含实测字数）
   variables.md       逐变体的变量清单、触发事件与发送时机
@@ -59,15 +60,15 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 56 条校验用例，输出落 docs/checks/test.log
+npm test             # 58 条校验用例，输出落 docs/checks/test.log
 npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
-npm run audit        # 静态安全审计：协议/主机白名单，禁内联事件与表单脚本
+npm run audit        # 静态安全审计：协议/主机白名单、空 href、禁内联事件与表单脚本
 cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：12 条篡改，要求逐条变红
+npm run negative     # 反向对照：14 条篡改，要求逐条变红
 npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
 
@@ -84,7 +85,8 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 模板是静态资产，变量标记未替换。**必须经 `scripts/render.mjs` 注入**：
 
 - 文本类变量走 `escapeHtml`：转义 `&` `<` `>` `"` `'` 五种字符，`{{member_org_name}}` 里写 `<img src=x onerror=alert(1)>` 只会变成可见文本。
-- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，且主机必须命中 `ALLOWED_HOSTS` 白名单（精确匹配，不做后缀通配，`example.com.evil.com` 这类欺骗域与未登记子域一律拒绝）；`javascript:` `data:` `vbscript:`、相对路径、控制字符同样抛错，不做静默降级。白名单当前是示例域名，交付后须替换为真实活动域名。
+- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，主机按 `config/allowed-hosts.json` 三级判定——`static` 精确全等、`parents` 允许其任意子域（边界必须是 `.`，`host.endsWith('.' + parent)`，因此 `events.example.com`、`2024.example.com`、`bjee.example.com` 直接可用，而 `example.com.evil.com`、`notexample.com` 这类后缀伪装不通过）、`ticketing` 为运营审批后追加的第三方票务/直播主机。`javascript:` `data:` `vbscript:`、相对路径、控制字符仍然抛错。
+- **未登记主机不破链路**：渲染期遇到不在白名单的主机时，输出一行结构化 `WARN unlisted-host variant=<id> field=<name> host=<host> action=fallback` 到 stderr，并把该链接回落到 `config/allowed-hosts.json` 的 `fallback_url`（带 `?ref=<variant>-<field>`），邮件照常发送、按钮始终有有效目标，**永远不产生空 href**；需要严格失败时传 `renderVariant(id, vars, { strictUrl: true })`。未登记主机在 `npm run audit` 阶段即 FAIL 并列出 host，问题在 CI 暴露而不是发送时才坏。。白名单当前是示例域名，交付后须替换为真实活动域名。
 - 缺变量直接抛错，不会静默留空或保留标记。
 
 直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 10 条对抗用例守这条线（见第 8 节证据）。
@@ -121,10 +123,10 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（56 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（58 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张，共 20 张
-- 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0`（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本），已串进 `npm test`
+- 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0` + `hosts=[events.example.com] policy static=4 parents=example.com ticketing=0`（协议白名单 + 主机白名单 + 空 href + 禁内联事件/表单/脚本），已串进 `npm test`
 
 会员专享与通用版的 5 处差异可直接 `grep` 核对：
 
@@ -161,8 +163,10 @@ HTML 里**不内置** `<meta http-equiv="Content-Security-Policy">`：Gmail、QQ
 | 10 | 把 `result-pending` 的类型标注改回只写闭门会 | AC1：报名结果四态对三种类型均适用 |
 | 11 | 把通用版的亮点从 3 条砍到 2 条 | AC2：通用版四要素齐备 |
 | 12 | 把通用版的适用类型从三类砍回两类（去掉闭门会） | AC2：通用版覆盖全部三类活动 |
+| 13 | 把 `isAllowedHost` 的子域边界从 `.` + parent 改成裸 `endsWith(p)`（`notexample.com` 会被当成子域放行） | 安全：isAllowedHost 三分支 |
+| 14 | 把未登记主机的回落改成返回空串（按钮变成空 href） | 安全：未登记主机的链接回落到 fallback |
 
-实测输出见 `docs/checks/negative.log`：12 条全部按预期变红（`red=12 unexpected_green=0`）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，第 12 条把通用版适用类型砍回两类，证明用例盯的是真实注入层、实际口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
+实测输出见 `docs/checks/negative.log`：14 条全部按预期变红（`red=14 unexpected_green=0`）。第 8、9、13、14 条改的不是清单而是副本里的 `render.mjs` 实现（第 13 条让后缀伪装主机被放行，第 14 条让按钮出现空 href），第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，第 12 条把通用版适用类型砍回两类，证明用例盯的是真实注入层、实际管控口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
 
 ## 10. 截图索引
 

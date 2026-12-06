@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "static": [
+    "example.com",
+    "www.example.com",
+    "events.example.com",
+    "forms.example.com"
+  ],
+  "parents": [
+    "example.com"
+  ],
+  "ticketing": [],
+  "fallback_url": "https://example.com/events/fallback",
+  "notes": "static=精确主机；parents=允许其任意子域（严格 '.' 边界匹配，example.com.evil.com 这类后缀伪装不通过）；ticketing=外部票务/直播等第三方主机，需运营审批后追加；fallback_url=未登记主机在渲染期的回落目标（不产生空 href）。新增活动域名或机构子域无需改代码。"
+}

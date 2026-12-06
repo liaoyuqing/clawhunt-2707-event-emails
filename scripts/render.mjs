@@ -16,14 +16,49 @@ export const escapeHtml = (s) => String(s)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// 允许的主机名清单：示例邮件用的全是虚构域名，实际部署时由客户替换成自己的域名。
-// 必须用集合精确匹配，不能用 endsWith('.example.com')：那会把 evil-example.com 放进来。
-export const ALLOWED_HOSTS = new Set([
-  'example.com',
-  'www.example.com',
-  'events.example.com',
-  'forms.example.com',
-]);
+// 主机白名单外置到 config/allowed-hosts.json，运营可改配置而不用改代码：
+//   static    精确主机（全等匹配）
+//   parents   允许其任意子域，边界必须是「.」+ 父域（host.endsWith('.' + parent)），
+//             因此 events.example.com、2024.example.com 直接可用，而 example.com.evil.com 不通过
+//   ticketing 外部票务/直播等第三方主机，运营审批后追加
+// 配置文件缺失或损坏时回落到内置默认值并打 WARNING，绝不让渲染中断。
+const CONFIG = join(ROOT, 'config', 'allowed-hosts.json');
+const DEFAULT_HOSTS = { version: 1, static: ['example.com', 'www.example.com', 'events.example.com', 'forms.example.com'], parents: ['example.com'], ticketing: [], fallback_url: 'https://example.com/events/fallback' };
+function loadHostPolicy() {
+  try {
+    const raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
+    const pick = (k) => Array.isArray(raw[k]) ? raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean) : [];
+    return {
+      static: pick('static'),
+      parents: pick('parents'),
+      ticketing: pick('ticketing'),
+      fallback_url: typeof raw.fallback_url === 'string' && raw.fallback_url ? raw.fallback_url : DEFAULT_HOSTS.fallback_url,
+      source: 'config',
+    };
+  } catch (err) {
+    console.error('WARN allowed-hosts config unreadable (' + err.code + '), using built-in defaults');
+    return { ...DEFAULT_HOSTS, static: [...DEFAULT_HOSTS.static], parents: [...DEFAULT_HOSTS.parents], ticketing: [], source: 'default' };
+  }
+}
+export const HOST_POLICY = loadHostPolicy();
+// 兼容旧调用方：导出扁平集合（static + ticketing 的精确项），仅用于展示与自检
+export const ALLOWED_HOSTS = new Set([...HOST_POLICY.static, ...HOST_POLICY.ticketing]);
+
+// 主机判定三分支：精确 > 子域（带点边界）> 拒绝
+export function isAllowedHost(host) {
+  const h = String(host || '').trim().toLowerCase();
+  if (!h) return false;
+  if (ALLOWED_HOSTS.has(h)) return true;
+  return HOST_POLICY.parents.some((p) => h.endsWith('.' + p));
+}
+
+// 未登记主机不破链路：回落到配置的 fallback_url（带 ref 便于统计），并打结构化 WARNING。
+// 绝不返回空串，否则邮件里会出现空 href / 死链。
+export function fallbackUrl(variant, field) {
+  const u = new URL(HOST_POLICY.fallback_url);
+  u.searchParams.set('ref', String(variant) + '-' + String(field));
+  return u.href;
+}
 
 // 只放行 https + 白名单主机：先按 URL 规范解析（协议归一化为小写、去首尾空格），
 // 再校验协议与主机名；相对路径、javascript:/data:/vbscript:/http:、主机不在清单一律抛错，不做静默降级
@@ -34,8 +69,19 @@ export function safeUrl(value) {
   try { u = new URL(s); } catch (err) { throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80))); }
   if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);
   if (!u.hostname) throw new Error('URL 缺少主机名: ' + JSON.stringify(s.slice(0, 80)));
-  if (!ALLOWED_HOSTS.has(u.hostname.toLowerCase())) throw new Error('URL 主机不在允许清单: ' + u.hostname);
+  if (!isAllowedHost(u.hostname)) throw new Error('URL 主机不在允许清单: ' + u.hostname);
   return u.href;
+}
+
+// 渲染期入口：合法 URL 原样返回；未登记主机回落 fallback 并打 WARNING（不抛错、不空串）
+export function safeUrlOrFallback(value, variant, field) {
+  try {
+    return safeUrl(value);
+  } catch (err) {
+    const host = (() => { try { return new URL(String(value).trim()).hostname.toLowerCase() || '(nohost)'; } catch { return '(unparsable)'; } })();
+    console.error('WARN unlisted-host variant=' + variant + ' field=' + field + ' host=' + host + ' action=fallback');
+    return fallbackUrl(variant, field);
+  }
 }
 
 // 隐藏预览文本：三步提取，每步与属性顺序无关。
@@ -85,7 +131,8 @@ function fill(template, vars, variant, opts) {
     const raw = vars[name];
     if (isUrlVar(name)) {
       if (opts.snapshot && SNAPSHOT_RELATIVE.has(name)) return escapeHtml(String(raw));
-      return escapeHtml(safeUrl(raw));
+      if (opts.strictUrl) return escapeHtml(safeUrl(raw));
+      return escapeHtml(safeUrlOrFallback(raw, variant, name));
     }
     return escapeHtml(raw);
   });

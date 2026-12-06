@@ -156,6 +156,32 @@
         }
       ],
       "expect_fail": "通用版邀请的 coverage=general"
+    },
+    {
+      "id": "neg-13-host-boundary",
+      "desc": "把子域判定的「.」边界去掉（改成裸 endsWith(parent)），后缀伪装主机应立刻被放行并让用例变红",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "return HOST_POLICY.parents.some((p) => h.endsWith('.' + p));",
+          "to": "return HOST_POLICY.parents.some((p) => h.endsWith(p));"
+        }
+      ],
+      "expect_fail": "isAllowedHost 三分支"
+    },
+    {
+      "id": "neg-14-empty-href",
+      "desc": "拆掉未登记主机的 fallback 回落（改成输出空串），空 href 用例应立刻变红",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "return escapeHtml(safeUrlOrFallback(raw, variant, name));",
+          "to": "return escapeHtml('');"
+        }
+      ],
+      "expect_fail": "未登记主机的链接回落到 fallback"
     }
   ]
 }

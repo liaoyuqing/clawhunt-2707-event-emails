@@ -5,7 +5,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, safeUrl, renderVariant, ALLOWED_HOSTS, preheaderOf, reversePreheaderStyle } from './render.mjs';
+import { escapeHtml, safeUrl, safeUrlOrFallback, renderVariant, ALLOWED_HOSTS, HOST_POLICY, isAllowedHost, preheaderOf, reversePreheaderStyle } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -224,22 +224,23 @@ test('安全：safeUrl 拒绝后缀欺骗主机 example.com.evil.com', () => {
   return 'rejected=' + bads.length + ' suffix-trick';
 });
 
-test('安全：safeUrl 拒绝不在白名单的子域 sub.example.com', () => {
-  // 白名单是精确集合匹配，示例里只放行四条主机名；未列入的子域一律拒绝
-  const bads = ['https://sub.example.com/x', 'https://www.events.example.com/x', 'https://example.com.cn/x'];
+test('安全：safeUrl 拒绝白名单之外的主机（含后缀伪装）', () => {
+  // 白名单分三级：static 精确、parents 只放行「.」+父域的子域、ticketing 审批后追加。
+  // 因此未登记的外部域、后缀伪装域一律拒绝；而 example.com 的子域按设计可以通过。
+  const bads = ['https://evil.com/x', 'https://example.com.evil.com/x', 'https://example.com.cn/x', 'https://notexample.com/x'];
   for (const b of bads) {
     let threw = false;
     try { safeUrl(b); } catch (err) { threw = true; }
-    assert(threw, 'safeUrl 放行了未列入清单的主机 ' + b);
+    assert(threw, 'safeUrl 放行了未登记主机 ' + b);
   }
   return 'rejected=' + bads.length + ' not-listed';
 });
 
-test('安全：safeUrl 放行白名单主机 events.example.com 与 forms.example.com', () => {
-  for (const ok of ['https://events.example.com/x?a=1', 'https://forms.example.com/s/0000', 'https://www.example.com/p/0000']) {
+test('安全：safeUrl 放行 static 精确主机与 parents 下的新子域（无需改代码）', () => {
+  for (const ok of ['https://events.example.com/x?a=1', 'https://forms.example.com/s/0000', 'https://www.example.com/p/0000', 'https://2024.example.com/x', 'https://bjee.example.com/x']) {
     assert(safeUrl(ok) === ok, '白名单主机被拒绝 ' + ok);
   }
-  return 'allowed=' + [...ALLOWED_HOSTS].join(',');
+  return 'allowed=' + [...ALLOWED_HOSTS].join(',') + ' parents=' + HOST_POLICY.parents.join(',');
 });
 
 test('安全：safeUrl 接受大写协议 HTTPS:// 并归一化为 https:', () => {
@@ -257,15 +258,36 @@ test('安全：safeUrl 接受前后空格输入并返回 trim 后的 href', () =
   return 'trimmed -> ' + out;
 });
 
-test('安全：renderVariant 注入 javascript: 链接时抛错而非渲染', () => {
+test('安全：renderVariant 遇到 javascript: 等危险协议仍抛错（strictUrl）', () => {
   const v = byId.get('invite-general');
   const vars = {};
   for (const x of v.variables) vars[x.name] = x.sample;
   vars.signup_url = 'javascript:alert(1)';
   let msg = '';
-  try { renderVariant('invite-general', vars); } catch (err) { msg = err.message; }
+  try { renderVariant('invite-general', vars, { strictUrl: true }); } catch (err) { msg = err.message; }
   assert(/协议不允许/.test(msg), '未抛出协议错误，实际: ' + (msg || '无错误'));
   return 'blocked javascript:';
+});
+
+test('安全：未登记主机的链接回落到 fallback 且不产生空 href', () => {
+  const v = byId.get('invite-general');
+  const vars = {};
+  for (const x of v.variables) vars[x.name] = x.sample;
+  vars.signup_url = 'https://ticketing.partner-site.com/e/9931';
+  const out = renderVariant('invite-general', vars).html;
+  assert(!/href=""/.test(out), '渲染结果出现空 href');
+  assert(!out.includes('ticketin'), '未登记主机被原样写进邮件');
+  assert(/href="https:\/\/example\.com\/events\/fallback\?ref=invite-general-signup_url"/.test(out), '未回落到 fallback_url');
+  return 'fallback href ok, no empty href';
+});
+
+test('安全：isAllowedHost 三分支（精确 / 子域带点边界 / 拒绝）', () => {
+  assert(isAllowedHost('events.example.com') && isAllowedHost('forms.example.com'), 'static 精确主机被拒');
+  assert(isAllowedHost('2024.example.com') && isAllowedHost('bjee.example.com'), 'parents 子域被拒');
+  for (const h of ['example.com.evil.com', 'notexample.com', 'evil.com', 'example.com.cn']) {
+    assert(!isAllowedHost(h), '后缀伪装主机被放行 ' + h);
+  }
+  return 'static+parents pass, ' + HOST_POLICY.parents.join(',') + ' 子域可用，后缀伪装拒绝';
 });
 
 test('安全：收件人姓名注入 HTML 标签会被转义', () => {
@@ -671,7 +693,12 @@ test('安全：静态模板独立审计（协议白名单 + 主机白名单 + �
   const m = out.match(/templates=(\d+) hrefs=(\d+) srcs=(\d+)/);
   assert(m, 'audit 输出格式不符：' + out);
   assert(Number(m[1]) === variants.length, 'audit 扫描模板数 ' + m[1] + ' != 变体数 ' + variants.length);
-  return 'audit templates=' + m[1] + ' hrefs=' + m[2] + ' srcs=' + m[3] + ' violations=0';
+  assert(/hosts=\[[^\]]*\]/.test(out), 'audit 未打印实际用到的 host 集合：' + out);
+  assert(/policy static=\d+ parents=/.test(out), 'audit 未打印白名单策略来源：' + out);
+  const cfg = JSON.parse(readFileSync(join(ROOT, 'config', 'allowed-hosts.json'), 'utf8'));
+  for (const k of ['static', 'parents', 'ticketing']) assert(Array.isArray(cfg[k]), 'config/allowed-hosts.json 缺少 ' + k + ' 数组');
+  assert(typeof cfg.fallback_url === 'string' && cfg.fallback_url.startsWith('https://'), 'config 的 fallback_url 必须是 https 绝对地址');
+  return 'audit templates=' + m[1] + ' hrefs=' + m[2] + ' srcs=' + m[3] + ' violations=0 hosts=' + (out.match(/hosts=\[([^\]]*)\]/) || [])[1] + ' config=ok';
 });
 
 test('安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符', () => {

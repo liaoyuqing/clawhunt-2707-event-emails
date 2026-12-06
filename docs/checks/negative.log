@@ -34,5 +34,11 @@ CASE neg-11-general-highlights  exit=1  RED_AS_EXPECTED
 CASE neg-12-general-coverage  exit=1  RED_AS_EXPECTED
   scenario: 把通用版邀请的适用类型从三类砍回两类（去掉 closed_door），类型覆盖用例应立刻变红
   FAIL  AC2：通用版邀请的 coverage=general 且覆盖全部三类活动  -> 适用类型数 = 2
+CASE neg-13-host-boundary  exit=1  RED_AS_EXPECTED
+  scenario: 把子域判定的「.」边界去掉（改成裸 endsWith(parent)），后缀伪装主机应立刻被放行并让用例变红
+  FAIL  安全：isAllowedHost 三分支（精确 / 子域带点边界 / 拒绝）  -> 后缀伪装主机被放行 notexample.com
+CASE neg-14-empty-href  exit=1  RED_AS_EXPECTED
+  scenario: 拆掉未登记主机的 fallback 回落（改成输出空串），空 href 用例应立刻变红
+  FAIL  安全：未登记主机的链接回落到 fallback 且不产生空 href  -> 渲染结果出现空 href
 
-SUMMARY negative=12 red=12 unexpected_green=0
+SUMMARY negative=14 red=14 unexpected_green=0
