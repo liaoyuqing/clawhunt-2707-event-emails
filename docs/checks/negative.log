@@ -31,5 +31,8 @@ CASE neg-10-result-scope  exit=1  RED_AS_EXPECTED
 CASE neg-11-general-highlights  exit=1  RED_AS_EXPECTED
   scenario: 把通用版邀请的亮点从 3 条砍到 2 条（删掉 highlight_3），四要素用例应立刻变红
   FAIL  AC2：通用邀请版四要素齐备（活动名/时间地点/亮点 3 条/嘉宾称呼）且按钮为「立即报名」  -> 清单缺少变量 highlight_3
+CASE neg-12-general-coverage  exit=1  RED_AS_EXPECTED
+  scenario: 把通用版邀请的适用类型从三类砍回两类（去掉 closed_door），类型覆盖用例应立刻变红
+  FAIL  AC2：通用版邀请的 coverage=general 且覆盖全部三类活动  -> 适用类型数 = 2
 
-SUMMARY negative=11 red=11 unexpected_green=0
+SUMMARY negative=12 red=12 unexpected_green=0

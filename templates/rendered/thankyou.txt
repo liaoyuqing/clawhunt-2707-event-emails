@@ -3,21 +3,21 @@
 感谢出席示例产业沙龙（虚构）（2026-03-21（周六））。您全程参与了本场活动，感谢您的投入。
 
 活动资料
-资料包：https://example.com/mat/0000
-演讲材料：https://example.com/mat/0000/slides
-回放视频：https://example.com/mat/0000/video
+资料包：https://events.example.com/mat/0000
+演讲材料：https://events.example.com/mat/0000/slides
+回放视频：https://events.example.com/mat/0000/video
 链接 30 天内有效，过期可回复本邮件索取。
 
 1 分钟问卷，帮我们把下一场做得更好，截止 2026-03-28。
-填写问卷：https://example.com/s/0000
+填写问卷：https://events.example.com/s/0000
 
 下次活动预告
 活动：示例供应链对接会（虚构）
 时间：2026-04-11 14:00
 说明：同为主题对接，已开放报名。
-查看并报名：https://example.com/events/0001
+查看并报名：https://events.example.com/events/0001
 
 ——
 本邮件由示例会员空间（虚构）发送。活动、地点与人物均为虚构示例。
-退订活动通知：https://example.com/u/0000
-调整订阅偏好：https://example.com/p/0000
+退订活动通知：https://events.example.com/u/0000
+调整订阅偏好：https://events.example.com/p/0000

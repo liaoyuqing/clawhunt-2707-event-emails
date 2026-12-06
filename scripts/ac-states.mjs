@@ -46,7 +46,7 @@ add('AC1', '报名成功模板 .ics 字段说明', '文件名 / 类型 / UID / S
 add('AC1', '审核未通过附其他活动推荐位', '推荐活动名 + 链接 + 按钮',
   byId.get('result-rejected').primary_button + ' / ' + ['recommend_event_name', 'recommend_url'].filter((n) => byId.get('result-rejected').variables.some((x) => x.name === n)).length + '/2 变量',
   'templates/result-rejected.html docs/screenshots/result-rejected-desktop.png');
-add('AC2', '通用版邀请四要素齐备', 'coverage=general 且同时覆盖公开与会员；活动名/时间地点/亮点 3 条/嘉宾称呼',
+add('AC2', '通用版邀请四要素齐备', 'coverage=general 且覆盖全部三类活动；活动名/时间地点/亮点 3 条/嘉宾称呼',
   (byId.get('invite-general').coverage || '-') + ' / ' + byId.get('invite-general').applicable_event_types.join('+') + ' / '
   + ['event_name', 'event_datetime', 'event_venue', 'highlight_1', 'highlight_2', 'highlight_3', 'guest_honorific']
     .filter((n) => byId.get('invite-general').variables.some((x) => x.name === n)).length + '/7 要素变量',

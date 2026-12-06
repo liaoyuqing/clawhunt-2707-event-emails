@@ -145,6 +145,21 @@
         }
       ],
       "expect_fail": "通用邀请版四要素齐备"
+    },
+    {
+      "id": "neg-12-general-coverage",
+      "desc": "把通用版邀请的适用类型从三类砍回两类（去掉 closed_door），类型覆盖用例应立刻变红",
+      "mutate": [
+        {
+          "op": "set_applicable_types",
+          "variant": "invite-general",
+          "value": [
+            "public",
+            "member"
+          ]
+        }
+      ],
+      "expect_fail": "通用版邀请的 coverage=general"
     }
   ]
 }

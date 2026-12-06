@@ -4,7 +4,7 @@
 
 > **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，其余协议抛错）。
 
-> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的 7 条对抗用例就是在守住这条线。
+> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的 10 条对抗用例（含 HTTPS 协议、后缀欺骗主机、未列入子域三类拒绝）就是在守住这条线。
 
 约定：变量标记统一写作 `{{snake_case}}`；发送端必须为每个变量提供非空值，缺值会抛错而不是静默留空。
 
@@ -32,7 +32,7 @@
 - 触发事件：`invitation_created`
 - 触发条件：invitation.status 变为 sent（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）
 - 发送时机：活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封
-- 适用活动类型：public / member
+- 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
@@ -49,10 +49,10 @@
 | `{{highlight_3}}` | 茶歇与自由洽谈 40 分钟 | 亮点第 3 条，建议 18 字以内 |
 | `{{guest_honorific}}` | 王工 | 嘉宾称呼（仅显示称呼，不显示机构全称与职务） |
 | `{{seat_note}}` | 限 60 席，额满即止。 | 名额说明 |
-| `{{signup_url}}` | https://example.com/signup/0000 | 报名页地址，带活动与渠道参数 |
+| `{{signup_url}}` | https://events.example.com/signup/0000 | 报名页地址，带活动与渠道参数 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明，不写真实电话与邮箱 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址，由发送平台生成 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址，由发送平台生成 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址，由发送平台生成 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址，由发送平台生成 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称，虚构 |
 
 ## invite-member — 活动邀请 · 会员专享版（登录态校验 + 优先席位）
@@ -82,10 +82,10 @@
 | `{{benefit_2}}` | 现场设会员专属洽谈区 | 会员权益二 |
 | `{{benefit_3}}` | 可携 1 位同企业同事同行 | 会员权益三 |
 | `{{member_priority_window}}` | 2026-03-05 10:00 至 2026-03-07 10:00 | 优先报名窗口 |
-| `{{member_signup_url}}` | https://example.com/member-signup/0000 | 会员报名地址（需登录态） |
+| `{{member_signup_url}}` | https://events.example.com/member-signup/0000 | 会员报名地址（需登录态） |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 
 ## invite-closed-door — 活动邀请 · 闭门会版（不展示嘉宾与议程，按钮为提交申请）
 
@@ -108,10 +108,10 @@
 | `{{location_disclosure_note}}` | 会场位于市中心，审核通过后随确认函告知。 | 地点披露策略说明，不写具体地址 |
 | `{{application_deadline}}` | 2026-03-14 18:00 | 申请截止时间 |
 | `{{review_window}}` | 2 个工作日内 | 审核时长 |
-| `{{application_url}}` | https://example.com/apply/0000 | 申请表单地址 |
+| `{{application_url}}` | https://events.example.com/apply/0000 | 申请表单地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## result-confirmed — 报名结果 · 报名成功（含签到二维码图片位与 .ics 附件字段说明）
@@ -133,15 +133,15 @@
 | `{{event_venue}}` | 示例会客厅 A 厅 | 场地名称 |
 | `{{event_address}}` | 示例路 1 号 3 层（虚构地址） | 场地地址 |
 | `{{ticket_no}}` | EX-0321-042 | 签到票号，与签到系统一致 |
-| `{{checkin_qr_url}}` | https://example.com/qr/EX-0321-042.png | 签到二维码图片地址，1:1 方形，建议 480×480 以上 |
+| `{{checkin_qr_url}}` | https://events.example.com/qr/EX-0321-042.png | 签到二维码图片地址，1:1 方形，建议 480×480 以上 |
 | `{{checkin_note}}` | 开场前 30 分钟开放签到，出示二维码即可。 | 签到须知 |
-| `{{calendar_url}}` | https://example.com/cal/0000.ics | 在线加入日历链接，与会话内 .ics 附件同源 |
+| `{{calendar_url}}` | https://events.example.com/cal/0000.ics | 在线加入日历链接，与会话内 .ics 附件同源 |
 | `{{ics_filename}}` | example-salon-20260321.ics | .ics 附件文件名（ASCII，避免客户端乱码） |
 | `{{ics_uid}}` | salon-20260321-0000@example.com | VEVENT 的 UID，同一活动固定不变 |
 | `{{ics_sequence}}` | 0 | VEVENT 的 SEQUENCE，活动信息变更时递增 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## result-waitlist — 报名结果 · 进入候补（显示候补序号）
@@ -164,10 +164,10 @@
 | `{{queue_note}}` | 如有席位释放，将按候补序号依次通知。 | 候补规则说明 |
 | `{{notice_window}}` | 活动前 48 小时 | 最晚通知时间点 |
 | `{{confirm_deadline}}` | 收到通知后 12 小时内 | 候补转正后的确认时限 |
-| `{{status_url}}` | https://example.com/status/0000 | 报名状态查询地址 |
+| `{{status_url}}` | https://events.example.com/status/0000 | 报名状态查询地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## result-pending — 报名结果 · 申请已提交待审核
@@ -190,10 +190,10 @@
 | `{{review_window}}` | 2 个工作日内 | 审核时长 |
 | `{{expected_result_date}}` | 2026-03-16 前 | 预计出结果日期 |
 | `{{materials_note}}` | 如资料不全，我们会通过本邮件联系您补充。 | 补充材料说明 |
-| `{{status_url}}` | https://example.com/status/0000 | 申请状态查询地址 |
+| `{{status_url}}` | https://events.example.com/status/0000 | 申请状态查询地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## result-rejected — 报名结果 · 审核未通过（语气得体 + 其他活动推荐位）
@@ -216,11 +216,11 @@
 | `{{recommend_event_name}}` | 示例供应链对接会（虚构） | 推荐活动名称 |
 | `{{recommend_event_date}}` | 2026-04-11 14:00 | 推荐活动时间 |
 | `{{recommend_event_note}}` | 同为主题对接，尚有余位。 | 推荐理由，一句话 |
-| `{{recommend_url}}` | https://example.com/events/0001 | 推荐活动报名地址 |
-| `{{status_url}}` | https://example.com/status/0000 | 申请状态查询地址 |
+| `{{recommend_url}}` | https://events.example.com/events/0001 | 推荐活动报名地址 |
+| `{{status_url}}` | https://events.example.com/status/0000 | 申请状态查询地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## reminder-24h — 开始前提醒 · 24 小时版（含交通与签到须知）
@@ -245,10 +245,10 @@
 | `{{checkin_note}}` | 出示签到二维码与本人证件即可入场。 | 签到须知 |
 | `{{transport_note}}` | 地铁 2 号线示例站 B 口步行 6 分钟；楼下车位有限，建议绿色出行。 | 交通须知，虚构站点 |
 | `{{ticket_no}}` | EX-0321-042 | 签到票号 |
-| `{{checkin_qr_url}}` | https://example.com/qr/EX-0321-042.png | 签到二维码图片地址 |
+| `{{checkin_qr_url}}` | https://events.example.com/qr/EX-0321-042.png | 签到二维码图片地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## reminder-2h — 开始前提醒 · 2 小时版（临场须知）
@@ -272,10 +272,10 @@
 | `{{checkin_note}}` | 出示签到二维码，30 秒完成签到。 | 签到须知 |
 | `{{seat_note}}` | 座位不设编号，先到先坐。 | 座位说明 |
 | `{{ticket_no}}` | EX-0321-042 | 签到票号 |
-| `{{checkin_qr_url}}` | https://example.com/qr/EX-0321-042.png | 签到二维码图片地址 |
+| `{{checkin_qr_url}}` | https://events.example.com/qr/EX-0321-042.png | 签到二维码图片地址 |
 | `{{contact_note}}` | 如需协助，请回复本邮件。 | 联系说明 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |
 
 ## thankyou — 会后感谢（资料下载 + 满意度问卷 + 下次活动预告）
@@ -295,16 +295,16 @@
 | `{{event_name}}` | 示例产业沙龙（虚构） | 活动名称 |
 | `{{event_date}}` | 2026-03-21（周六） | 活动日期 |
 | `{{attendance_note}}` | 您全程参与了本场活动，感谢您的投入。 | 出席情况说明 |
-| `{{materials_url}}` | https://example.com/mat/0000 | 资料打包下载地址，含有效期 |
-| `{{slides_url}}` | https://example.com/mat/0000/slides | 演讲材料地址 |
-| `{{video_url}}` | https://example.com/mat/0000/video | 回放视频地址 |
+| `{{materials_url}}` | https://events.example.com/mat/0000 | 资料打包下载地址，含有效期 |
+| `{{slides_url}}` | https://events.example.com/mat/0000/slides | 演讲材料地址 |
+| `{{video_url}}` | https://events.example.com/mat/0000/video | 回放视频地址 |
 | `{{materials_expire_note}}` | 链接 30 天内有效，过期可回复本邮件索取。 | 下载有效期说明 |
-| `{{survey_url}}` | https://example.com/s/0000 | 满意度问卷地址，约 1 分钟 |
+| `{{survey_url}}` | https://events.example.com/s/0000 | 满意度问卷地址，约 1 分钟 |
 | `{{survey_deadline}}` | 2026-03-28 | 问卷截止日期 |
 | `{{next_event_name}}` | 示例供应链对接会（虚构） | 下次活动名称 |
 | `{{next_event_date}}` | 2026-04-11 14:00 | 下次活动时间 |
 | `{{next_event_note}}` | 同为主题对接，已开放报名。 | 预告说明 |
-| `{{next_event_url}}` | https://example.com/events/0001 | 下次活动报名地址 |
-| `{{unsubscribe_url}}` | https://example.com/u/0000 | 退订地址 |
-| `{{preferences_url}}` | https://example.com/p/0000 | 订阅偏好地址 |
+| `{{next_event_url}}` | https://events.example.com/events/0001 | 下次活动报名地址 |
+| `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
+| `{{preferences_url}}` | https://events.example.com/p/0000 | 订阅偏好地址 |
 | `{{org_name}}` | 示例会员空间（虚构） | 发件方名称 |

@@ -10,12 +10,12 @@
 时间：2026-04-11 14:00
 说明：同为主题对接，尚有余位。
 
-浏览其他活动：https://example.com/events/0001
-查看本次申请记录：https://example.com/status/0000
+浏览其他活动：https://events.example.com/events/0001
+查看本次申请记录：https://events.example.com/status/0000
 
 如需协助，请回复本邮件。
 
 ——
 本邮件由示例会员空间（虚构）发送。活动、地点与人物均为虚构示例。
-退订活动通知：https://example.com/u/0000
-调整订阅偏好：https://example.com/p/0000
+退订活动通知：https://events.example.com/u/0000
+调整订阅偏好：https://events.example.com/p/0000

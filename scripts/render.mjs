@@ -16,8 +16,17 @@ export const escapeHtml = (s) => String(s)
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// 只放行 https 绝对地址：先按 URL 规范解析（协议归一化为小写、去首尾空格），
-// 再校验协议与主机名；相对路径、javascript:/data:/vbscript:/http: 一律抛错，不做静默降级
+// 允许的主机名清单：示例邮件用的全是虚构域名，实际部署时由客户替换成自己的域名。
+// 必须用集合精确匹配，不能用 endsWith('.example.com')：那会把 evil-example.com 放进来。
+export const ALLOWED_HOSTS = new Set([
+  'example.com',
+  'www.example.com',
+  'events.example.com',
+  'forms.example.com',
+]);
+
+// 只放行 https + 白名单主机：先按 URL 规范解析（协议归一化为小写、去首尾空格），
+// 再校验协议与主机名；相对路径、javascript:/data:/vbscript:/http:、主机不在清单一律抛错，不做静默降级
 export function safeUrl(value) {
   const s = String(value).trim();
   if (/[\u0000-\u001f\u007f]/.test(s)) throw new Error('URL 含控制字符: ' + JSON.stringify(s));
@@ -25,6 +34,7 @@ export function safeUrl(value) {
   try { u = new URL(s); } catch (err) { throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80))); }
   if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);
   if (!u.hostname) throw new Error('URL 缺少主机名: ' + JSON.stringify(s.slice(0, 80)));
+  if (!ALLOWED_HOSTS.has(u.hostname.toLowerCase())) throw new Error('URL 主机不在允许清单: ' + u.hostname);
   return u.href;
 }
 

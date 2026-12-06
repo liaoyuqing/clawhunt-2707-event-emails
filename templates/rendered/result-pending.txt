@@ -9,11 +9,11 @@
 我们会在2 个工作日内完成审核，结果以邮件告知，无需重复提交。
 如资料不全，我们会通过本邮件联系您补充。
 
-查看申请状态：https://example.com/status/0000
+查看申请状态：https://events.example.com/status/0000
 
 如需协助，请回复本邮件。
 
 ——
 本邮件由示例会员空间（虚构）发送。活动、地点与人物均为虚构示例。
-退订活动通知：https://example.com/u/0000
-调整订阅偏好：https://example.com/p/0000
+退订活动通知：https://events.example.com/u/0000
+调整订阅偏好：https://events.example.com/p/0000

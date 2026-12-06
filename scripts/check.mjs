@@ -4,7 +4,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, safeUrl, renderVariant } from './render.mjs';
+import { escapeHtml, safeUrl, renderVariant, ALLOWED_HOSTS } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -122,12 +122,17 @@ test('AC-整体：3 种活动类型都有对应邀请变体', () => {
   const g = byId.get('invite-general');
   assert(g, '缺少 invite-general（通用版邀请）');
   assert(g.coverage === 'general', 'invite-general 的 coverage = ' + g.coverage);
-  for (const k of ['public', 'member']) {
+  // 通用版必须覆盖全部三类活动：公开、会员专享、闭门会
+  for (const k of kinds) {
     assert(g.applicable_event_types.includes(k), '通用版邀请未覆盖活动类型 ' + k);
   }
+  // 闭门会另有专用版：通用版覆盖闭门会不等于专用版可以缺位
+  const closed = byId.get('invite-closed-door');
+  assert(closed && closed.applicable_event_types.includes('closed_door'), '闭门会专用版缺失或未覆盖 closed_door');
+  assert(closed.primary_button === '提交申请', '闭门会专用版按钮为 ' + closed.primary_button);
   const invites = variants.filter((v) => v.category === 'invitation');
   assert(invites.length >= 2, '邀请变体只有 ' + invites.length + ' 个');
-  return 'invitations=' + invites.length + ' general=public+member';
+  return 'invitations=' + invites.length + ' general=3types closed-door=separate';
 });
 
 test('AC-整体：每类邮件都标注了适用的活动类型', () => {
@@ -156,13 +161,14 @@ test('AC2：会员专享邀请版有独立版式（会员称呼 / 权益 / 优�
 });
 
 // 工单原文「邀请 2」的第一版是通用版（不限定活动类型），
-// 因此通用版必须同时覆盖公开与会员专享两类，而不是只服务其中一类。
-test('AC2：通用版邀请的 coverage=general 且同时覆盖公开与会员专享', () => {
+// 因此通用版必须覆盖全部三类活动，而不是只服务其中一类或两类。
+test('AC2：通用版邀请的 coverage=general 且覆盖全部三类活动', () => {
   const g = byId.get('invite-general');
   assert(g, '缺少 invite-general 变体');
   assert(g.coverage === 'general', 'coverage = ' + g.coverage);
   const types = g.applicable_event_types.slice().sort();
-  assert(types.length === 2 && types[0] === 'member' && types[1] === 'public', '适用类型 = ' + types.join('/'));
+  assert(types.length === 3, '适用类型数 = ' + types.length);
+  assert(types.join('/') === 'closed_door/member/public', '适用类型 = ' + types.join('/'));
   const desc = (g.description || '') + (g.title || '');
   for (const kw of ['通用版', '公开', '会员专享']) assert(desc.includes(kw), '标题与说明未写明 ' + kw);
   return 'coverage=general types=' + types.join('+');
@@ -186,6 +192,35 @@ test('安全：safeUrl 拒绝 javascript: / data: / vbscript: / 相对路径 / h
   }
   assert(safeUrl('https://example.com/a?b=1') === 'https://example.com/a?b=1', '合法 https 被改写');
   return 'rejected=' + bads.length;
+});
+
+test('安全：safeUrl 拒绝后缀欺骗主机 example.com.evil.com', () => {
+  // 评审点名的绕过：不能只判 endsWith('.example.com')，否则 example.com.evil.com 会被放行
+  const bads = ['https://example.com.evil.com/x', 'https://events.example.com.evil.com/x', 'https://evil-example.com/x'];
+  for (const b of bads) {
+    let threw = false;
+    try { safeUrl(b); } catch (err) { threw = true; }
+    assert(threw, 'safeUrl 放行了后缀欺骗主机 ' + b);
+  }
+  return 'rejected=' + bads.length + ' suffix-trick';
+});
+
+test('安全：safeUrl 拒绝不在白名单的子域 sub.example.com', () => {
+  // 白名单是精确集合匹配，示例里只放行四条主机名；未列入的子域一律拒绝
+  const bads = ['https://sub.example.com/x', 'https://www.events.example.com/x', 'https://example.com.cn/x'];
+  for (const b of bads) {
+    let threw = false;
+    try { safeUrl(b); } catch (err) { threw = true; }
+    assert(threw, 'safeUrl 放行了未列入清单的主机 ' + b);
+  }
+  return 'rejected=' + bads.length + ' not-listed';
+});
+
+test('安全：safeUrl 放行白名单主机 events.example.com 与 forms.example.com', () => {
+  for (const ok of ['https://events.example.com/x?a=1', 'https://forms.example.com/s/0000', 'https://www.example.com/p/0000']) {
+    assert(safeUrl(ok) === ok, '白名单主机被拒绝 ' + ok);
+  }
+  return 'allowed=' + [...ALLOWED_HOSTS].join(',');
 });
 
 test('安全：safeUrl 接受大写协议 HTTPS:// 并归一化为 https:', () => {

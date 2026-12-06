@@ -37,7 +37,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，41 条用例，即 npm test
+  check.mjs          校验脚本，44 条用例，即 npm test
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
@@ -55,12 +55,12 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 41 条校验用例，输出落 docs/checks/test.log
+npm test             # 44 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：11 条篡改，要求逐条变红
+npm run negative     # 反向对照：12 条篡改，要求逐条变红
 npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
 
@@ -78,7 +78,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 - `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，`javascript:` `data:` `vbscript:`、相对路径、控制字符一律抛错，不做静默降级。
 - 缺变量直接抛错，不会静默留空或保留标记。
 
-直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 7 条对抗用例守这条线（见第 8 节证据）。
+直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 10 条对抗用例守这条线（见第 8 节证据）。
 
 ## 5. 邮件框架约定
 - **table 布局**：全部使用 `role="presentation"` 的表格，不用 `div` 做栅格，Outlook 2016+（Windows）走 Word 渲染引擎时不会塌陷。
@@ -112,7 +112,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（41 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（44 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
@@ -134,8 +134,9 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 | 9 | 拆掉 `safeUrl` 的 https 闸门 | 安全：拒绝 `javascript:` / `data:` / 相对路径 / `http:` |
 | 10 | 把 `result-pending` 的类型标注改回只写闭门会 | AC1：报名结果四态对三种类型均适用 |
 | 11 | 把通用版的亮点从 3 条砍到 2 条 | AC2：通用版四要素齐备 |
+| 12 | 把通用版的适用类型从三类砍回两类（去掉闭门会） | AC2：通用版覆盖全部三类活动 |
 
-实测输出见 `docs/checks/negative.log`：11 条全部按预期变红（`red=11 unexpected_green=0`）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，证明用例盯的是真实注入层、实际口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
+实测输出见 `docs/checks/negative.log`：12 条全部按预期变红（`red=12 unexpected_green=0`）。第 8、9 条改的不是清单而是副本里的 `render.mjs` 实现，第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，第 12 条把通用版适用类型砍回两类，证明用例盯的是真实注入层、实际口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
 
 ## 10. 截图索引
 

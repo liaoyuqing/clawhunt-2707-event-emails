@@ -72,10 +72,11 @@
       "category": "invitation",
       "event_type": "public",
       "coverage": "general",
-      "description": "通用版邀请：公开活动与会员专享活动共用；含活动名、时间地点占位、亮点 3 条（highlight_1..3）、嘉宾称呼占位（guest_honorific）、主按钮「立即报名」",
+      "description": "通用版邀请：适用于全部三类活动（公开、会员专享、闭门会）；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。闭门会另提供专用版 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」），本版覆盖不等于专用版失效。",
       "applicable_event_types": [
         "public",
-        "member"
+        "member",
+        "closed_door"
       ],
       "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
       "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",
@@ -153,7 +154,7 @@
         },
         {
           "name": "signup_url",
-          "sample": "https://example.com/signup/0000",
+          "sample": "https://events.example.com/signup/0000",
           "note": "报名页地址，带活动与渠道参数"
         },
         {
@@ -163,12 +164,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址，由发送平台生成"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址，由发送平台生成"
         },
         {
@@ -267,7 +268,7 @@
         },
         {
           "name": "member_signup_url",
-          "sample": "https://example.com/member-signup/0000",
+          "sample": "https://events.example.com/member-signup/0000",
           "note": "会员报名地址（需登录态）"
         },
         {
@@ -277,12 +278,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         }
       ]
@@ -346,7 +347,7 @@
         },
         {
           "name": "application_url",
-          "sample": "https://example.com/apply/0000",
+          "sample": "https://events.example.com/apply/0000",
           "note": "申请表单地址"
         },
         {
@@ -356,12 +357,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -423,7 +424,7 @@
         },
         {
           "name": "checkin_qr_url",
-          "sample": "https://example.com/qr/EX-0321-042.png",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
           "note": "签到二维码图片地址，1:1 方形，建议 480×480 以上"
         },
         {
@@ -433,7 +434,7 @@
         },
         {
           "name": "calendar_url",
-          "sample": "https://example.com/cal/0000.ics",
+          "sample": "https://events.example.com/cal/0000.ics",
           "note": "在线加入日历链接，与会话内 .ics 附件同源"
         },
         {
@@ -458,12 +459,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -530,7 +531,7 @@
         },
         {
           "name": "status_url",
-          "sample": "https://example.com/status/0000",
+          "sample": "https://events.example.com/status/0000",
           "note": "报名状态查询地址"
         },
         {
@@ -540,12 +541,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -612,7 +613,7 @@
         },
         {
           "name": "status_url",
-          "sample": "https://example.com/status/0000",
+          "sample": "https://events.example.com/status/0000",
           "note": "申请状态查询地址"
         },
         {
@@ -622,12 +623,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -694,12 +695,12 @@
         },
         {
           "name": "recommend_url",
-          "sample": "https://example.com/events/0001",
+          "sample": "https://events.example.com/events/0001",
           "note": "推荐活动报名地址"
         },
         {
           "name": "status_url",
-          "sample": "https://example.com/status/0000",
+          "sample": "https://events.example.com/status/0000",
           "note": "申请状态查询地址"
         },
         {
@@ -709,12 +710,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -791,7 +792,7 @@
         },
         {
           "name": "checkin_qr_url",
-          "sample": "https://example.com/qr/EX-0321-042.png",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
           "note": "签到二维码图片地址"
         },
         {
@@ -801,12 +802,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -878,7 +879,7 @@
         },
         {
           "name": "checkin_qr_url",
-          "sample": "https://example.com/qr/EX-0321-042.png",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
           "note": "签到二维码图片地址"
         },
         {
@@ -888,12 +889,12 @@
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {
@@ -944,17 +945,17 @@
         },
         {
           "name": "materials_url",
-          "sample": "https://example.com/mat/0000",
+          "sample": "https://events.example.com/mat/0000",
           "note": "资料打包下载地址，含有效期"
         },
         {
           "name": "slides_url",
-          "sample": "https://example.com/mat/0000/slides",
+          "sample": "https://events.example.com/mat/0000/slides",
           "note": "演讲材料地址"
         },
         {
           "name": "video_url",
-          "sample": "https://example.com/mat/0000/video",
+          "sample": "https://events.example.com/mat/0000/video",
           "note": "回放视频地址"
         },
         {
@@ -964,7 +965,7 @@
         },
         {
           "name": "survey_url",
-          "sample": "https://example.com/s/0000",
+          "sample": "https://events.example.com/s/0000",
           "note": "满意度问卷地址，约 1 分钟"
         },
         {
@@ -989,17 +990,17 @@
         },
         {
           "name": "next_event_url",
-          "sample": "https://example.com/events/0001",
+          "sample": "https://events.example.com/events/0001",
           "note": "下次活动报名地址"
         },
         {
           "name": "unsubscribe_url",
-          "sample": "https://example.com/u/0000",
+          "sample": "https://events.example.com/u/0000",
           "note": "退订地址"
         },
         {
           "name": "preferences_url",
-          "sample": "https://example.com/p/0000",
+          "sample": "https://events.example.com/p/0000",
           "note": "订阅偏好地址"
         },
         {

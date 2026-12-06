@@ -6,12 +6,15 @@ PASS  AC1：候补模板显示 {{waitlist_no}} 变量  [waitlist_no in html+txt]
 PASS  AC1：报名成功模板含签到二维码图片位  [img 168x168 + alt]
 PASS  AC1：报名成功模板含 .ics 附件字段说明（文件名/类型/UID/SEQUENCE）  [4 fields]
 PASS  AC1：审核未通过含其他活动推荐位  [recommend block]
-PASS  AC-整体：3 种活动类型都有对应邀请变体  [invitations=3 general=public+member]
+PASS  AC-整体：3 种活动类型都有对应邀请变体  [invitations=3 general=3types closed-door=separate]
 PASS  AC-整体：每类邮件都标注了适用的活动类型  [variants=10]
 PASS  AC2：会员专享邀请版有独立版式（会员称呼 / 权益 / 优先席位）  [member vars=18]
-PASS  AC2：通用版邀请的 coverage=general 且同时覆盖公开与会员专享  [coverage=general types=member+public]
+PASS  AC2：通用版邀请的 coverage=general 且覆盖全部三类活动  [coverage=general types=closed_door+member+public]
 PASS  安全：escapeHtml 转义 & < > " ' 五个字符  [escaped=50B]
 PASS  安全：safeUrl 拒绝 javascript: / data: / vbscript: / 相对路径 / http: 五种输入  [rejected=5]
+PASS  安全：safeUrl 拒绝后缀欺骗主机 example.com.evil.com  [rejected=3 suffix-trick]
+PASS  安全：safeUrl 拒绝不在白名单的子域 sub.example.com  [rejected=3 not-listed]
+PASS  安全：safeUrl 放行白名单主机 events.example.com 与 forms.example.com  [allowed=example.com,www.example.com,events.example.com,forms.example.com]
 PASS  安全：safeUrl 接受大写协议 HTTPS:// 并归一化为 https:  [uppercase scheme -> https://example.com/a]
 PASS  安全：safeUrl 接受前后空格输入并返回 trim 后的 href  [trimmed -> https://example.com/a]
 PASS  安全：renderVariant 注入 javascript: 链接时抛错而非渲染  [blocked javascript:]
@@ -40,4 +43,4 @@ PASS  证据：10 个变体各有 desktop 与 mobile 两组截图  [screenshots=
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 41  PASS 41  FAIL 0
+TOTAL 44  PASS 44  FAIL 0

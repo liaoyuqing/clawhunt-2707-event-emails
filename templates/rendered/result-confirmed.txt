@@ -10,7 +10,7 @@
 签到二维码图片：../../assets/checkin-qr-sample.png
 开场前 30 分钟开放签到，出示二维码即可。
 
-加入日历：https://example.com/cal/0000.ics
+加入日历：https://events.example.com/cal/0000.ics
 
 日历附件
 文件名：example-salon-20260321.ics
@@ -23,5 +23,5 @@ SEQUENCE：0
 
 ——
 本邮件由示例会员空间（虚构）发送。活动、地点与人物均为虚构示例。
-退订活动通知：https://example.com/u/0000
-调整订阅偏好：https://example.com/p/0000
+退订活动通知：https://events.example.com/u/0000
+调整订阅偏好：https://events.example.com/p/0000

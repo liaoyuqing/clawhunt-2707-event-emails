@@ -7,8 +7,8 @@
       "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
       "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",
       "primary_button": "立即报名",
-      "html_bytes": 9397,
-      "text_bytes": 757
+      "html_bytes": 9350,
+      "text_bytes": 778
     },
     {
       "id": "invite-member",
@@ -16,8 +16,8 @@
       "subject": "会员专享｜示例产业沙龙（虚构）",
       "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
       "primary_button": "立即报名",
-      "html_bytes": 9954,
-      "text_bytes": 945
+      "html_bytes": 9907,
+      "text_bytes": 966
     },
     {
       "id": "invite-closed-door",
@@ -25,8 +25,8 @@
       "subject": "闭门会邀请｜示例产业沙龙（虚构）",
       "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
       "primary_button": "提交申请",
-      "html_bytes": 9322,
-      "text_bytes": 750
+      "html_bytes": 9275,
+      "text_bytes": 771
     },
     {
       "id": "result-confirmed",
@@ -34,8 +34,8 @@
       "subject": "报名成功｜示例产业沙龙（虚构）",
       "preheader": "签到二维码已生成，可加入日历。",
       "primary_button": "加入日历",
-      "html_bytes": 12200,
-      "text_bytes": 888
+      "html_bytes": 12146,
+      "text_bytes": 909
     },
     {
       "id": "result-waitlist",
@@ -43,8 +43,8 @@
       "subject": "已进入候补｜示例产业沙龙（虚构）",
       "preheader": "您的候补序号为 7，有空位会第一时间通知。",
       "primary_button": "确认继续候补",
-      "html_bytes": 8582,
-      "text_bytes": 637
+      "html_bytes": 8535,
+      "text_bytes": 665
     },
     {
       "id": "result-pending",
@@ -52,8 +52,8 @@
       "subject": "申请已提交｜示例产业沙龙（虚构）",
       "preheader": "我们会在 2 个工作日内告知审核结果。",
       "primary_button": "查看申请状态",
-      "html_bytes": 8309,
-      "text_bytes": 659
+      "html_bytes": 8255,
+      "text_bytes": 680
     },
     {
       "id": "result-rejected",
@@ -61,8 +61,8 @@
       "subject": "关于您的申请｜示例产业沙龙（虚构）",
       "preheader": "本次席位已满，另一场活动仍可报名。",
       "primary_button": "浏览其他活动",
-      "html_bytes": 8636,
-      "text_bytes": 715
+      "html_bytes": 8589,
+      "text_bytes": 743
     },
     {
       "id": "reminder-24h",
@@ -70,8 +70,8 @@
       "subject": "明日 14:00 开始｜示例产业沙龙（虚构）",
       "preheader": "签到 13:30 开放，附交通与入场须知。",
       "primary_button": "查看签到码",
-      "html_bytes": 9101,
-      "text_bytes": 793
+      "html_bytes": 9033,
+      "text_bytes": 807
     },
     {
       "id": "reminder-2h",
@@ -79,8 +79,8 @@
       "subject": "2 小时后开始｜示例产业沙龙（虚构）",
       "preheader": "会场已就绪，出示二维码即可签到。",
       "primary_button": "查看签到码",
-      "html_bytes": 8588,
-      "text_bytes": 652
+      "html_bytes": 8520,
+      "text_bytes": 666
     },
     {
       "id": "thankyou",
@@ -88,8 +88,8 @@
       "subject": "感谢出席｜示例产业沙龙（虚构）",
       "preheader": "资料已上传，1 分钟问卷帮我们做得更好。",
       "primary_button": "下载资料",
-      "html_bytes": 11214,
-      "text_bytes": 872
+      "html_bytes": 11195,
+      "text_bytes": 921
     }
   ]
 }
