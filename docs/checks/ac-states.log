@@ -13,7 +13,7 @@ AC2 | 闭门会邀请按钮文案 | 提交申请 | 提交申请 | templates/invi
 AC2 | 闭门会不展示嘉宾与议程 | 0 处命中 嘉宾/议程/guest/agenda/highlight_/讲者/圆桌 | 0 命中 | templates/invite-closed-door.html templates/invite-closed-door.txt | PASS
 AC2 | 闭门会变量清单不含嘉宾/亮点变量 | guest_honorific 与 highlight_1..3 均不存在 | 12 个变量，无上述 4 项 | templates/manifest.json | PASS
 AC2 | 邀请恰为 3 个变体（通用 + 会员专享 + 闭门会） | invitation 类别变体数 = 3，会员专享是独立变体 | invite-closed-door + invite-general + invite-member | templates/manifest.json scripts/check.mjs | PASS
-AC2 | 会员专享变体与通用版的 5 处差异 | 主题行/CTA/身份校验说明/会员价区块/会员徽标 均可 grep | 5/5 命中 | templates/invite-member.html scripts/check.mjs | PASS
+AC2 | 会员专享变体与通用版的 5 处差异 | 主题行/CTA/身份校验说明/会员权益区块/会员徽标 均可 grep | 5/5 命中 | templates/invite-member.html scripts/check.mjs | PASS
 AC3 | 提醒变体 24 小时版 | reminder_offset=24h 且 timing 写明 24 小时 | 24h / timing 命中 | templates/reminder-24h.html docs/variables.md | PASS
 AC3 | 提醒变体 2 小时版 | reminder_offset=2h 且 timing 写明 2 小时 | 2h / timing 命中 | templates/reminder-2h.html docs/variables.md | PASS
 AC3 | 两版均含交通与签到须知 | checkin_note 双版；transport_note(24h) 与 arrival_note(2h) | 2/2 含 checkin_note | templates/reminder-24h.html templates/reminder-2h.html | PASS

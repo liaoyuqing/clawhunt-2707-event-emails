@@ -64,7 +64,7 @@
 <tr>
 <td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
 <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{calendar_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">加入日历</center></v:roundrect><![endif]-->
-<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{calendar_url}}" style="·">加入日历</a><!--<![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" target="_blank" class="btn" href="{{calendar_url}}" style="·">加入日历</a><!--<![endif]-->
 </td>
 </tr>
 </table>
@@ -114,9 +114,9 @@
 <tr>
 <td class="px" style="·">
 本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
-<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<a rel="noopener noreferrer" target="_blank" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
 <span style="·">&nbsp;|&nbsp;</span>
-<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+<a rel="noopener noreferrer" target="_blank" href="{{preferences_url}}" style="·">调整订阅偏好</a>
 </td>
 </tr>
 </table>

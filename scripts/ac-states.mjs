@@ -60,8 +60,8 @@ add('AC2', '闭门会变量清单不含嘉宾/亮点变量', 'guest_honorific �
   byId.get('invite-closed-door').variables.length + ' 个变量，无上述 4 项', 'templates/manifest.json');
 add('AC2', '邀请恰为 3 个变体（通用 + 会员专享 + 闭门会）', 'invitation 类别变体数 = 3，会员专享是独立变体',
   v.filter((x) => x.category === 'invitation').map((x) => x.id).sort().join(' + '), 'templates/manifest.json scripts/check.mjs');
-add('AC2', '会员专享变体与通用版的 5 处差异', '主题行/CTA/身份校验说明/会员价区块/会员徽标 均可 grep',
-  ['会员专享｜示例产业沙龙（虚构）', '会员通道报名', '报名需登录会员账号，非会员将提示升级。', '会员价 0 元', '会员专享']
+add('AC2', '会员专享变体与通用版的 5 处差异', '主题行/CTA/身份校验说明/会员权益区块/会员徽标 均可 grep',
+  ['会员专享｜示例产业沙龙（虚构）', '会员通道报名', '报名需登录会员账号，非会员将提示升级。', '会员席位由会员企业权益覆盖', '会员专享']
     .filter((k) => readFileSync(join(ROOT, 'templates', 'invite-member.html'), 'utf8').includes(k)).length + '/5 命中',
   'templates/invite-member.html scripts/check.mjs');
 add('AC3', '提醒变体 24 小时版', 'reminder_offset=24h 且 timing 写明 24 小时', byId.get('reminder-24h').reminder_offset + ' / ' + (/24 小时/.test(byId.get('reminder-24h').timing) ? 'timing 命中' : 'timing 未命中'), 'templates/reminder-24h.html docs/variables.md');

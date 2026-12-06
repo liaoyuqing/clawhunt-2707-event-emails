@@ -18,12 +18,12 @@
 | 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
 | 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
 | 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
-邀请三版，其中**会员专享 `invite-member` 是独立变体**：会员徽标、会员身份校验说明、会员价区块、会员层级标签与「会员通道报名」按钮都只出现在这一份里，与通用版有 5 处可用 `grep` 核对的差异（见第 8 节）。**通用版 `invite-general`** 覆盖公开活动并提供会员专享兜底（活动名、时间地点、亮点 3 条 `highlight_1..3`、嘉宾称呼 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"` 且 `applicable_event_types` 三类全列）；**闭门会版 `invite-closed-door`** 不展嘉宾与议程、按钮「提交申请」（`coverage: "closed_door"`）。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
+邀请三版，其中**会员专享 `invite-member` 是独立变体**：会员徽标、会员身份校验说明、会员权益区块、会员层级标签与「会员通道报名」按钮都只出现在这一份里，与通用版有 5 处可用 `grep` 核对的差异（见第 8 节）。**通用版 `invite-general`** 覆盖公开活动并提供会员专享兜底（活动名、时间地点、亮点 3 条 `highlight_1..3`、嘉宾称呼 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"` 且 `applicable_event_types` 三类全列）；**闭门会版 `invite-closed-door`** 不展嘉宾与议程、按钮「提交申请」（`coverage: "closed_door"`）。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
 
 | 活动类型 | 邀请 | 报名结果 | 提醒 | 感谢 |
 | --- | --- | --- | --- | --- |
 | 公开活动 | `invite-general`（通用版） | 四态任选其一 | `reminder-24h` / `reminder-2h` | `thankyou` |
-| 会员专享 | `invite-member`（会员徽标 + 身份校验 + 会员价 + 会员通道报名） | 四态任选其一，成功版换 `{{seat_note}}` | 同上 | 同上 |
+| 会员专享 | `invite-member`（会员徽标 + 身份校验 + 会员权益 + 会员通道报名） | 四态任选其一，成功版换 `{{seat_note}}` | 同上 | 同上 |
 | 闭门会 | `invite-closed-door`（不展嘉宾与议程） | 四态任选其一 | 同上，另加 `{{access_note}}` | 同上 |
 
 `invite-general` 仍保留会员专享的适用类型作为兜底（例如会员活动临时复用通用版），此时用 `{{member_note}}` 与 `{{event_type_label}}` 承载会员差异；正式对外发送会员专享活动请用 `invite-member`。
@@ -137,7 +137,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 | 1 | 主题行 / 预览文本 | `会员专享｜示例产业沙龙（虚构）` | `邀请｜示例产业沙龙（虚构）` |
 | 2 | 主按钮文案 | `会员通道报名`（VML 与 `<a>` 两处双写） | `立即报名` |
 | 3 | 会员身份校验说明 | `报名需登录会员账号，非会员将提示升级。` | 无 |
-| 4 | 会员价与权益区块 | `会员价 0 元`、`非会员价 199 元`、`会员专享权益` | 无（通用版只讲活动本身） |
+| 4 | 会员权益区块 | `会员席位由会员企业权益覆盖`、`会员专享权益` | 无（通用版只讲活动本身） |
 | 5 | 会员徽标与强调色 | `background:#fef3c7` 徽标 div、`color:#b45309` 强调色 | 无 |
 
 `npm test` 的「AC2：会员专享为独立邀请变体，与通用版有 5 处可核差异」用例逐条断言上表，输出 `invites=3 member_variant=distinct(5 diffs) btn=会员通道报名`。

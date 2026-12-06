@@ -92,6 +92,15 @@ for (const f of files) {
   for (const m of html.matchAll(/\b(href|src|action)=([^"'][^\s>]*)/g)) {
     add(f, lineOf(html, m.index), '属性值未被双引号包裹 ' + m[1] + '=' + m[2].slice(0, 40));
   }
+  // ①c 外链锚点安全：每个 <a href> 必须同时带 rel="noopener noreferrer" 与 target="_blank"。
+  // rel 防 window.opener 反向导航，target=_blank 让邮件客户端在新窗口打开、不劫持阅读上下文。
+  for (const m of html.matchAll(/<a\s[^>]*>/g)) {
+    const tag = m[0];
+    const at = lineOf(html, m.index);
+    if (!/href\s*=/.test(tag)) continue;
+    if (!/rel="noopener noreferrer"/.test(tag)) add(f, at, '锚点缺 rel="noopener noreferrer" ' + tag.slice(0, 60));
+    if (!/target="_blank"/.test(tag)) add(f, at, '锚点缺 target="_blank" ' + tag.slice(0, 60));
+  }
   // ② 禁内联事件属性 / 表单 / 脚本 / iframe
   for (const m of html.matchAll(/\son[a-z]+\s*=/gi)) add(f, lineOf(html, m.index), '内联事件 ' + m[0].trim());
   for (const m of html.matchAll(/<(form|script|iframe|object|embed)\b/gi)) add(f, lineOf(html, m.index), '禁用标签 ' + m[1]);

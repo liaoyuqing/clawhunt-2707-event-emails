@@ -52,7 +52,7 @@ PASS  框架：正文不写死真实邮箱与电话，发件信息由平台注�
 PASS  框架：纯文本版为 UTF-8 且不含 HTML 标签  [txt clean]
 PASS  AC-整体：10 份 HTML 共用同一段骨架，仅 title 与隐藏预览逐变体不同  [shared skeleton=33 lines, title+preheader vary x10, head chars=1911]
 PASS  安全：全部模板的主机地址都是 https 白名单链接  [href vars=12 all https]
-PASS  安全：全部外链锚点带 rel=noopener noreferrer  [anchors=37]
+PASS  安全：全部外链锚点带 rel=noopener noreferrer 与 target=_blank  [anchors=37 rel+target ok]
 PASS  安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本  [imgs=1 script=0 onhandlers=0]
 PASS  安全：模板内不内置 meta 版 CSP（安全头由发送侧响应头下发）  [no meta csp x10 headers_doc=ok]
 PASS  安全：签到二维码与日历附件链接走同一份白名单（QR / .ics 无例外）  [qr+ics both whitelisted, fallback+strict verified]

@@ -51,7 +51,7 @@
 <tr>
 <td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
 <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{application_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">提交申请</center></v:roundrect><![endif]-->
-<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{application_url}}" style="·">提交申请</a><!--<![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" target="_blank" class="btn" href="{{application_url}}" style="·">提交申请</a><!--<![endif]-->
 </td>
 </tr>
 </table>
@@ -59,7 +59,7 @@
 </tr>
 <tr>
 <td class="px" align="center" style="·">
-<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">先了解会员空间（虚构）</a>
+<a rel="noopener noreferrer" target="_blank" href="{{preferences_url}}" style="·">先了解会员空间（虚构）</a>
 </td>
 </tr>
 <tr>
@@ -73,9 +73,9 @@
 <tr>
 <td class="px" style="·">
 本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
-<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<a rel="noopener noreferrer" target="_blank" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
 <span style="·">&nbsp;|&nbsp;</span>
-<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+<a rel="noopener noreferrer" target="_blank" href="{{preferences_url}}" style="·">调整订阅偏好</a>
 </td>
 </tr>
 </table>

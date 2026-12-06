@@ -48,7 +48,7 @@
 <tr>
 <td class="btn-cell" align="center" bgcolor="#1a56db" style="·">
 <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{materials_url}}" style="·" arcsize="14%" stroke="f" fillcolor="#1a56db"><w:anchorlock/><center style="·">下载资料</center></v:roundrect><![endif]-->
-<!--[if !mso]><!-- --><a rel="noopener noreferrer" class="btn" href="{{materials_url}}" style="·">下载资料</a><!--<![endif]-->
+<!--[if !mso]><!-- --><a rel="noopener noreferrer" target="_blank" class="btn" href="{{materials_url}}" style="·">下载资料</a><!--<![endif]-->
 </td>
 </tr>
 </table>
@@ -59,7 +59,7 @@
 </tr>
 <tr>
 <td class="px" align="center" style="·">
-<a rel="noopener noreferrer" href="{{survey_url}}" style="·">填写满意度问卷</a>
+<a rel="noopener noreferrer" target="_blank" href="{{survey_url}}" style="·">填写满意度问卷</a>
 </td>
 </tr>
 <tr>
@@ -90,7 +90,7 @@
 </tr>
 <tr>
 <td class="px" align="center" style="·">
-<a rel="noopener noreferrer" href="{{next_event_url}}" style="·">查看并报名</a>
+<a rel="noopener noreferrer" target="_blank" href="{{next_event_url}}" style="·">查看并报名</a>
 </td>
 </tr>
 <tr>
@@ -101,9 +101,9 @@
 <tr>
 <td class="px" style="·">
 本邮件由 {{org_name}} 发送。活动、地点与人物均为虚构示例。<br>
-<a rel="noopener noreferrer" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
+<a rel="noopener noreferrer" target="_blank" href="{{unsubscribe_url}}" style="·">退订活动通知</a>
 <span style="·">&nbsp;|&nbsp;</span>
-<a rel="noopener noreferrer" href="{{preferences_url}}" style="·">调整订阅偏好</a>
+<a rel="noopener noreferrer" target="_blank" href="{{preferences_url}}" style="·">调整订阅偏好</a>
 </td>
 </tr>
 </table>

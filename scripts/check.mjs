@@ -146,7 +146,7 @@ test('AC-整体：每类邮件都标注了适用的活动类型', () => {
 });
 
 // 会员专享是**独立变体**（invite-member），不是通用版换一个变量值：
-// 5 处差异逐条可 grep——主题行、预览、CTA 文案、会员身份校验说明、会员价/权益区块与徽标。
+// 5 处差异逐条可 grep——主题行、预览、CTA 文案、会员身份校验说明、会员权益区块与徽标。
 test('AC2：会员专享为独立邀请变体，与通用版有 5 处可核差异', () => {
   const invites = variants.filter((v) => v.category === 'invitation').map((v) => v.id).sort();
   assert(invites.length === 3, '邀请变体应为 3 个，实际 ' + invites.join(','));
@@ -170,9 +170,9 @@ test('AC2：会员专享为独立邀请变体，与通用版有 5 处可核差�
   const VERIFY = '报名需登录会员账号，非会员将提示升级。';
   assert(mh.includes(VERIFY), '会员版缺身份校验说明');
   assert(!gh.includes(VERIFY), '通用版混入了会员身份校验说明');
-  // ④ 会员价/权益区块只在会员版
-  for (const kw of ['会员价 0 元', '会员专享权益']) assert(mh.includes(kw), '会员版缺「' + kw + '」');
-  assert(!gh.includes('会员价 0 元') && !gh.includes('会员专享权益'), '通用版混入了会员价或权益区块');
+  // ④ 会员权益区块只在会员版
+  for (const kw of ['会员席位由会员企业权益覆盖', '会员专享权益']) assert(mh.includes(kw), '会员版缺「' + kw + '」');
+  assert(!gh.includes('会员席位由会员企业权益覆盖') && !gh.includes('会员专享权益'), '通用版混入了会员权益区块');
   // ⑤ 会员徽标与层级标签只在会员版
   assert(/background:#fef3c7[^"]*">会员专享</.test(mh), '会员版缺「会员专享」徽标');
   assert(!/background:#fef3c7[^"]*">会员专享</.test(gh), '通用版混入了「会员专享」徽标');
@@ -719,7 +719,7 @@ test('安全：全部模板的主机地址都是 https 白名单链接', () => {
   return 'href vars=' + seen.size + ' all https';
 });
 
-test('安全：全部外链锚点带 rel=noopener noreferrer', () => {
+test('安全：全部外链锚点带 rel=noopener noreferrer 与 target=_blank', () => {
   let n = 0;
   for (const v of variants) {
     const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
@@ -728,9 +728,11 @@ test('安全：全部外链锚点带 rel=noopener noreferrer', () => {
     for (const a of anchors) {
       n += 1;
       assert(/rel="noopener noreferrer"/.test(a), v.id + ' 锚点缺 rel: ' + a.slice(0, 90));
+      assert(/target="_blank"/.test(a), v.id + ' 锚点缺 target=_blank: ' + a.slice(0, 90));
+      assert(/href="/.test(a), v.id + ' 锚点缺双引号 href: ' + a.slice(0, 90));
     }
   }
-  return 'anchors=' + n;
+  return 'anchors=' + n + ' rel+target ok';
 });
 
 test('安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本', () => {

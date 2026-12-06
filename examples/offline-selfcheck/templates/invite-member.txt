@@ -9,7 +9,7 @@
 
 {{member_priority_note}}
 
-会员专享权益（会员价 0 元，非会员价 199 元）
+会员专享权益（会员席位由会员企业权益覆盖）
 1. {{benefit_1}}
 2. {{benefit_2}}
 3. {{benefit_3}}
