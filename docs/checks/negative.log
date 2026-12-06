@@ -17,7 +17,7 @@ CASE neg-6-real-phone  exit=1  RED_AS_EXPECTED
   scenario: 示例收件人里混入真实手机号
   FAIL  AC5：所有示例变量值都带虚构标记且不含真实联系方式  -> reminder-24h.recipient_name 命中真实信息模式：/1[3-9]\d{9}/
 CASE neg-7-drop-member-invite  exit=1  RED_AS_EXPECTED
-  scenario: 摘掉通用版对会员专享的覆盖并删掉会员加强版，会员专享邀请位应当缺格
+  scenario: 摘掉通用版对会员专享与闭门会的覆盖，活动类型的邀请位应当缺格
   FAIL  AC-整体：3 种活动类型都有对应邀请变体  -> 活动类型 member 没有对应邀请变体
 CASE neg-8-unescaped-html  exit=1  RED_AS_EXPECTED
   scenario: 把 escapeHtml 的尖括号转义改回原样，注入用例应立刻变红

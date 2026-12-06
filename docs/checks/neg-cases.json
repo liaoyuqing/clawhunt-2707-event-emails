@@ -78,7 +78,7 @@
     },
     {
       "id": "neg-7-drop-member-invite",
-      "desc": "摘掉通用版对会员专享的覆盖并删掉会员加强版，会员专享邀请位应当缺格",
+      "desc": "摘掉通用版对会员专享与闭门会的覆盖，活动类型的邀请位应当缺格",
       "mutate": [
         {
           "op": "set_applicable_types",
@@ -86,10 +86,6 @@
           "value": [
             "public"
           ]
-        },
-        {
-          "op": "remove_variant",
-          "variant": "invite-member"
         }
       ],
       "expect_fail": "3 种活动类型都有对应邀请变体"
