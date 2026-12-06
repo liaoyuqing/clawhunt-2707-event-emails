@@ -3,8 +3,8 @@
 
 invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 171550 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
 invite-closed-door-mobile.png | invite-closed-door | mobile | 750 | 1800 | 160324 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
-invite-member-desktop.png | invite-member | desktop | 1440 | 2200 | 206018 | 
-invite-member-mobile.png | invite-member | mobile | 750 | 1864 | 191274 | 
+invite-member-desktop.png | invite-member | desktop | 1440 | 2200 | 206018 | 会员专享标签+会员称呼、会员席位与优先窗口说明、3 条会员权益、立即报名按钮、查看会员权益链接
+invite-member-mobile.png | invite-member | mobile | 750 | 1864 | 191274 | 会员专享标签+会员称呼、会员席位与优先窗口说明、3 条会员权益、立即报名按钮、查看会员权益链接
 invite-public-desktop.png | invite-public | desktop | 1440 | 2200 | 155140 | 品牌行+公开活动标签、大标题含收件人称呼、时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
 invite-public-mobile.png | invite-public | mobile | 750 | 1800 | 140512 | 品牌行+公开活动标签、大标题含收件人称呼、时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
 reminder-24h-desktop.png | reminder-24h | desktop | 1440 | 2200 | 160936 | 24 小时徽标、时间地点签到卡、签到须知段、交通指引段、查看签到码按钮
