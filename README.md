@@ -37,7 +37,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，52 条用例，即 npm test
+  check.mjs          校验脚本，53 条用例，即 npm test
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
@@ -55,7 +55,7 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 52 条校验用例，输出落 docs/checks/test.log
+npm test             # 53 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
@@ -112,7 +112,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（52 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（53 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
