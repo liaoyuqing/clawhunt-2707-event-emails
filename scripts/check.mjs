@@ -645,7 +645,7 @@ test('安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌�
     assert(/form-action 'none'/.test(m[1]), v.id + ' CSP 未禁止表单外发: ' + m[1]);
     assert(/base-uri 'none'/.test(m[1]), v.id + ' CSP 未锁定 base 标签: ' + m[1]);
   }
-  return 'csp directives=3 x 10';
+  return 'csp directives=3 x ' + variants.length;
 });
 
 // ---------- 证据：截图与文档 ----------

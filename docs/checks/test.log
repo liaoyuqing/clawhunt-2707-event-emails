@@ -47,7 +47,7 @@ PASS  安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚�
 PASS  安全：head 内声明 Content-Security-Policy 且只允许 https 图片  [csp=9 img-src https:]
 PASS  安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符  [ics_filename=example-salon-20260321.ics]
 PASS  安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名  [hosts=4 all *.example.com]
-PASS  安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌入指令  [csp directives=3 x 10]
+PASS  安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌入指令  [csp directives=3 x 9]
 PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=18]
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
