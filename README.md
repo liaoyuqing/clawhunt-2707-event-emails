@@ -75,7 +75,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 模板是静态资产，变量标记未替换。**必须经 `scripts/render.mjs` 注入**：
 
 - 文本类变量走 `escapeHtml`：转义 `&` `<` `>` `"` `'` 五种字符，`{{member_org_name}}` 里写 `<img src=x onerror=alert(1)>` 只会变成可见文本。
-- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，`javascript:` `data:` `vbscript:`、相对路径、控制字符一律抛错，不做静默降级。
+- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，且主机必须命中 `ALLOWED_HOSTS` 白名单（精确匹配，不做后缀通配，`example.com.evil.com` 这类欺骗域与未登记子域一律拒绝）；`javascript:` `data:` `vbscript:`、相对路径、控制字符同样抛错，不做静默降级。白名单当前是示例域名，交付后须替换为真实活动域名。
 - 缺变量直接抛错，不会静默留空或保留标记。
 
 直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 10 条对抗用例守这条线（见第 8 节证据）。

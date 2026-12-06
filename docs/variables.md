@@ -2,7 +2,7 @@
 
 本文件由 `scripts/gen-docs.mjs` 从 `templates/manifest.json` 生成，与模板变量标记、校验脚本同源，不手工维护。
 
-> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，其余协议抛错）。
+> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址且主机须命中 ALLOWED_HOSTS 白名单；其余协议、欺骗后缀域与未登记子域一律抛错）。
 
 > 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的 10 条对抗用例（含 HTTPS 协议、后缀欺骗主机、未列入子域三类拒绝）就是在守住这条线。
 
