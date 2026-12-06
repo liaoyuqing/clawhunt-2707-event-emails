@@ -3,6 +3,7 @@
 {{event_name}}将在 2 小时后开始（{{event_datetime}}）。
 
 到场指引：{{arrival_note}}
+交通提示：{{transport_note}}
 签到须知：{{checkin_note}}
 座位说明：{{seat_note}}
 票号：{{ticket_no}}

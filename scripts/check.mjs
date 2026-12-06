@@ -394,17 +394,20 @@ test('AC3：开始前提醒同时存在 24 小时与 2 小时版本', () => {
   return 'offsets=' + offsets.join(',');
 });
 
-test('AC3：两版提醒都含交通与签到须知变量', () => {
+test('AC3：两版提醒都含交通与签到须知占位（变量清单 + 两份产物都要有）', () => {
   for (const id of ['reminder-24h', 'reminder-2h']) {
     const v = byId.get(id);
     const names = v.variables.map((x) => x.name);
-    assert(names.includes('checkin_note'), id + ' 缺少 checkin_note');
+    assert(names.includes('transport_note'), id + ' 变量清单缺少 transport_note（交通须知）');
+    assert(names.some((n) => n.includes('checkin')), id + ' 变量清单缺少 checkin 类变量（签到须知）');
+    const html = readFileSync(join(ROOT, 'templates', id + '.html'), 'utf8');
+    const txt = readFileSync(join(ROOT, 'templates', id + '.txt'), 'utf8');
+    assert(html.includes('{{transport_note}}'), id + '.html 正文缺少 {{transport_note}} 占位');
+    assert(txt.includes('{{transport_note}}'), id + '.txt 正文缺少 {{transport_note}} 占位');
+    assert(/\{\{checkin[a-z_]*\}\}/.test(html), id + '.html 正文缺少 checkin 类占位');
+    assert(/\{\{checkin[a-z_]*\}\}/.test(txt), id + '.txt 正文缺少 checkin 类占位');
   }
-  const t24 = byId.get('reminder-24h').variables.map((x) => x.name);
-  assert(t24.includes('transport_note'), '24h 版缺少 transport_note（交通须知）');
-  const t2 = byId.get('reminder-2h').variables.map((x) => x.name);
-  assert(t2.includes('arrival_note'), '2h 版缺少 arrival_note（到场指引）');
-  return '24h: transport_note, 2h: arrival_note';
+  return '24h=transport_note+checkin_open_time+checkin_note, 2h=transport_note+checkin_note';
 });
 
 test('AC3：提醒发送时机分别写明 T-24h 与 T-2h', () => {
@@ -702,6 +705,25 @@ test('安全：模板内不内置 meta 版 CSP（安全头由发送侧响应头�
   return 'no meta csp x' + variants.length + ' headers_doc=ok';
 });
 
+test('安全：签到二维码与日历附件链接走同一份白名单（QR / .ics 无例外）', () => {
+  const v = byId.get('result-confirmed');
+  const names = v.variables.map((x) => x.name);
+  assert(names.includes('checkin_qr_url'), '缺少 checkin_qr_url');
+  assert(names.includes('calendar_url'), '缺少 calendar_url');
+  const vars = Object.fromEntries(v.variables.map((x) => [x.name, x.sample]));
+  for (const field of ['checkin_qr_url', 'calendar_url']) {
+    const bad = Object.assign({}, vars);
+    bad[field] = 'https://evil-site.example.net/qr.png';
+    const out = renderVariant('result-confirmed', bad);
+    const both = out.html + out.txt;
+    assert(both.includes('ref=result-confirmed-' + field), field + ' 未回落到白名单地址');
+    assert(!both.includes('evil-site.example.net'), field + ' 把未登记主机渲染进了邮件');
+    let threw = false;
+    try { renderVariant('result-confirmed', bad, { strictUrl: true }); } catch (err) { threw = true; }
+    assert(threw, field + ' 在 strictUrl 下没有抛错');
+  }
+  return 'qr+ics both whitelisted, fallback+strict verified';
+});
 test('安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-templates.mjs')], { cwd: ROOT, encoding: 'utf8' });
   const out = ((r.stdout || '') + (r.stderr || '')).trim();

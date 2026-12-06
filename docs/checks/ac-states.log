@@ -30,4 +30,4 @@ AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts
 语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
 证据 | 截图覆盖 | 10 变体 x desktop/mobile = 20 | 20 张，最小 117890 字节 | docs/screenshots/ | PASS
 证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=15 red=15 unexpected_green=0 | docs/checks/negative.log | PASS
-证据 | 校验用例 | 全部 PASS | TOTAL 60  PASS 60  FAIL 0 | docs/checks/test.log | PASS
+证据 | 校验用例 | 全部 PASS | TOTAL 61  PASS 61  FAIL 0 | docs/checks/test.log | PASS

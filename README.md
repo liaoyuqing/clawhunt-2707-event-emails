@@ -36,7 +36,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，60 条用例，即 npm test
+  check.mjs          校验脚本，61 条用例，即 npm test
   check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
@@ -60,7 +60,7 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 60 条校验用例，输出落 docs/checks/test.log
+npm test             # 61 条校验用例，输出落 docs/checks/test.log
 npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
 npm run audit        # 静态安全审计：协议/主机白名单、空 href、禁内联事件与表单脚本
 cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
@@ -124,7 +124,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（60 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（61 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张，共 20 张
 - 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0` + `hosts=[events.example.com] policy static=4 parents=example.com ticketing=0`（协议白名单 + 主机白名单 + 空 href + 禁内联事件/表单/脚本），已串进 `npm test`

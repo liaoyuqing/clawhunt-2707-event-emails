@@ -865,6 +865,11 @@
           "note": "到场指引"
         },
         {
+          "name": "transport_note",
+          "sample": "地铁 2 号线会展中心站 B 口出，步行 5 分钟；自驾从西侧入口进地下车库。",
+          "note": "交通提示"
+        },
+        {
           "name": "checkin_note",
           "sample": "出示签到二维码，30 秒完成签到。",
           "note": "签到须知"
