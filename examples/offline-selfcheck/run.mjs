@@ -60,8 +60,15 @@ for (const id of ids) {
 const c = ['html', 'txt'].map((e) => readFileSync(D + 'invite-closed-door.' + e, 'utf8')).join('').toLowerCase();
 for (const w of ['嘉宾', '议程', 'guest', 'agenda', 'highlight']) ok(!c.includes(w), '闭门会版含 ' + w);
 ok(c.includes('提交申请') && !c.includes('立即报名'), '闭门会版按钮不是「提交申请」');
+const n = (p) => ids.filter((x) => x.startsWith(p)).length;
+ok(n('invite-') === 3, '邀请变体应为 3 个（通用 + 会员专享 + 闭门会），实际 ' + n('invite-'));
+ok(n('result-') === 4, '报名结果变体应为 4 个');
+ok(n('reminder-') === 2, '提醒变体应为 2 个');
+const mem = byId.get('invite-member');
+ok(mem && mem.coverage === 'member', '会员专享应为独立变体 invite-member');
+ok(mem && mem.primary_button === '会员通道报名', '会员版按钮文案不符');
 
 console.log(bad.length
   ? 'FAIL ' + bad.length + ' ' + bad.join(' | ')
-  : 'OK offline variants=' + ids.length + ' subject<=25 preheader<=40 vars_sync=yes parser_order_independent=yes fails=0');
+  : 'OK offline variants=' + ids.length + ' invites=' + n('invite-') + ' results=' + n('result-') + ' reminders=' + n('reminder-') + ' subject<=25 preheader<=40 vars_sync=yes parser_order_independent=yes fails=0');
 process.exitCode = bad.length ? 1 : 0;

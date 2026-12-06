@@ -2,6 +2,7 @@
 // 只读 templates/ 与 docs/，不联网；每条用例打印 PASS/FAIL 与实测值。
 // 用法：node scripts/check.mjs [--only=关键字]  只跑名字里含该关键字的用例（大小写不敏感）。
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escapeHtml, safeUrl, renderVariant, ALLOWED_HOSTS, preheaderOf, reversePreheaderStyle } from './render.mjs';
@@ -143,24 +144,39 @@ test('AC-整体：每类邮件都标注了适用的活动类型', () => {
   return 'variants=' + variants.length;
 });
 
-// 工单「邀请 2」= 通用版 + 闭门会版，因此会员专享不单独占一个变体：
-// 会员差异由通用版的 member_note 承载，event_type_label 显示「会员专享」。
-test('AC2：会员专享不另设变体，差异由通用版的 member_note 承载', () => {
+// 会员专享是**独立变体**（invite-member），不是通用版换一个变量值：
+// 5 处差异逐条可 grep——主题行、预览、CTA 文案、会员身份校验说明、会员价/权益区块与徽标。
+test('AC2：会员专享为独立邀请变体，与通用版有 5 处可核差异', () => {
   const invites = variants.filter((v) => v.category === 'invitation').map((v) => v.id).sort();
-  assert(invites.length === 2, '邀请变体应恰为 2 个，实际 ' + invites.join(','));
-  assert(invites.join(',') === 'invite-closed-door,invite-general', '邀请变体为 ' + invites.join(','));
+  assert(invites.length === 3, '邀请变体应为 3 个，实际 ' + invites.join(','));
+  assert(invites.join(',') === 'invite-closed-door,invite-general,invite-member', '邀请变体为 ' + invites.join(','));
   const g = byId.get('invite-general');
-  const names = g.variables.map((x) => x.name);
-  assert(names.includes('member_note'), '通用版缺少 member_note');
-  assert(names.includes('event_type_label'), '通用版缺少 event_type_label');
-  const html = readFileSync(join(ROOT, 'templates', g.id + '.html'), 'utf8');
-  assert(html.includes('{{member_note}}'), '通用版 HTML 缺少 member_note 注入位');
-  // 会员场景靠取值切换，而不是靠再复制一份模板
-  const idx = variants.findIndex((v) => v.id === 'invite-general');
-  const mem = g.variables.find((x) => x.name === 'member_note');
-  assert(/会员/.test(mem.sample), 'member_note 示例值未体现会员场景: ' + mem.sample);
-  assert(g.applicable_event_types.includes('member'), '通用版未覆盖 member');
-  return 'invites=2 member_via=member_note at variants[' + idx + ']';
+  const m = byId.get('invite-member');
+  assert(m, '缺少 invite-member');
+  assert(m.coverage === 'member', 'invite-member 的 coverage = ' + m.coverage);
+  assert(JSON.stringify(m.applicable_event_types) === '["member"]', 'invite-member 适用类型 = ' + m.applicable_event_types);
+  // ① 主题行与预览都不同
+  assert(m.subject !== g.subject, '会员版与通用版主题行相同');
+  assert(m.preheader !== g.preheader, '会员版与通用版预览相同');
+  // ② CTA 文案不同
+  assert(g.primary_button === '立即报名', '通用版按钮 = ' + g.primary_button);
+  assert(m.primary_button === '会员通道报名', '会员版按钮 = ' + m.primary_button);
+  const mh = readFileSync(join(ROOT, 'templates', 'invite-member.html'), 'utf8');
+  const gh = readFileSync(join(ROOT, 'templates', 'invite-general.html'), 'utf8');
+  assert(mh.includes('会员通道报名'), '会员版 HTML 缺按钮文案「会员通道报名」');
+  assert(!gh.includes('会员通道报名'), '通用版混入了「会员通道报名」');
+  // ③ 会员身份校验说明只在会员版
+  const VERIFY = '报名需登录会员账号，非会员将提示升级。';
+  assert(mh.includes(VERIFY), '会员版缺身份校验说明');
+  assert(!gh.includes(VERIFY), '通用版混入了会员身份校验说明');
+  // ④ 会员价/权益区块只在会员版
+  for (const kw of ['会员价 0 元', '会员专享权益']) assert(mh.includes(kw), '会员版缺「' + kw + '」');
+  assert(!gh.includes('会员价 0 元') && !gh.includes('会员专享权益'), '通用版混入了会员价或权益区块');
+  // ⑤ 会员徽标与层级标签只在会员版
+  assert(/background:#fef3c7[^"]*">会员专享</.test(mh), '会员版缺「会员专享」徽标');
+  assert(!/background:#fef3c7[^"]*">会员专享</.test(gh), '通用版混入了「会员专享」徽标');
+  assert(m.variables.some((x) => x.name === 'member_tier_label'), '会员版缺 member_tier_label');
+  return 'invites=3 member_variant=distinct(5 diffs) btn=' + m.primary_button;
 });
 
 // 工单原文「邀请 2」的第一版是通用版（不限定活动类型），
@@ -632,17 +648,30 @@ test('安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚�
   return 'imgs=' + imgs + ' script=0 onhandlers=0';
 });
 
-test('安全：head 内声明 Content-Security-Policy 且只允许 https 图片', () => {
+test('安全：模板内不内置 meta 版 CSP（安全头由发送侧响应头下发）', () => {
   for (const v of variants) {
     const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-    const head = html.slice(0, html.indexOf('</head>'));
-    const m = head.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
-    assert(m, v.id + ' 缺少 CSP meta');
-    assert(/default-src 'none'/.test(m[1]), v.id + ' CSP 未禁止默认加载: ' + m[1]);
-    assert(/img-src https:/.test(m[1]), v.id + ' CSP 未限定图片来源: ' + m[1]);
-    assert(!/unsafe-eval/.test(m[1]), v.id + ' CSP 允许 unsafe-eval');
+    assert(!/http-equiv="Content-Security-Policy"/i.test(html), v.id + ' 仍内联 meta 版 CSP：Gmail 等客户端会忽略，属假防护');
   }
-  return 'csp=' + variants.length + ' img-src https:';
+  const doc = join(ROOT, 'docs', 'email-headers.md');
+  assert(existsSync(doc), '缺少 docs/email-headers.md（发送侧安全头说明）');
+  const md = readFileSync(doc, 'utf8');
+  for (const h of ['Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'List-Unsubscribe'])
+    assert(md.includes(h), 'email-headers.md 未给出 ' + h);
+  assert(/default-src 'none'/.test(md) && /frame-ancestors 'none'/.test(md), 'email-headers.md 的 CSP 值缺关键指令');
+  assert(/Gmail/.test(md), 'email-headers.md 未说明主流客户端忽略 meta 版 CSP');
+  return 'no meta csp x' + variants.length + ' headers_doc=ok';
+});
+
+test('安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）', () => {
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-templates.mjs')], { cwd: ROOT, encoding: 'utf8' });
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  assert(r.status === 0, 'audit-templates 非 0 退出：' + out);
+  assert(/violations=0/.test(out), 'audit-templates 报违规：' + out);
+  const m = out.match(/templates=(\d+) hrefs=(\d+) srcs=(\d+)/);
+  assert(m, 'audit 输出格式不符：' + out);
+  assert(Number(m[1]) === variants.length, 'audit 扫描模板数 ' + m[1] + ' != 变体数 ' + variants.length);
+  return 'audit templates=' + m[1] + ' hrefs=' + m[2] + ' srcs=' + m[3] + ' violations=0';
 });
 
 test('安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符', () => {
@@ -667,19 +696,6 @@ test('安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名', () 
   }
   assert(!hosts.some((h) => h.startsWith('.')), '白名单含通配后缀，无法精确匹配');
   return 'hosts=' + hosts.length + ' all *.example.com';
-});
-
-test('安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌入指令', () => {
-  for (const v of variants) {
-    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-    const head = html.slice(0, html.indexOf('</head>'));
-    const m = head.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
-    assert(m, v.id + ' 缺少 CSP meta');
-    assert(/frame-ancestors 'none'/.test(m[1]), v.id + ' CSP 未禁止被 iframe 嵌入: ' + m[1]);
-    assert(/form-action 'none'/.test(m[1]), v.id + ' CSP 未禁止表单外发: ' + m[1]);
-    assert(/base-uri 'none'/.test(m[1]), v.id + ' CSP 未锁定 base 标签: ' + m[1]);
-  }
-  return 'csp directives=3 x ' + variants.length;
 });
 
 // ---------- 证据：截图与文档 ----------

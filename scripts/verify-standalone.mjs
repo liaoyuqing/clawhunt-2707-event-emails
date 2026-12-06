@@ -12,7 +12,7 @@ for (const v of man) {
   ok(JSON.stringify(used) === JSON.stringify(v.variables.map((x) => x.name).sort()), v.id + ' 变量清单不一致');
 }
 const id = man.map((v) => v.id);
-for (const n of ['invite-general','invite-closed-door','result-confirmed','result-waitlist','result-pending','result-rejected','reminder-24h','reminder-2h','thankyou'])
+for (const n of ['invite-general','invite-member','invite-closed-door','result-confirmed','result-waitlist','result-pending','result-rejected','reminder-24h','reminder-2h','thankyou'])
   ok(id.includes(n), '缺 ' + n);
 const cd = readFileSync(D + 'invite-closed-door.html', 'utf8') + readFileSync(D + 'invite-closed-door.txt', 'utf8');
 for (const w of ['嘉宾','议程','guest','agenda','highlight']) ok(!cd.toLowerCase().includes(w), '闭门会版含 ' + w);

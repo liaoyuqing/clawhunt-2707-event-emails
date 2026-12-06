@@ -1,6 +1,6 @@
-# 活动邮件模板四件套（9 个变体）
+# 活动邮件模板四件套（10 个变体）
 
-会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 9 个变体（邀请 2 + 报名结果 4 + 提醒 2 + 感谢 1），每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
+会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 10 个变体（邀请 3 + 报名结果 4 + 提醒 2 + 感谢 1），每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明、静态安全审计和逐变体截图。
 
 所有活动、地点、人物、地址、票号均为虚构示例值；变量标记统一写作 `{{snake_case}}`，发送端注入真实值。
 
@@ -8,30 +8,30 @@
 
 | # | 变体 | 类别 | 适用活动类型 | 主题行 | 主按钮 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `invite-general` | ① 活动邀请 · **通用版** | 公开 + 会员专享 | 邀请｜示例产业沙龙（虚构） | 立即报名 |
-| 2 | `invite-closed-door` | ① 活动邀请 · 闭门会版 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
-| 3 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
-| 4 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
-| 5 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
-| 6 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
-| 7 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 8 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 9 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
-
-邀请恰为两版，与工单「邀请 2」逐字对应：**通用版 `invite-general`** 覆盖公开活动与会员专享活动（活动名、时间地点、亮点 3 条 `highlight_1..3`、嘉宾称呼 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"` 且 `applicable_event_types` 三类全列）；会员专享**不另建变体**，差异由同一模板的 `{{member_note}}`（会员席位与优先窗口说明）与 `{{event_type_label}}`（显示「会员专享」）承载，避免同一份内容出现两个版本；**闭门会版 `invite-closed-door`** 不展嘉宾与议程、按钮「提交申请」。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
+| 1 | `invite-general` | ① 活动邀请 · **通用版** | 公开 + 会员专享（兜底） | 邀请｜示例产业沙龙（虚构） | 立即报名 |
+| 2 | `invite-member` | ① 活动邀请 · **会员专享版** | 会员专享 | 会员专享｜示例产业沙龙（虚构） | 会员通道报名 |
+| 3 | `invite-closed-door` | ① 活动邀请 · 闭门会版 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
+| 4 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
+| 5 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
+| 6 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
+| 7 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
+| 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
+邀请三版，其中**会员专享 `invite-member` 是独立变体**：会员徽标、会员身份校验说明、会员价区块、会员层级标签与「会员通道报名」按钮都只出现在这一份里，与通用版有 5 处可用 `grep` 核对的差异（见第 8 节）。**通用版 `invite-general`** 覆盖公开活动并提供会员专享兜底（活动名、时间地点、亮点 3 条 `highlight_1..3`、嘉宾称呼 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"` 且 `applicable_event_types` 三类全列）；**闭门会版 `invite-closed-door`** 不展嘉宾与议程、按钮「提交申请」（`coverage: "closed_door"`）。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
 
 | 活动类型 | 邀请 | 报名结果 | 提醒 | 感谢 |
 | --- | --- | --- | --- | --- |
 | 公开活动 | `invite-general`（通用版） | 四态任选其一 | `reminder-24h` / `reminder-2h` | `thankyou` |
-| 会员专享 | `invite-general`（通用版，注入 `{{member_note}}`，`{{event_type_label}}` 填「会员专享」） | 四态任选其一，成功版换 `{{seat_note}}` | 同上 | 同上 |
-| 闭门会 | `invite-closed-door` | 四态任选其一 | 同上，另加 `{{access_note}}` | 同上 |
+| 会员专享 | `invite-member`（会员徽标 + 身份校验 + 会员价 + 会员通道报名） | 四态任选其一，成功版换 `{{seat_note}}` | 同上 | 同上 |
+| 闭门会 | `invite-closed-door`（不展嘉宾与议程） | 四态任选其一 | 同上，另加 `{{access_note}}` | 同上 |
 
-报名结果的四态 `result-confirmed` / `result-waitlist` / `result-pending` / `result-rejected` **各自独立、对三种活动类型一视同仁**：只要某场活动开了人工审核，报名后先发 `pending_review`，结论出来再发 `confirmed` 或 `rejected`；没开审核的活动直接发 `confirmed` 或 `waitlist`。`manifest.json` 里这四个变体的 `applicable_event_types` 都是三种类型全列，不是「出现这个状态的活动才列」。
+`invite-general` 仍保留会员专享的适用类型作为兜底（例如会员活动临时复用通用版），此时用 `{{member_note}}` 与 `{{event_type_label}}` 承载会员差异；正式对外发送会员专享活动请用 `invite-member`。
 
 ## 2. 目录结构
 
 ```
-templates/           9 个 .html + 9 个 .txt 源模板，变量标记未替换
+templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替换
   manifest.json      唯一事实源：变体、主题行、预览文本、变量、触发事件、时机
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
@@ -40,14 +40,16 @@ scripts/
   check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
+  audit-templates.mjs 静态安全审计：协议/主机白名单、禁内联事件与表单脚本
 docs/
   subjects.md        主题行与预览文本表（含实测字数）
   variables.md       逐变体的变量清单、触发事件与发送时机
+  email-headers.md   发送侧安全响应头（CSP / X-Frame-Options / nosniff / List-Unsubscribe）
   ics-attachment.md  .ics 附件字段说明与完整示例
-  screenshots/       18 张 PNG（9 变体 × desktop/mobile）
+  screenshots/       20 张 PNG（10 变体 × desktop/mobile）
   checks/            测试日志与 AC 状态表
 examples/
-  offline-selfcheck/ 可整目录拷走的离线自检包（templates/ 19 个文件逐字节副本 + run.mjs + README）
+  offline-selfcheck/ 可整目录拷走的离线自检包（templates/ 21 个文件逐字节副本 + run.mjs + README）
 assets/
   checkin-qr-sample.png  示例签到二维码（虚构票号）
 ```
@@ -59,6 +61,7 @@ assets/
 ```bash
 npm test             # 56 条校验用例，输出落 docs/checks/test.log
 npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
+npm run audit        # 静态安全审计：协议/主机白名单，禁内联事件与表单脚本
 cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
@@ -68,7 +71,7 @@ npm run negative     # 反向对照：12 条篡改，要求逐条变红
 npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
 
-`examples/offline-selfcheck/` 可以整目录拷到任意位置、断网运行，只读该目录内的 `templates/`（9 份 `.html` + 9 份 `.txt` + `manifest.json` 的逐字节副本）；副本与主目录的一致性由 `npm test` 的「离线自检包的 templates 副本与主目录逐字节相等（防漂移）」用例守着。
+`examples/offline-selfcheck/` 可以整目录拷到任意位置、断网运行，只读该目录内的 `templates/`（10 份 `.html` + 10 份 `.txt` + `manifest.json` 共 21 个文件的逐字节副本）；副本与主目录的一致性由 `npm test` 的「离线自检包的 templates 副本与主目录逐字节相等（防漂移）」用例守着。
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
 
@@ -118,9 +121,26 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（53 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（56 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
-- 截图：`docs/screenshots/`，9 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
+- 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张，共 20 张
+- 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0`（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本），已串进 `npm test`
+
+会员专享与通用版的 5 处差异可直接 `grep` 核对：
+
+| # | 差异 | 只在 `invite-member` 出现的字符串 | `invite-general` 里的对应形态 |
+| --- | --- | --- | --- |
+| 1 | 主题行 / 预览文本 | `会员专享｜示例产业沙龙（虚构）` | `邀请｜示例产业沙龙（虚构）` |
+| 2 | 主按钮文案 | `会员通道报名`（VML 与 `<a>` 两处双写） | `立即报名` |
+| 3 | 会员身份校验说明 | `报名需登录会员账号，非会员将提示升级。` | 无 |
+| 4 | 会员价与权益区块 | `会员价 0 元`、`非会员价 199 元`、`会员专享权益` | 无（通用版只讲活动本身） |
+| 5 | 会员徽标与强调色 | `background:#fef3c7` 徽标 div、`color:#b45309` 强调色 | 无 |
+
+`npm test` 的「AC2：会员专享为独立邀请变体，与通用版有 5 处可核差异」用例逐条断言上表，输出 `invites=3 member_variant=distinct(5 diffs) btn=会员通道报名`。
+
+### 8.1 安全头放在哪里
+
+HTML 里**不内置** `<meta http-equiv="Content-Security-Policy">`：Gmail、QQ 邮箱、Outlook.com 会剥离或忽略 meta 版 CSP，写上只是假防护。正确做法是由发送侧在 HTTP 响应头下发 CSP、`X-Frame-Options`、`X-Content-Type-Options`、`List-Unsubscribe`，取值与理由见 `docs/email-headers.md`；模板侧保留两道静态防线——渲染期 `safeUrl` 白名单（fail-closed），以及 `scripts/audit-templates.mjs` 对已生成静态 HTML 的独立审计。
 
 ## 9. 反向对照（证明校验不是空转）
 

@@ -5,12 +5,14 @@ invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 17
 invite-closed-door-mobile.png | invite-closed-door | mobile | 750 | 1800 | 160324 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
 invite-general-desktop.png | invite-general | desktop | 1440 | 2200 | 155140 | 品牌行+通用版标签、大标题含收件人称呼、活动名与时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
 invite-general-mobile.png | invite-general | mobile | 750 | 1800 | 140512 | 品牌行+通用版标签、大标题含收件人称呼、活动名与时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
+invite-member-desktop.png | invite-member | desktop | 1440 | 2200 | 243370 | 会员专享徽标、会员层级标签、会员席位与优先说明、会员身份校验说明、会员价 0 元区块、3 条会员权益、会员通道报名按钮
+invite-member-mobile.png | invite-member | mobile | 750 | 2168 | 230141 | 会员专享徽标、会员层级标签、会员席位与优先说明、会员身份校验说明、会员价 0 元区块、3 条会员权益、会员通道报名按钮
 reminder-24h-desktop.png | reminder-24h | desktop | 1440 | 2200 | 160936 | 24 小时徽标、时间地点签到卡、签到须知段、交通指引段、查看签到码按钮
 reminder-24h-mobile.png | reminder-24h | mobile | 750 | 1800 | 149969 | 24 小时徽标、时间地点签到卡、签到须知段、交通指引段、查看签到码按钮
 reminder-2h-desktop.png | reminder-2h | desktop | 1440 | 2200 | 137143 | 2 小时徽标、到场指引/签到须知/座位/票号四项卡、查看签到码按钮
 reminder-2h-mobile.png | reminder-2h | mobile | 750 | 1800 | 128257 | 2 小时徽标、到场指引/签到须知/座位/票号四项卡、查看签到码按钮
-result-confirmed-desktop.png | result-confirmed | desktop | 1440 | 2366 | 195866 | 报名成功徽标、时间地点票号卡、168x168 签到二维码与票号、加入日历按钮、日历附件四字段表
-result-confirmed-mobile.png | result-confirmed | mobile | 750 | 2668 | 189694 | 报名成功徽标、时间地点票号卡、168x168 签到二维码与票号、加入日历按钮、日历附件四字段表
+result-confirmed-desktop.png | result-confirmed | desktop | 1440 | 2366 | 196087 | 报名成功徽标、时间地点票号卡、168x168 签到二维码与票号、加入日历按钮、日历附件四字段表
+result-confirmed-mobile.png | result-confirmed | mobile | 750 | 2668 | 189905 | 报名成功徽标、时间地点票号卡、168x168 签到二维码与票号、加入日历按钮、日历附件四字段表
 result-pending-desktop.png | result-pending | desktop | 1440 | 2200 | 138367 | 待审核徽标、申请单号/审核时长/预计结果卡、补充材料说明、查看申请状态按钮
 result-pending-mobile.png | result-pending | mobile | 750 | 1800 | 128204 | 待审核徽标、申请单号/审核时长/预计结果卡、补充材料说明、查看申请状态按钮
 result-rejected-desktop.png | result-rejected | desktop | 1440 | 2200 | 144565 | 本次未能安排徽标、结论句与致谢句、推荐活动名/时间/说明卡、浏览其他活动按钮

@@ -42,18 +42,22 @@ for (const id of ids) {
   ok(preheaderOf(reversed(h)) === pre, id + ' 预览提取依赖 style 声明顺序');
   ok(!pre.includes('<'), id + ' 预览文本含子标签');
   ok(vs(t).every((n) => vs(h).includes(n)), id + ' 纯文本变量未出现在 HTML');
-  ok(h.includes("Content-Security-Policy") && h.includes('frame-ancestors'), id + ' 缺 CSP 或未禁嵌入');
+  // 安全头由发送侧在 HTTP 响应头下发；Gmail 等客户端忽略 HTML 内的 meta 版 CSP，模板内不得出现
+  ok(!/http-equiv="Content-Security-Policy"/i.test(h), id + ' 模板内不应内置 meta 版 CSP');
   for (const a of h.match(/<a\s[^>]*>/g) || []) ok(a.includes('rel="noopener noreferrer"'), id + ' 锚点缺 rel');
   for (const g of h.match(/<img\s[^>]*>/g) || []) ok(g.includes('referrerpolicy="no-referrer"'), id + ' 图片缺 referrerpolicy');
   ok(!/<script|onerror=|onclick=/i.test(h), id + ' 含脚本或内联事件');
+  ok(!/(href|src)="(javascript|data|vbscript):/i.test(h), id + ' 含危险协议');
+  ok(!/(href|src)="\/\//i.test(h), id + ' 含协议相对链接');
+  ok(!/<(form|iframe)\b/i.test(h), id + ' 含表单或 iframe');
 }
 const cd = ['html', 'txt'].map((e) => readFileSync(D + 'invite-closed-door.' + e, 'utf8')).join('').toLowerCase();
 for (const w of ['嘉宾', '议程', 'guest', 'agenda', 'highlight']) ok(!cd.includes(w), '闭门会版含 ' + w);
 ok(cd.includes('提交申请') && !cd.includes('立即报名'), '闭门会版按钮不是「提交申请」');
 const n = (p) => ids.filter((x) => x.startsWith(p)).length;
-ok(n('invite-') === 2, '邀请变体应为 2 个');
+ok(n('invite-') === 3, '邀请变体应为 3 个（通用 + 会员专享 + 闭门会）');
 ok(n('result-') === 4, '报名结果变体应为 4 个');
 ok(n('reminder-') === 2, '提醒变体应为 2 个');
 ok(ids.length === readdirSync(D).filter((f) => f.endsWith('.txt')).length, 'html 与 txt 份数不等');
-console.log(bad.length ? 'FAIL ' + bad.length + ' ' + bad.join(' | ') : 'OK variants=' + ids.length + ' invites=2 results=4 reminders=2 parser_order_independent=yes fails=0');
+console.log(bad.length ? 'FAIL ' + bad.length + ' ' + bad.join(' | ') : 'OK variants=' + ids.length + ' invites=' + n('invite-') + ' results=' + n('result-') + ' reminders=' + n('reminder-') + ' parser_order_independent=yes fails=0');
 process.exitCode = bad.length ? 1 : 0;
