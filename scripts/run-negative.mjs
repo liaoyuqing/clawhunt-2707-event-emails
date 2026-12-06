@@ -1,6 +1,7 @@
-// 反向对照：按 docs/checks/neg-cases.json 的声明破坏 manifest，在内存里喂给 check.mjs，
-// 确认期望的断言真的由 PASS 变 FAIL；永远全绿的用例等于没有用例。
-import { readFileSync, writeFileSync } from 'node:fs';
+// 反向对照：按 docs/checks/neg-cases.json 的声明破坏 manifest，
+// 在仓库的临时副本里跑 check.mjs，确认期望的断言真的由 PASS 变 FAIL；
+// 永远全绿的用例等于没有用例。脚本不读任何环境变量、不接受外部清单路径输入。
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -32,21 +33,22 @@ function apply(manifest, mutations) {
   return manifest;
 }
 
-const dir = join(tmpdir(), 'clawhunt-2707-neg');
-const fs = await import('node:fs');
-fs.mkdirSync(dir, { recursive: true });
+// 每个用例一份仓库副本，只改副本里的清单；源仓库保持只读
+const workDir = join(tmpdir(), 'clawhunt-2707-neg');
+rmSync(workDir, { recursive: true, force: true });
+mkdirSync(workDir, { recursive: true });
 
 const rows = [];
 let bad = 0;
 for (const c of specs.cases) {
-  const mutated = apply(clone(), c.mutate);
-  const file = join(dir, c.id + '.json');
-  writeFileSync(file, JSON.stringify(mutated, null, 2), 'utf8');
-  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'check.mjs')], {
-    cwd: ROOT,
-    env: { ...process.env, CLAWHUNT_MANIFEST: file },
-    encoding: 'utf8',
+  const dir = join(workDir, c.id);
+  cpSync(ROOT, dir, {
+    recursive: true,
+    filter: (p) => !p.includes('node_modules') && !p.includes('.git') && !p.includes('screenshots') && !p.includes('rendered'),
   });
+  const target = join(dir, 'templates', 'manifest.json');
+  writeFileSync(target, JSON.stringify(apply(clone(), c.mutate), null, 2) + '\n', 'utf8');
+  const r = spawnSync(process.execPath, [join(dir, 'scripts', 'check.mjs')], { cwd: dir, encoding: 'utf8' });
   const hit = (r.stdout || '').split(/\r?\n/).find((l) => l.startsWith('FAIL') && l.includes(c.expect_fail));
   const verdict = r.status !== 0 && hit ? 'RED_AS_EXPECTED' : 'STILL_GREEN_BAD';
   if (verdict !== 'RED_AS_EXPECTED') bad += 1;
@@ -54,6 +56,7 @@ for (const c of specs.cases) {
   console.log('  scenario: ' + c.desc);
   if (hit) console.log('  ' + hit.trim());
   rows.push({ id: c.id, scenario: c.desc, exit: r.status, verdict, failed_line: hit ? hit.trim() : null });
+  rmSync(dir, { recursive: true, force: true });
 }
 
 console.log('');

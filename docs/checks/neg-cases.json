@@ -75,6 +75,17 @@
           "value": "张三 13800001234"
         }
       ]
+    },
+    {
+      "id": "neg-7-drop-member-invite",
+      "desc": "删掉会员专享邀请变体，3 种活动类型的覆盖应立刻缺格",
+      "mutate": [
+        {
+          "op": "remove_variant",
+          "variant": "invite-member"
+        }
+      ],
+      "expect_fail": "3 种活动类型都有对应邀请变体"
     }
   ]
 }

@@ -11,6 +11,15 @@
       "text_bytes": 757
     },
     {
+      "id": "invite-member",
+      "category": "invitation",
+      "subject": "会员专享｜示例产业沙龙（虚构）",
+      "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
+      "primary_button": "立即报名",
+      "html_bytes": 9954,
+      "text_bytes": 945
+    },
+    {
       "id": "invite-closed-door",
       "category": "invitation",
       "subject": "闭门会邀请｜示例产业沙龙（虚构）",

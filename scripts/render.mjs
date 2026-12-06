@@ -1,65 +1,103 @@
+// 渲染与注入：模板是静态资产，变量一律经本文件注入。
+// 约定：URL 类变量走 safeUrl（只放行 https），文本类变量走 escapeHtml（五种字符转义）。
+// 用法：node scripts/render.mjs                          渲染全部变体的示例快照
+//       node scripts/render.mjs --variant <id> --vars <json> --out <html>
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, dirname, isAbsolute } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'templates', 'manifest.json'), 'utf8'));
+const MANIFEST = join(ROOT, 'templates', 'manifest.json');
 
-const escapeHtml = (s) =>
-  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escapeHtml = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;');
 
-// 渲染快照用 manifest 里的虚构示例值；checkin_qr_url 指向仓库内示例二维码，避免截图出现破图
-function sampleFor(variant) {
-  const data = {};
-  for (const v of variant.variables) data[v.name] = v.sample;
-  if (variant.id === 'invite-public') data.member_note = '';
-  if (Object.prototype.hasOwnProperty.call(data, 'checkin_qr_url')) {
-    data.checkin_qr_url = '../../assets/checkin-qr-sample.png';
+// 只放行 https:// 绝对地址；其余协议、相对路径、控制字符一律抛错，不做静默降级
+export function safeUrl(value) {
+  const s = String(value);
+  if (/[\u0000-\u001f\u007f]/.test(s)) throw new Error('URL 含控制字符: ' + JSON.stringify(s));
+  if (isAbsolute(s) || /^[a-z][a-z0-9+.-]*:/i.test(s) === false) {
+    throw new Error('URL 必须是 https 绝对地址，收到: ' + JSON.stringify(s.slice(0, 80)));
   }
-  return data;
+  let u;
+  try {
+    u = new URL(s);
+  } catch (err) {
+    throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80)));
+  }
+  if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);
+  return u.href;
 }
 
-const fillHtml = (html, data) => {
-  let out = html.replace(/\{\{([a-z0-9_]+)\}\}/g, (m, name) =>
-    (Object.prototype.hasOwnProperty.call(data, name) ? escapeHtml(data[name]) : m));
-  // 变量值为空串时移除整行，避免留下空白段落
-  out = out.replace(/\n {8}<tr>\n {10}<td class="px" style="padding:[^"]*">\s*<\/td>\n {8}<\/tr>/g, '');
-  return out;
-};
+// 变量名以 _url 结尾，或属于 IMAGE_VARS，按 URL 处理；其余按文本
+const isUrlVar = (name) => name.endsWith('_url') || name === 'checkin_qr_url';
+const SNAPSHOT_RELATIVE = new Set(['checkin_qr_url']);
 
-const fillText = (text, data) => {
-  let out = text.replace(/\{\{([a-z0-9_]+)\}\}/g, (m, name) =>
-    (Object.prototype.hasOwnProperty.call(data, name) ? data[name] : m));
-  // 纯文本同理：空值行连同随之而来的连续空行一起压缩为一个
-  out = out.replace(/\n{3,}/g, '\n\n');
-  return out;
-};
-
-const outDir = join(ROOT, 'templates', 'rendered');
-mkdirSync(outDir, { recursive: true });
-
-const rendered = [];
-for (const variant of manifest.variants) {
-  const data = sampleFor(variant);
-  const html = readFileSync(join(ROOT, 'templates', variant.id + '.html'), 'utf8');
-  const txt = readFileSync(join(ROOT, 'templates', variant.id + '.txt'), 'utf8');
-  const htmlOut = fillHtml(html, data);
-  const txtOut = fillText(txt, data);
-  writeFileSync(join(outDir, variant.id + '.html'), htmlOut, 'utf8');
-  writeFileSync(join(outDir, variant.id + '.txt'), txtOut, 'utf8');
-  rendered.push({
-    id: variant.id,
-    category: variant.category,
-    subject: variant.subject,
-    preheader: variant.preheader,
-    primary_button: variant.primary_button,
-    html_bytes: Buffer.byteLength(htmlOut, 'utf8'),
-    text_bytes: Buffer.byteLength(txtOut, 'utf8'),
+function fill(template, vars, variant, opts) {
+  return template.replace(/\{\{([a-z0-9_]+)\}\}/g, (whole, name) => {
+    if (!Object.prototype.hasOwnProperty.call(vars, name)) {
+      throw new Error(variant + ' 缺少变量 ' + name + ' 的值');
+    }
+    const raw = vars[name];
+    if (isUrlVar(name)) {
+      if (opts.snapshot && SNAPSHOT_RELATIVE.has(name)) return escapeHtml(String(raw));
+      return escapeHtml(safeUrl(raw));
+    }
+    return escapeHtml(raw);
   });
-  console.log('rendered ' + variant.id + '  html=' + Buffer.byteLength(htmlOut, 'utf8') + 'B  txt=' + Buffer.byteLength(txtOut, 'utf8') + 'B');
 }
-writeFileSync(join(outDir, 'index.json'), JSON.stringify({
-  note: '渲染快照：变量已替换为 manifest 中的虚构示例值，checkin_qr_url 指向仓库内示例二维码',
-  variants: rendered,
-}, null, 2) + '\n', 'utf8');
-console.log('OK variants=' + rendered.length);
+
+export function renderVariant(id, vars, opts = {}) {
+  const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+  const v = manifest.variants.find((x) => x.id === id);
+  if (!v) throw new Error('未知变体 ' + id);
+  const html = fill(readFileSync(join(ROOT, 'templates', id + '.html'), 'utf8'), vars, id, opts);
+  const txt = fill(readFileSync(join(ROOT, 'templates', id + '.txt'), 'utf8'), vars, id, opts);
+  // 变量值为空串时移除整行，避免留下空白段落
+  return {
+    html: html.replace(/\n +<tr>\n +<td class="px" style="padding:[^"]*">\s*<\/td>\n +<\/tr>/g, ''),
+    txt: txt.replace(/\n{3,}/g, '\n\n'),
+  };
+}
+
+function snapshotAll() {
+  const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+  const outDir = join(ROOT, 'templates', 'rendered');
+  mkdirSync(outDir, { recursive: true });
+  const rows = [];
+  for (const variant of manifest.variants) {
+    const vars = {};
+    for (const x of variant.variables) vars[x.name] = x.sample;
+    if (variant.id === 'invite-public' || variant.id === 'invite-member') vars.member_note = '';
+    if (Object.prototype.hasOwnProperty.call(vars, 'checkin_qr_url')) vars.checkin_qr_url = '../../assets/checkin-qr-sample.png';
+    const out = renderVariant(variant.id, vars, { snapshot: true });
+    writeFileSync(join(outDir, variant.id + '.html'), out.html, 'utf8');
+    writeFileSync(join(outDir, variant.id + '.txt'), out.txt, 'utf8');
+    rows.push({ id: variant.id, category: variant.category, subject: variant.subject, preheader: variant.preheader, primary_button: variant.primary_button, html_bytes: Buffer.byteLength(out.html, 'utf8'), text_bytes: Buffer.byteLength(out.txt, 'utf8') });
+    console.log('rendered ' + variant.id + '  html=' + Buffer.byteLength(out.html, 'utf8') + 'B  txt=' + Buffer.byteLength(out.txt, 'utf8') + 'B');
+  }
+  writeFileSync(join(outDir, 'index.json'), JSON.stringify({ note: '渲染快照：变量已替换为 manifest 中的虚构示例值，checkin_qr_url 指向仓库内示例二维码', variants: rows }, null, 2) + '\n', 'utf8');
+  console.log('OK variants=' + rows.length);
+}
+
+// 仅在被当作脚本执行时跑 CLI；被 import 时只导出纯函数，便于测试
+const isEntry = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+const argv = isEntry ? process.argv.slice(2) : [];
+const arg = (k) => {
+  const i = argv.indexOf(k);
+  return i >= 0 ? argv[i + 1] : null;
+};
+if (isEntry && argv.includes('--variant')) {
+  const id = arg('--variant');
+  const vars = JSON.parse(readFileSync(arg('--vars'), 'utf8'));
+  const out = renderVariant(id, vars);
+  const target = arg('--out');
+  if (target) writeFileSync(target, out.html, 'utf8');
+  console.log('rendered ' + id + '  html=' + Buffer.byteLength(out.html, 'utf8') + 'B  txt=' + Buffer.byteLength(out.txt, 'utf8') + 'B');
+} else if (isEntry) {
+  snapshotAll();
+}

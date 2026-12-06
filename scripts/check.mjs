@@ -4,12 +4,13 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { escapeHtml, safeUrl, renderVariant } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-// CLAWHUNT_MANIFEST 指向被篡改的清单，用于反向对照：证明校验用例真的会变红
-const manifestPath = process.env.CLAWHUNT_MANIFEST || join(ROOT, 'templates', 'manifest.json');
+
+const manifestPath = join(ROOT, 'templates', 'manifest.json');
 const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
-if (process.env.CLAWHUNT_MANIFEST) console.log('MANIFEST_OVERRIDE ' + manifestPath);
+// 导出供反向对照脚本复用：脚本把仓库复制到临时目录后改副本，本文件不读任何环境变量
 
 let pass = 0;
 const failures = [];
@@ -108,6 +109,93 @@ test('AC1：审核未通过含其他活动推荐位', () => {
   assert(html.includes('{{recommend_url}}'), '缺少推荐活动链接');
   assert(variants.find((v) => v.id === 'result-rejected').primary_button === '浏览其他活动', '推荐按钮文案不符');
   return 'recommend block';
+});
+
+// ---------- AC-类型覆盖：3 种活动类型各有独立邀请位 ----------
+test('AC-整体：3 种活动类型都有对应邀请变体', () => {
+  const kinds = ['public', 'member', 'closed_door'];
+  for (const k of kinds) {
+    const hit = variants.filter((v) => v.category === 'invitation' && (v.applicable_event_types || []).includes(k));
+    assert(hit.length >= 1, '活动类型 ' + k + ' 没有对应邀请变体');
+  }
+  const invites = variants.filter((v) => v.category === 'invitation');
+  assert(invites.length >= 2, '邀请变体只有 ' + invites.length + ' 个');
+  return 'invitations=' + invites.length;
+});
+
+test('AC-整体：每类邮件都标注了适用的活动类型', () => {
+  for (const v of variants) {
+    assert(Array.isArray(v.applicable_event_types) && v.applicable_event_types.length > 0, v.id + ' 未标注适用活动类型');
+    for (const k of v.applicable_event_types) assert(['public', 'member', 'closed_door'].includes(k), v.id + ' 类型非法 ' + k);
+  }
+  return 'variants=' + variants.length;
+});
+
+test('AC2：会员专享邀请版有独立版式（会员称呼 / 权益 / 优先席位）', () => {
+  const v = byId.get('invite-member');
+  assert(v, '缺少 invite-member 变体');
+  assert(v.event_type === 'member', 'event_type = ' + v.event_type);
+  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+  for (const key of ['{{member_org_name}}', '{{member_tier_label}}', '{{benefit_1}}', '{{member_priority_window}}']) {
+    assert(html.includes(key), '缺少 ' + key);
+  }
+  // 与通用版的变量集合必须能看出区别：不共用称呼与亮点变量
+  const names = v.variables.map((x) => x.name);
+  for (const no of ['recipient_name', 'highlight_1', 'guest_honorific', 'event_series']) {
+    assert(!names.includes(no), v.id + ' 不应复用 ' + no);
+  }
+  assert(v.primary_button === '立即报名', '按钮为 ' + v.primary_button);
+  return 'member vars=' + names.length;
+});
+
+// ---------- 安全：变量注入必须转义，URL 必须白名单 ----------
+test('安全：escapeHtml 转义 & < > " \' 五个字符', () => {
+  const out = escapeHtml('<img src=x onerror=alert(1)>"\'&');
+  assert(!out.includes('<'), '输出仍含裸 <');
+  assert(!out.includes('"'), '输出仍含裸双引号');
+  assert(out.includes('&lt;img'), '未转义 <');
+  return 'escaped=' + out.length + 'B';
+});
+
+test('安全：safeUrl 拒绝 javascript: 与 data: 协议', () => {
+  const bads = ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)', '/relative/path', 'http://example.com/a'];
+  for (const b of bads) {
+    let threw = false;
+    try { safeUrl(b); } catch (err) { threw = true; }
+    assert(threw, 'safeUrl 放行了 ' + b);
+  }
+  assert(safeUrl('https://example.com/a?b=1') === 'https://example.com/a?b=1', '合法 https 被改写');
+  return 'rejected=' + bads.length;
+});
+
+test('安全：renderVariant 注入 javascript: 链接时抛错而非渲染', () => {
+  const v = byId.get('invite-member');
+  const vars = {};
+  for (const x of v.variables) vars[x.name] = x.sample;
+  vars.member_signup_url = 'javascript:alert(1)';
+  let msg = '';
+  try { renderVariant('invite-member', vars); } catch (err) { msg = err.message; }
+  assert(/协议不允许|必须是 https/.test(msg), '未抛出协议错误，实际: ' + (msg || '无错误'));
+  return 'blocked javascript:';
+});
+
+test('安全：收件人姓名注入 HTML 标签会被转义', () => {
+  const v = byId.get('invite-member');
+  const vars = {};
+  for (const x of v.variables) vars[x.name] = x.sample;
+  vars.member_org_name = '<img src=x onerror=alert(1)>';
+  const out = renderVariant('invite-member', vars).html;
+  assert(!out.includes('<img src=x onerror'), '标签被原样注入');
+  assert(out.includes('&lt;img src=x onerror=alert(1)&gt;'), '未按实体转义输出');
+  return 'name escaped';
+});
+
+test('安全：仓库脚本不读环境变量注入的清单路径', () => {
+  const src = readFileSync(join(ROOT, 'scripts', 'check.mjs'), 'utf8');
+  assert(!/process\.env\.CLAWHUNT_MANIFEST/.test(src), 'check.mjs 仍读取外部清单路径');
+  const neg = readFileSync(join(ROOT, 'scripts', 'run-negative.mjs'), 'utf8');
+  assert(!/process\.env\.CLAWHUNT_MANIFEST/.test(neg), 'run-negative.mjs 仍传递外部清单路径');
+  return 'no env input';
 });
 
 // ---------- AC2：闭门会不展示嘉宾与议程，按钮为「提交申请」 ----------

@@ -1,6 +1,6 @@
-# 活动邮件模板四件套（9 个变体）
+# 活动邮件模板四件套（10 个变体）
 
-会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 9 个变体，每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
+会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 10 个变体，每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
 
 所有活动、地点、人物、地址、票号均为虚构示例值；变量标记统一写作 `{{snake_case}}`，发送端注入真实值。
 
@@ -8,32 +8,41 @@
 
 | # | 变体 | 类别 | 适用活动类型 | 主题行 | 主按钮 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `invite-public` | ① 活动邀请 | 公开活动 / 会员专享 | 邀请｜示例产业沙龙（虚构）3 月 21 日 | 立即报名 |
-| 2 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
-| 3 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
-| 4 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
-| 5 | `result-pending` | ② 报名结果 | 闭门会 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
-| 6 | `result-rejected` | ② 报名结果 | 闭门会 / 会员专享 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
-| 7 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日 14:00 开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 8 | `reminder-2h` | ③ 开始前提醒 | 全部 | 2 小时后开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 9 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
+| 1 | `invite-public` | ① 活动邀请 | 公开活动 | 邀请｜示例产业沙龙（虚构）3 月 21 日 | 立即报名 |
+| 2 | `invite-member` | ① 活动邀请 | 会员专享 | 会员专享｜示例产业沙龙（虚构） | 立即报名 |
+| 3 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
+| 4 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
+| 5 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
+| 6 | `result-pending` | ② 报名结果 | 闭门会 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
+| 7 | `result-rejected` | ② 报名结果 | 闭门会 / 会员专享 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
+| 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日 14:00 开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 2 小时后开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
+
+三种活动类型各有独立的邀请变体：公开活动直接报名、会员专享需登录态与企业归属校验、闭门会需提交申请并人工审核。报名结果/提醒/感谢按语义复用，靠变量与分支文案区分，映射见下：
+
+| 活动类型 | 邀请 | 报名结果 | 提醒 | 感谢 |
+| --- | --- | --- | --- | --- |
+| 公开活动 | `invite-public` | `result-confirmed` / `result-waitlist` | `reminder-24h` / `reminder-2h` | `thankyou` |
+| 会员专享 | `invite-member` | `result-confirmed` + `{{member_seat_note}}` | 同上 | 同上 |
+| 闭门会 | `invite-closed-door` | `result-pending` / `result-rejected` / `result-confirmed` | 同上 + `{{access_note}}` | 同上 |
 
 ## 2. 目录结构
 
 ```
-templates/           9 个 .html + 9 个 .txt 源模板，变量标记未替换
+templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替换
   manifest.json      唯一事实源：变体、主题行、预览文本、变量、触发事件、时机
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，29 条用例，即 npm test
+  check.mjs          校验脚本，37 条用例，即 npm test
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
   subjects.md        主题行与预览文本表（含实测字数）
   variables.md       逐变体的变量清单、触发事件与发送时机
   ics-attachment.md  .ics 附件字段说明与完整示例
-  screenshots/       18 张 PNG（9 变体 × desktop/mobile）
+  screenshots/       20 张 PNG（10 变体 × desktop/mobile）
   checks/            测试日志与 AC 状态表
 assets/
   checkin-qr-sample.png  示例签到二维码（虚构票号）
@@ -44,12 +53,12 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 29 条校验用例，输出落 docs/checks/test.log
+npm test             # 37 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：6 条篡改，要求逐条变红
+npm run negative     # 反向对照：7 条篡改，要求逐条变红
 ```
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
@@ -58,8 +67,17 @@ npm run negative     # 反向对照：6 条篡改，要求逐条变红
 CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 ```
 
-## 4. 邮件框架约定
+## 4. 注入约定（务必遵守）
 
+模板是静态资产，变量标记未替换。**必须经 `scripts/render.mjs` 注入**：
+
+- 文本类变量走 `escapeHtml`：转义 `&` `<` `>` `"` `'` 五种字符，`{{member_org_name}}` 里写 `<img src=x onerror=alert(1)>` 只会变成可见文本。
+- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，`javascript:` `data:` `vbscript:`、相对路径、控制字符一律抛错，不做静默降级。
+- 缺变量直接抛错，不会静默留空或保留标记。
+
+直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 5 条对抗用例守这条线（见第 8 节证据）。
+
+## 5. 邮件框架约定
 - **table 布局**：全部使用 `role="presentation"` 的表格，不用 `div` 做栅格，Outlook 2016+（Windows）走 Word 渲染引擎时不会塌陷。
 - **内联样式**：所有视觉属性写在 `style` 属性上；`<style>` 只保留移动端媒体查询与少量重置。Gmail 会剥离 `<head>` 里的部分选择器。
 - **600px 固定宽**：容器 `width="600" max-width:600px`，视口不足时由媒体查询切到 100%。
@@ -68,7 +86,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 - **预览文本**：隐藏 div 放在 `<body>` 第一个元素，用 `font-size:1px; line-height:1px; max-height:0; opacity:0` 隐藏，不用 `display:none`（Gmail 会因此丢弃预览文本）。
 - **图片**：二维码图片位固定 168×168，带 `alt`，并设置 `display:block` 消除 Outlook 的行内间距。
 
-## 5. 语气指南
+## 6. 语气指南
 
 写在 `templates/manifest.json` 的 `tone_guide` 字段，校验脚本会按此扫描：
 
@@ -80,21 +98,22 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 6. 拒绝类文案先给结论再给理由，不指责收件人，不解释他人情况。
 7. 正文不出现价格、折扣与付款信息。
 
-## 6. 对接点
+## 7. 对接点
 
 模板本身不含业务逻辑，发送端需要提供三样东西：
 
 1. **变量值**：按 `docs/variables.md` 的清单逐项填充，空值会导致变量标记原样发出。
 2. **触发**：每个变体在 `manifest.json` 的 `trigger` 里写明事件名与条件，例如 `signup_state` 由 `pending` 变为 `confirmed` 时发 `result-confirmed`。
 3. **附件**：`result-confirmed` 需附带 `.ics`，字段与坑位见 `docs/ics-attachment.md`。
+4. **渲染**：变量必须经 `scripts/render.mjs` 注入（文本转义 + URL 白名单），不要自己拼字符串，见第 4 节。
 
-## 7. 证据
+## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（29 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（37 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`
-- 截图：`docs/screenshots/`，9 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
+- 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
-## 8. 反向对照（证明校验不是空转）
+## 9. 反向对照（证明校验不是空转）
 
 `npm test` 全绿只能说明当前产物符合规则，不能说明校验本身有效。`scripts/run-negative.mjs` 会按
 `docs/checks/neg-cases.json` 逐条对模板做定向篡改，每改一条就重跑全部用例，要求指定用例变红：
@@ -107,9 +126,10 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 | 4 | 把某条主题行加长到 33 字 | AC4 主题行不超过 25 字 |
 | 5 | 往模板里塞一个清单里没有的变量标记 | AC4 变量标记与清单双向对应 |
 | 6 | 塞入真实手机号 `13800001234` | AC5 不含真实联系方式 |
+| 7 | 删掉 `invite-member` 变体 | AC-整体：3 种活动类型都有邀请变体 |
 
-实测输出见 `docs/checks/negative.log`：6 条全部按预期变红（`red=6 unexpected_green=0`）。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
+实测输出见 `docs/checks/negative.log`：7 条全部按预期变红（`red=7 unexpected_green=0`）。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这是它变红的证据。
 
-## 9. 截图索引
+## 10. 截图索引
 
 `docs/checks/screenshot-index.log` 由 `npm run shot-index`（`scripts/shot-index.mjs`）读取 PNG 头生成，记录每张图的真实像素尺寸、字节数与画面要点，避免尺寸靠记忆。

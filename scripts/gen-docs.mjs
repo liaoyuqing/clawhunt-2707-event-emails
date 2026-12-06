@@ -12,10 +12,10 @@ const catLabel = { invitation: '① 活动邀请', result: '② 报名结果', r
 // ---------- 主题行与预览文本表 ----------
 let subjects = '# 主题行与预览文本表' + String.fromCharCode(10) + String.fromCharCode(10);
 subjects += '全部主题行 ≤ 25 字、预览文本（preheader）≤ 40 字，字符数按 Unicode 码点计（含标点），由 ' + BT + 'scripts/check.mjs' + BT + ' 实测输出。' + String.fromCharCode(10) + String.fromCharCode(10);
-subjects += '| # | 变体 | 类别 | 主题行 | 字数 | 预览文本 | 字数 | 主按钮 |';
-subjects += String.fromCharCode(10) + '| --- | --- | --- | --- | --- | --- | --- | --- |' + String.fromCharCode(10);
+subjects += '| # | 变体 | 类别 | 适用活动类型 | 主题行 | 字数 | 预览文本 | 字数 | 主按钮 |';
+subjects += String.fromCharCode(10) + '| --- | --- | --- | --- | --- | --- | --- | --- | --- |' + String.fromCharCode(10);
 m.variants.forEach((v, i) => {
-  subjects += '| ' + (i + 1) + ' | ' + v.id + ' | ' + catLabel[v.category] + ' | ' + v.subject + ' | ' + len(v.subject) + ' | ' + v.preheader + ' | ' + len(v.preheader) + ' | ' + v.primary_button + ' |' + String.fromCharCode(10);
+  subjects += '| ' + (i + 1) + ' | ' + v.id + ' | ' + catLabel[v.category] + ' | ' + v.applicable_event_types.join(' / ') + ' | ' + v.subject + ' | ' + len(v.subject) + ' | ' + v.preheader + ' | ' + len(v.preheader) + ' | ' + v.primary_button + ' |' + String.fromCharCode(10);
 });
 subjects += String.fromCharCode(10) + '> 预览文本写在正文最前的隐藏 div 中，桌面阅读窗格与移动端通知栏都会显示。';
 subjects += String.fromCharCode(10) + '> 隐藏方式为 font-size:1px / line-height:1px / max-height:0 / opacity:0，不用 display:none —— 后者会让 Gmail 连预览文本一起丢弃。' + String.fromCharCode(10);
@@ -25,7 +25,9 @@ writeFileSync(join(ROOT, 'docs', 'subjects.md'), subjects, 'utf8');
 const NL = String.fromCharCode(10);
 let vars = '# 变量与触发事件说明' + NL + NL;
 vars += '本文件由 ' + BT + 'scripts/gen-docs.mjs' + BT + ' 从 ' + BT + 'templates/manifest.json' + BT + ' 生成，与模板变量标记、校验脚本同源，不手工维护。' + NL + NL;
-vars += '约定：变量标记统一写作 ' + BT + '{{snake_case}}' + BT + '；发送端必须为每个变量提供非空值。变量值中的 < > & 双引号会先做 HTML 转义再注入。' + NL + NL;
+vars += '> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 ' + BT + 'scripts/render.mjs' + BT + ' 注入。文本类变量走 ' + BT + 'escapeHtml' + BT + '（转义 & < > 双引号 单引号），' + BT + '_url' + BT + ' 类变量走 ' + BT + 'safeUrl' + BT + '（只放行 https 绝对地址，其余协议抛错）。' + NL + NL;
+vars += '> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：' + BT + '{{member_org_name}}' + BT + ' 里一个 ' + BT + '<img src=x onerror=...>' + BT + ' 就能在收件人客户端执行。' + BT + 'npm test' + BT + ' 的 5 条对抗用例就是在守住这条线。' + NL + NL;
+vars += '约定：变量标记统一写作 ' + BT + '{{snake_case}}' + BT + '；发送端必须为每个变量提供非空值，缺值会抛错而不是静默留空。' + NL + NL;
 vars += '## 汇总' + NL + NL;
 vars += '| 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |' + NL + '| --- | --- | --- | --- | --- | --- |' + NL;
 for (const v of m.variants) {
