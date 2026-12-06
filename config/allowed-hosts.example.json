@@ -10,6 +10,13 @@
     "example.com"
   ],
   "ticketing": [],
+  "image_hosts": [
+    "events.example.com",
+    "forms.example.com"
+  ],
+  "calendar_hosts": [
+    "events.example.com"
+  ],
   "fallback_url": "https://example.com/events/fallback",
-  "notes": "static=精确主机；parents=允许其任意子域（严格 '.' 边界匹配，example.com.evil.com 这类后缀伪装不通过）；ticketing=外部票务/直播等第三方主机，需运营审批后追加；fallback_url=未登记主机在渲染期的回落目标（不产生空 href）。新增活动域名或机构子域无需改代码。"
+  "notes": "static=精确主机；parents=允许其任意子域（严格 '.' 边界匹配，example.com.evil.com 这类后缀伪装不通过）；ticketing=外部票务/直播等第三方主机，需运营审批后追加；image_hosts=图片类变量（含签到二维码 {{checkin_qr_url}}）专用主机，src 只认这一类；calendar_hosts=日历附件 {{calendar_url}} 专用主机；fallback_url=未登记主机在渲染期的回落目标（不产生空 href）。image_hosts / calendar_hosts 不继承 static / parents，必须逐条登记。新增活动域名无需改代码。"
 }

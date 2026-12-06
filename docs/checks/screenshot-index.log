@@ -1,8 +1,8 @@
 # 截图索引
 # 字段：文件 | 变体 | 视口 | 宽 | 高 | 字节 | 画面要点
 
-invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 171550 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
-invite-closed-door-mobile.png | invite-closed-door | mobile | 750 | 1800 | 160324 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
+invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 158394 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
+invite-closed-door-mobile.png | invite-closed-door | mobile | 750 | 1800 | 146444 | 闭门会标签、时间/席位/参会范围/地点披露说明/申请截止、提交申请按钮；无嘉宾与议程区块
 invite-general-desktop.png | invite-general | desktop | 1440 | 2200 | 155140 | 品牌行+通用版标签、大标题含收件人称呼、活动名与时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
 invite-general-mobile.png | invite-general | mobile | 750 | 1800 | 140512 | 品牌行+通用版标签、大标题含收件人称呼、活动名与时间地点席位卡、3 条亮点、嘉宾称呼、立即报名按钮、退订页脚
 invite-member-desktop.png | invite-member | desktop | 1440 | 2200 | 243370 | 会员专享徽标、会员层级标签、会员席位与优先说明、会员身份校验说明、会员价 0 元区块、3 条会员权益、会员通道报名按钮

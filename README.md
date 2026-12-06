@@ -36,7 +36,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，63 条用例，即 npm test
+  check.mjs          校验脚本，66 条用例，即 npm test
   check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
@@ -61,7 +61,7 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 63 条校验用例，输出落 docs/checks/test.log
+npm test             # 66 条校验用例，输出落 docs/checks/test.log
 npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
 npm run audit        # 静态安全审计：协议/主机白名单、空 href、禁内联事件与表单脚本
 cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
@@ -69,7 +69,7 @@ npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
 npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
-npm run negative     # 反向对照：16 条篡改，要求逐条变红
+npm run negative     # 反向对照：20 条篡改，要求逐条变红
 npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
 
@@ -86,12 +86,12 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 模板是静态资产，变量标记未替换。**必须经 `scripts/render.mjs` 注入**：
 
 - 文本类变量走 `escapeHtml`：转义 `&` `<` `>` `"` `'` 五种字符，`{{member_org_name}}` 里写 `<img src=x onerror=alert(1)>` 只会变成可见文本。
-- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，主机按 `EMAIL_HOST_POLICY`/`EMAIL_HOST_POLICY_FILE` 注入的清单三级判定——`static` 精确全等、`parents` 允许其任意子域（边界必须是 `.`，`host.endsWith('.' + parent)`，因此 `events.example.com`、`2024.example.com`、`bjee.example.com` 直接可用，而 `example.com.evil.com`、`notexample.com` 这类后缀伪装不通过）、`ticketing` 为运营审批后追加的第三方票务/直播主机。`javascript:` `data:` `vbscript:`、相对路径、控制字符仍然抛错。
+- `_url` 结尾的变量（含 `checkin_qr_url`）走 `safeUrl`：只放行 `https://` 绝对地址，且先过四道形态检查——长度 ≤1024、无控制字符、**无 userinfo**（`https://events.example.com@evil.com/x` 这类主机欺骗直接抛错）、**路径无空段 `//`**；再按 `EMAIL_HOST_POLICY`/`EMAIL_HOST_POLICY_FILE` 注入的清单分流——`static` 精确全等、`parents` 允许其任意子域（边界必须是 `.`，`host.endsWith('.' + parent)`，因此 `events.example.com`、`2024.example.com`、`bjee.example.com` 直接可用，而 `example.com.evil.com`、`notexample.com` 这类后缀伪装不通过）、`ticketing` 为运营审批后追加的第三方票务/直播主机；`checkin_qr_url` 只认 `image_hosts`、`calendar_url` 只认 `calendar_hosts`，**两类都不继承 `static`/`parents`**，示例域的主机想当图片位也必须逐条登记。`javascript:` `data:` `vbscript:`、相对路径、控制字符仍然抛错。
 - **未登记主机不破链路**：渲染期遇到不在白名单的主机时，输出一行结构化 `WARN unlisted-host variant=<id> field=<name> host=<host> action=fallback` 到 stderr，并把该链接回落到注入清单里的 `fallback_url`（带 `?ref=<variant>-<field>`），邮件照常发送、按钮始终有有效目标，**永远不产生空 href**；需要严格失败时传 `renderVariant(id, vars, { strictUrl: true })`。未登记主机在 `npm run audit` 阶段即 FAIL 并列出 host，问题在 CI 暴露而不是发送时才坏。仓库里的 `config/allowed-hosts.example.json` 只是示例（RFC 2606 保留域），真实域名在部署期注入。
-- **白名单只从环境变量读，缺失即拒绝工作（fail-closed）**：`scripts/render.mjs` 与 `scripts/audit-templates.mjs` 只读 `EMAIL_HOST_POLICY`（内联 JSON）或 `EMAIL_HOST_POLICY_FILE`（文件路径）。两个都没注入、文件缺失、不是合法 JSON、缺 `static`/`parents`/`ticketing` 任一数组、主机名不合规、`fallback_url` 不是 https 绝对地址——任一情况都抛错 / 非 0 退出。**代码里没有任何内置默认域名，也不默认读仓库内配置文件**（`grep -n 'example\.com' scripts/render.mjs` 零命中）。示例清单只是示例；部署时写 `config/hosts.json` 后用 `EMAIL_HOST_POLICY_FILE` 注入（或直接内联 JSON），两条路径都由 `npm run negative` 的 neg-15（示例清单被删）与 neg-16（两个变量都摘掉）逐次验证。
+- **白名单只从环境变量读，缺失即拒绝工作（fail-closed）**：`scripts/render.mjs` 与 `scripts/audit-templates.mjs` 只读 `EMAIL_HOST_POLICY`（内联 JSON）或 `EMAIL_HOST_POLICY_FILE`（文件路径）。两个都没注入、文件缺失、不是合法 JSON、缺 `static`/`parents`/`ticketing`/`image_hosts`/`calendar_hosts` 任一数组、主机名不合规、`fallback_url` 不是 https 绝对地址——任一情况都抛错 / 非 0 退出。**代码里没有任何内置默认域名，也不默认读仓库内配置文件**（`grep -n 'example\.com' scripts/render.mjs` 零命中）。示例清单只是示例；部署时写 `config/hosts.json` 后用 `EMAIL_HOST_POLICY_FILE` 注入（或直接内联 JSON），两条路径都由 `npm run negative` 的 neg-15（示例清单被删）与 neg-16（两个变量都摘掉）逐次验证。
 - 缺变量直接抛错，不会静默留空或保留标记。
 
-直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 10 条对抗用例守这条线（见第 8 节证据）。
+直接把原始变量拼进 HTML 会让模板具有 stored XSS 攻击面；`npm test` 有 25 条安全用例守这条线（见第 8 节证据）。
 
 ## 5. 邮件框架约定
 - **table 布局**：全部使用 `role="presentation"` 的表格，不用 `div` 做栅格，Outlook 2016+（Windows）走 Word 渲染引擎时不会塌陷。
@@ -125,7 +125,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（63 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（66 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张，共 20 张
 - 静态安全审计：`npm run audit` 输出 `OK audit templates=10 hrefs=47 srcs=1 violations=0` + `hosts=[events.example.com] policy static=4 parents=example.com ticketing=0`（协议白名单 + 主机白名单 + 空 href + 禁内联事件/表单/脚本），已串进 `npm test`
@@ -169,8 +169,12 @@ HTML 里**不内置** `<meta http-equiv="Content-Security-Policy">`：Gmail、QQ
 | 14 | 把未登记主机的回落改成返回空串（按钮变成空 href） | 安全：未登记主机的链接回落到 fallback |
 | 15 | 把副本里的 `config/allowed-hosts.example.json` 删掉 | 安全：白名单只从环境变量读 |
 | 16 | 把副本的 `EMAIL_HOST_POLICY` 与 `EMAIL_HOST_POLICY_FILE` 都摘掉 | 安全：白名单只从环境变量读 |
+| 17 | 关掉 `safeUrl` 的 userinfo 检查（`https://good@evil/x` 不再被拦） | 安全：safeUrl 拒绝 userinfo |
+| 18 | 关掉 `safeUrl` 的路径空段 `//` 检查 | 安全：safeUrl 拒绝空段 // |
+| 19 | 去掉 `safeUrl` 的 1024 字符上限 | 安全：safeUrl 拒绝超长 URL |
+| 20 | 让图片位借道通用清单（去掉 `image_hosts` 专用校验） | 安全：二维码只认 image_hosts |
 
-实测输出见 `docs/checks/negative.log`：16 条全部按预期变红（`red=16 unexpected_green=0`）。第 8、9、13、14 条改的不是清单而是副本里的 `render.mjs` 实现（第 13 条让后缀伪装主机被放行，第 14 条让按钮出现空 href），第 15 条直接把副本里的 `config/allowed-hosts.example.json` 删掉、第 16 条把副本的两个环境变量都摘掉，都要求 `render.mjs` 与 `audit-templates.mjs` 双双非 0 退出并打印 `fail-closed`，第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，第 12 条把通用版适用类型砍回两类，证明用例盯的是真实注入层、实际管控口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
+实测输出见 `docs/checks/negative.log`：20 条全部按预期变红（`red=20 unexpected_green=0`）。第 8、9、13、14 条改的不是清单而是副本里的 `render.mjs` 实现（第 13 条让后缀伪装主机被放行，第 14 条让按钮出现空 href），第 15 条直接把副本里的 `config/allowed-hosts.example.json` 删掉、第 16 条把副本的两个环境变量都摘掉，都要求 `render.mjs` 与 `audit-templates.mjs` 双双非 0 退出并打印 `fail-closed`；第 17–20 条逐条拆掉 `safeUrl` 的 userinfo / 空段路径 / 长度上限 / `image_hosts` 专用校验，对应用例立刻变红并打印实际被放行的 URL，第 10 条改的是类型标注，第 11 条删掉的是通用版的 `highlight_3`，第 12 条把通用版适用类型砍回两类，证明用例盯的是真实注入层、实际管控口径与要素完整性，不是清单字段的自说自话。脚本退出码 0 表示「全部按预期变红」，任一条没变红才会返回 1 —— 被篡改的那次 `npm test` 本身退出码是 1，这才是它变红的证据。
 
 ## 10. 截图索引
 

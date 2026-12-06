@@ -2,7 +2,6 @@
 
 {{org_name}}邀请您参加{{event_name}}闭门会。本场为限邀约制，需提交申请并人工审核。
 
-时间：{{event_datetime}}
 席位：{{seat_note}}
 参会范围：{{audience_note}}
 地点：{{location_disclosure_note}}

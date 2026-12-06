@@ -2,13 +2,13 @@
 
 本文件由 `scripts/gen-docs.mjs` 从 `templates/manifest.json` 生成，与模板变量标记、校验脚本同源，不手工维护。
 
-> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，主机按 `EMAIL_HOST_POLICY(_FILE)` 注入的清单三级判定：static 精确全等、parents 允许其任意子域但边界必须是点（故 2024.example.com 可用而 example.com.evil.com 不通过）、ticketing 为运营审批后追加的第三方票务主机；其余协议与未登记主机抛错）。
+> **强制注入约定**：模板是静态资产，变量标记未替换，必须经 `scripts/render.mjs` 注入。文本类变量走 `escapeHtml`（转义 & < > 双引号 单引号），`_url` 类变量走 `safeUrl`（只放行 https 绝对地址，主机按 `EMAIL_HOST_POLICY(_FILE)` 注入的清单三级判定：static 精确全等、parents 允许其任意子域但边界必须是点（故 2024.example.com 可用而 example.com.evil.com 不通过）、ticketing 为运营审批后追加的第三方票务主机；checkin_qr_url 只认 image_hosts、calendar_url 只认 calendar_hosts，两类都不继承 static/parents；另有四道形态检查：长度 ≤1024、无控制字符、无 userinfo、路径无空段 //；其余协议与未登记主机抛错）。
 
 > **未登记主机不破链路**：渲染期遇到白名单外的主机不丢弃链接，改为输出一行 `WARN unlisted-host variant=<id> field=<name> host=<host> action=fallback` 并把该链接回落到配置里的 `fallback_url`（携带 ?ref=）——邮件照发、按钮始终有有效目标，永远不产生空 href；严格模式可用 `renderVariant(id, vars, { strictUrl: true })`。这类主机在 `npm run audit` 的静态审计阶段即 FAIL 并列出 host。
 
-> **白名单只从环境变量读（fail-closed）**：`scripts/render.mjs` 与 `scripts/audit-templates.mjs` 只读 `EMAIL_HOST_POLICY`（内联 JSON）或 `EMAIL_HOST_POLICY_FILE`（文件路径），代码里没有任何内置默认域名、也不默认读仓库内的配置文件（`config/allowed-hosts.example.json` 只是示例，部署时由入口脚本或部署环境注入）。两个变量都没注入、文件缺失、不是合法 JSON、缺 static/parents/ticketing 任一数组、主机名不合规、fallback_url 非 https —— 任一情况 `scripts/render.mjs` 与 `scripts/audit-templates.mjs` 都直接抛错 / 非 0 退出，**不存在内置默认白名单**；由反向对照 neg-15（示例清单被删）与 neg-16（两个环境变量都摘掉）逐次验证。
+> **白名单只从环境变量读（fail-closed）**：`scripts/render.mjs` 与 `scripts/audit-templates.mjs` 只读 `EMAIL_HOST_POLICY`（内联 JSON）或 `EMAIL_HOST_POLICY_FILE`（文件路径），代码里没有任何内置默认域名、也不默认读仓库内的配置文件（`config/allowed-hosts.example.json` 只是示例，部署时由入口脚本或部署环境注入）。两个变量都没注入、文件缺失、不是合法 JSON、缺 static/parents/ticketing/image_hosts/calendar_hosts 任一数组、主机名不合规、fallback_url 非 https —— 任一情况 `scripts/render.mjs` 与 `scripts/audit-templates.mjs` 都直接抛错 / 非 0 退出，**不存在内置默认白名单**；由反向对照 neg-15（示例清单被删）与 neg-16（两个环境变量都摘掉）逐次验证。
 
-> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的对抗用例（HTTPS 协议、后缀欺骗主机、未登记主机回落、空 href、isAllowedHost 三分支）就是在守住这条线。
+> 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的对抗用例（HTTPS 协议、后缀欺骗主机、未登记主机回落、空 href、isAllowedHost 三分支、userinfo 欺骗、路径空段、超长 URL、二维码借道通用清单）就是在守住这条线。
 
 约定：变量标记统一写作 `{{snake_case}}`；发送端必须为每个变量提供非空值，缺值会抛错而不是静默留空。
 
@@ -16,9 +16,9 @@
 
 | 变体 | 类别 | 主题行 | 变量数 | 触发事件 | 发送时机 |
 | --- | --- | --- | --- | --- | --- |
-| invite-general | ① 活动邀请 | 邀请｜示例产业沙龙（虚构） | 18 | `invitation_created` | 活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封 |
-| invite-member | ① 活动邀请 | 会员专享｜示例产业沙龙（虚构） | 18 | `invitation_created` | 活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封 |
-| invite-closed-door | ① 活动邀请 | 闭门会邀请｜示例产业沙龙（虚构） | 13 | `invitation_created` | 活动开始前 21 天发出；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒 |
+| invite-general | ① 活动邀请 | 邀请｜示例产业沙龙（虚构） | 18 | `invite_issued` | 名单确认后 T-14d 起分批发送；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封 |
+| invite-member | ① 活动邀请 | 会员专享｜示例产业沙龙（虚构） | 18 | `invite_issued` | 名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封 |
+| invite-closed-door | ① 活动邀请 | 闭门会邀请｜示例产业沙龙（虚构） | 12 | `invite_issued` | 名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒 |
 | result-confirmed | ② 报名结果 | 报名成功｜示例产业沙龙（虚构） | 16 | `signup_state_changed` | 状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发 |
 | result-waitlist | ② 报名结果 | 已进入候补｜示例产业沙龙（虚构） | 12 | `signup_state_changed` | 状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板 |
 | result-pending | ② 报名结果 | 申请已提交｜示例产业沙龙（虚构） | 12 | `signup_state_changed` | 提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板 |
@@ -33,9 +33,9 @@
 - 主题行：邀请｜示例产业沙龙（虚构）（13 字）
 - 预览文本：时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。（27 字）
 - 主按钮：立即报名
-- 触发事件：`invitation_created`
-- 触发条件：invitation.status 变为 sent（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）
-- 发送时机：活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封
+- 触发事件：`invite_issued`
+- 触发条件：活动运营方确认名单后 invitation.status 变为 issued（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）
+- 发送时机：名单确认后 T-14d 起分批发送；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封
 - 适用活动类型：三种活动类型通用
 
 | 变量 | 示例值（虚构） | 说明 |
@@ -65,9 +65,9 @@
 - 主题行：会员专享｜示例产业沙龙（虚构）（15 字）
 - 预览文本：会员席位提前 48 小时开放，登录会员账号即可锁定。（26 字）
 - 主按钮：会员通道报名
-- 触发事件：`invitation_created`
-- 触发条件：invitation.status 变为 sent 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过
-- 发送时机：活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封
+- 触发事件：`invite_issued`
+- 触发条件：活动运营方确认名单后 invitation.status 变为 issued 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过
+- 发送时机：名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封
 - 适用活动类型：member
 
 | 变量 | 示例值（虚构） | 说明 |
@@ -97,16 +97,15 @@
 - 主题行：闭门会邀请｜示例产业沙龙（虚构）（16 字）
 - 预览文本：限邀约制，需提交申请，审核通过后告知地点。（21 字）
 - 主按钮：提交申请
-- 触发事件：`invitation_created`
-- 触发条件：invitation.status 变为 sent 且 invitation.access_mode 为 invite_only
-- 发送时机：活动开始前 21 天发出；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒
+- 触发事件：`invite_issued`
+- 触发条件：活动运营方确认名单后 invitation.status 变为 issued 且 invitation.access_mode 为 invite_only
+- 发送时机：名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒
 - 适用活动类型：closed_door
 
 | 变量 | 示例值（虚构） | 说明 |
 | --- | --- | --- |
 | `{{recipient_name}}` | 林示例 | 收件人称呼 |
 | `{{event_name}}` | 示例产业沙龙（虚构） | 活动名称 |
-| `{{event_datetime}}` | 2026-03-21（周六）14:00-17:00 | 活动时间 |
 | `{{seat_note}}` | 本场限 20 席，同一企业最多 2 位。 | 席位与人数限制说明 |
 | `{{audience_note}}` | 面向会员企业负责人及业务一号位。 | 参会范围说明，不披露具体名单 |
 | `{{location_disclosure_note}}` | 会场位于市中心，审核通过后随确认函告知。 | 地点披露策略说明，不写具体地址 |

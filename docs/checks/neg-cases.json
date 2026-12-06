@@ -204,6 +204,58 @@
       "expect_fail": "未注入 EMAIL_HOST_POLICY",
       "expect_command": "audit-templates.mjs",
       "expect_command_fail": "审计中止（fail-closed）"
+    },
+    {
+      "id": "neg-17-userinfo",
+      "desc": "关掉 safeUrl 的 userinfo 检查，https://events.example.com@evil.com/x 这类主机欺骗就不能在解析前被拦（用例须变红）",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "if (u.username || u.password) throw new Error('URL 不允许携带 userinfo: ' + u.username + '@' + u.hostname);",
+          "to": "if (false) throw new Error('URL 不允许携带 userinfo: ' + u.username + '@' + u.hostname);"
+        }
+      ],
+      "expect_fail": "safeUrl 拒绝 javascript"
+    },
+    {
+      "id": "neg-18-double-slash-path",
+      "desc": "关掉 safeUrl 的空段 // 路径检查，https://events.example.com//x 这类路径会被当成正常链接",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "if (u.pathname.includes('//')) throw new Error('URL 路径不允许出现空段 //: ' + u.pathname);",
+          "to": "if (false) throw new Error('URL 路径不允许出现空段 //: ' + u.pathname);"
+        }
+      ],
+      "expect_fail": "safeUrl 拒绝 javascript"
+    },
+    {
+      "id": "neg-19-long-url",
+      "desc": "去掉 safeUrl 的 1024 字符上限，超长 URL 不再被拒",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "if (s.length > 1024) throw new Error('URL 超过 1024 字符上限: ' + s.length);",
+          "to": "if (false) throw new Error('URL 超过 1024 字符上限: ' + s.length);"
+        }
+      ],
+      "expect_fail": "safeUrl 拒绝 javascript"
+    },
+    {
+      "id": "neg-20-no-image-hosts",
+      "desc": "让图片位借道通用白名单（去掉 image_hosts 专用校验），二维码就能落到 static 里任意主机",
+      "mutate": [
+        {
+          "op": "replace_in_file",
+          "file": "scripts/render.mjs",
+          "from": "    if (!IMAGE_HOSTS.has(u.hostname.toLowerCase())) throw new Error('图片主机不在 image_hosts 清单: ' + u.hostname);",
+          "to": "    if (false) throw new Error('图片主机不在 image_hosts 清单: ' + u.hostname);"
+        }
+      ],
+      "expect_fail": "只认 image_hosts"
     }
   ]
 }

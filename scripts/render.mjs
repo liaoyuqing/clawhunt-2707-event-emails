@@ -27,8 +27,11 @@ export const escapeHtml = (s) => String(s)
 //   EMAIL_HOST_POLICY_FILE  指向一份 JSON 文件（不入库，示例见 config/allowed-hosts.example.json）
 // 结构：static 精确主机（全等） / parents 允许其任意子域，边界必须是「.」+ 父域
 //       （故 2024.<parent> 与 bjee.<parent> 直接可用，而 <parent>.evil.com 这类后缀伪装不通过）
-//       / ticketing 第三方票务主机，运营审批后追加 / fallback_url 未登记主机的回落目标
-// fail-closed：两者都没注入、JSON 非法、缺三个数组、主机名非法、fallback 非 https —— 任一情况抛错并非 0 退出。
+//       / ticketing 第三方票务主机，运营审批后追加
+//       / image_hosts 图片（含签到二维码）专用主机，QR 的 src 只认这一类
+//       / calendar_hosts 日历附件（.ics）专用主机
+//       / fallback_url 未登记主机的回落目标
+// fail-closed：两者都没注入、JSON 非法、缺任一数组、主机名非法、fallback 非 https —— 任一情况抛错并非 0 退出。
 const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 function loadHostPolicy() {
   const inline = process.env.EMAIL_HOST_POLICY;
@@ -44,8 +47,9 @@ function loadHostPolicy() {
     if (!Array.isArray(raw[k])) throw new Error('主机白名单缺少 ' + k + ' 数组，拒绝渲染（fail-closed）');
     return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
   };
-  const policy = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
-  for (const k of ['static', 'parents', 'ticketing']) for (const h of policy[k]) {
+  const KEYS = ['static', 'parents', 'ticketing', 'image_hosts', 'calendar_hosts'];
+  const policy = { static: list('static'), parents: list('parents'), ticketing: list('ticketing'), image_hosts: list('image_hosts'), calendar_hosts: list('calendar_hosts') };
+  for (const k of KEYS) for (const h of policy[k]) {
     if (!HOST_RE.test(h)) throw new Error('主机白名单的 ' + k + ' 含非法主机名 ' + h + '，拒绝渲染（fail-closed）');
   }
   if (typeof raw.fallback_url !== 'string' || !/^https:\/\//.test(raw.fallback_url))
@@ -59,6 +63,9 @@ export const HOST_POLICY = loadHostPolicy();
 export const EXAMPLE_POLICY_FILE = join(ROOT, 'config', 'allowed-hosts.example.json');
 // 兼容旧调用方：导出扁平集合（static + ticketing 的精确项），仅用于展示与自检
 export const ALLOWED_HOSTS = new Set([...HOST_POLICY.static, ...HOST_POLICY.ticketing]);
+// 图片类变量（签到二维码）只认 image_hosts；日历附件只认 calendar_hosts；两者都不继承 static/parents
+export const IMAGE_HOSTS = new Set(HOST_POLICY.image_hosts);
+export const CALENDAR_HOSTS = new Set(HOST_POLICY.calendar_hosts);
 
 // 主机判定三分支：精确 > 子域（带点边界）> 拒绝
 export function isAllowedHost(host) {
@@ -77,22 +84,31 @@ export function fallbackUrl(variant, field) {
 }
 
 // 只放行 https + 白名单主机：先按 URL 规范解析（协议归一化为小写、去首尾空格），
-// 再校验协议与主机名；相对路径、javascript:/data:/vbscript:/http:、主机不在清单一律抛错，不做静默降级
-export function safeUrl(value) {
+// 再依次校验：长度 ≤1024、无控制字符、无 userinfo（https://good@evil 这类欺骗）、无 '//' 路径段、
+// 协议必须 https、主机必须命中清单；相对路径、javascript:/data:/vbscript:/http: 一律抛错，不做静默降级。
+// kind='image' 时主机必须命中 image_hosts，kind='calendar' 时必须命中 calendar_hosts（不继承 static/parents）。
+export function safeUrl(value, kind) {
   const s = String(value).trim();
+  if (s.length > 1024) throw new Error('URL 超过 1024 字符上限: ' + s.length);
   if (/[\u0000-\u001f\u007f]/.test(s)) throw new Error('URL 含控制字符: ' + JSON.stringify(s));
   let u;
   try { u = new URL(s); } catch (err) { throw new Error('URL 无法解析: ' + JSON.stringify(s.slice(0, 80))); }
+  if (u.username || u.password) throw new Error('URL 不允许携带 userinfo: ' + u.username + '@' + u.hostname);
   if (u.protocol !== 'https:') throw new Error('URL 协议不允许: ' + u.protocol);
   if (!u.hostname) throw new Error('URL 缺少主机名: ' + JSON.stringify(s.slice(0, 80)));
-  if (!isAllowedHost(u.hostname)) throw new Error('URL 主机不在允许清单: ' + u.hostname);
+  if (u.pathname.includes('//')) throw new Error('URL 路径不允许出现空段 //: ' + u.pathname);
+  if (kind === 'image') {
+    if (!IMAGE_HOSTS.has(u.hostname.toLowerCase())) throw new Error('图片主机不在 image_hosts 清单: ' + u.hostname);
+  } else if (kind === 'calendar') {
+    if (!CALENDAR_HOSTS.has(u.hostname.toLowerCase())) throw new Error('日历主机不在 calendar_hosts 清单: ' + u.hostname);
+  } else if (!isAllowedHost(u.hostname)) throw new Error('URL 主机不在允许清单: ' + u.hostname);
   return u.href;
 }
 
 // 渲染期入口：合法 URL 原样返回；未登记主机回落 fallback 并打 WARNING（不抛错、不空串）
 export function safeUrlOrFallback(value, variant, field) {
   try {
-    return safeUrl(value);
+    return safeUrl(value, urlKind(field));
   } catch (err) {
     const host = (() => { try { return new URL(String(value).trim()).hostname.toLowerCase() || '(nohost)'; } catch { return '(unparsable)'; } })();
     console.error('WARN unlisted-host variant=' + variant + ' field=' + field + ' host=' + host + ' action=fallback');
@@ -137,6 +153,8 @@ export function reversePreheaderStyle(html) {
 
 // 变量名以 _url 结尾，或属于 IMAGE_VARS，按 URL 处理；其余按文本
 const isUrlVar = (name) => name.endsWith('_url') || name === 'checkin_qr_url';
+// URL 变量的专用白名单类别：二维码走 image_hosts，.ics 走 calendar_hosts，其余走通用清单
+const urlKind = (name) => (name === 'checkin_qr_url' ? 'image' : (name === 'calendar_url' || name === 'calendar_ics_url' ? 'calendar' : undefined));
 const SNAPSHOT_RELATIVE = new Set(['checkin_qr_url']);
 
 function fill(template, vars, variant, opts) {
@@ -147,7 +165,7 @@ function fill(template, vars, variant, opts) {
     const raw = vars[name];
     if (isUrlVar(name)) {
       if (opts.snapshot && SNAPSHOT_RELATIVE.has(name)) return escapeHtml(String(raw));
-      if (opts.strictUrl) return escapeHtml(safeUrl(raw));
+      if (opts.strictUrl) return escapeHtml(safeUrl(raw, urlKind(name)));
       return escapeHtml(safeUrlOrFallback(raw, variant, name));
     }
     return escapeHtml(raw);

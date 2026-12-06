@@ -46,5 +46,17 @@ CASE neg-15-fail-closed  exit=1  audit-templates.mjs exit=1  RED_AS_EXPECTED
 CASE neg-16-no-env  exit=1  audit-templates.mjs exit=1  RED_AS_EXPECTED
   scenario: 把副本的 EMAIL_HOST_POLICY 与 EMAIL_HOST_POLICY_FILE 都摘掉、并禁止入口注入示例配置，渲染与静态审计都必须以非 0 退出并打印 fail-closed（配置只从环境变量读，无任何内置默认值）
   FAIL audit 未注入 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE，审计中止（fail-closed）
+CASE neg-17-userinfo  exit=1  RED_AS_EXPECTED
+  scenario: 关掉 safeUrl 的 userinfo 检查，https://events.example.com@evil.com/x 这类主机欺骗就不能在解析前被拦（用例须变红）
+  FAIL  安全：safeUrl 拒绝 javascript: / data: / userinfo / 空段 // / 超长 URL  -> 未拒绝 userinfo：拒绝理由应为『不允许携带 userinfo』，实际『URL 主机不在允许清单: evil.com』
+CASE neg-18-double-slash-path  exit=1  RED_AS_EXPECTED
+  scenario: 关掉 safeUrl 的空段 // 路径检查，https://events.example.com//x 这类路径会被当成正常链接
+  FAIL  安全：safeUrl 拒绝 javascript: / data: / userinfo / 空段 // / 超长 URL  -> 未拒绝路径空段：safeUrl 未拒绝 https://events.example.com//x
+CASE neg-19-long-url  exit=1  RED_AS_EXPECTED
+  scenario: 去掉 safeUrl 的 1024 字符上限，超长 URL 不再被拒
+  FAIL  安全：safeUrl 拒绝 javascript: / data: / userinfo / 空段 // / 超长 URL  -> 未拒绝超长 URL：safeUrl 未拒绝 https://events.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+CASE neg-20-no-image-hosts  exit=1  RED_AS_EXPECTED
+  scenario: 让图片位借道通用白名单（去掉 image_hosts 专用校验），二维码就能落到 static 里任意主机
+  FAIL  安全：签到二维码只认 image_hosts、日历附件只认 calendar_hosts（不继承 static / parents）  -> 图片借道 static 主机：image 类 URL 未被拒 https://example.com/qr/x.png
 
-SUMMARY negative=16 red=16 unexpected_green=0
+SUMMARY negative=20 red=20 unexpected_green=0

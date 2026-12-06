@@ -25,7 +25,7 @@ PASS  安全：仓库脚本不读环境变量注入的清单路径  [no env inpu
 PASS  AC1：<四态> 报名结果对三种活动类型均适用  [four result kinds x 3 types]
 PASS  AC2：闭门会邀请按钮文案为「提交申请」  [primary_button=提交申请 x2]
 PASS  AC2：闭门会模板不含嘉宾与议程内容  [banned=7]
-PASS  AC2：闭门会模板变量清单也不含嘉宾/议程变量  [vars=13]
+PASS  AC2：闭门会模板变量清单也不含嘉宾/议程变量  [vars=12]
 PASS  AC2：通用邀请版四要素齐备（活动名/时间地点/亮点 3 条/嘉宾称呼）且按钮为「立即报名」  [general: event/datetime/venue + 3 highlights + guest + 立即报名]
 PASS  AC3：开始前提醒同时存在 24 小时与 2 小时版本  [offsets=24h,2h]
 PASS  AC3：reminder 两版的「变量—txt 行—html 行」逐行可核（行号写死，不许推断）  [line-pinned reminder-24h txt[transport_note:15,checkin_open_time:8,checkin_note:12,ticket_no:9] html[transport_note:82,checkin_open_time:67,checkin_note:76,ticket_no:67] | reminder-2h txt[arrival_note:5,transport_note:6,checkin_note:7,seat_note:8] html[arrival_note:59,transport_note:64,checkin_note:68,seat_note:72]]
@@ -35,7 +35,7 @@ PASS  AC4：每个变体都有主题行且不超过 25 字  [invite-general=13 i
 PASS  AC4：每个变体都有预览文本且不超过 40 字  [invite-general=27 invite-member=26 invite-closed-door=21 result-confirmed=15 result-waitlist=21 result-pending=19 result-rejected=17 reminder-24h=22 reminder-2h=18 thankyou=20]
 PASS  AC4：每个变体都写明触发事件与发送时机  [variants=10]
 PASS  AC4：每个变体的变量清单非空且字段完整  [min_vars=12]
-PASS  AC4：模板里的变量标记与 manifest 变量清单逐一对应（双向）  [invite-general=18 invite-member=18 invite-closed-door=13 result-confirmed=16 result-waitlist=12 result-pending=12 result-rejected=13 reminder-24h=14 reminder-2h=14 thankyou=17]
+PASS  AC4：模板里的变量标记与 manifest 变量清单逐一对应（双向）  [invite-general=18 invite-member=18 invite-closed-door=12 result-confirmed=16 result-waitlist=12 result-pending=12 result-rejected=13 reminder-24h=14 reminder-2h=14 thankyou=17]
 PASS  AC5：示例活动名固定为「示例产业沙龙（虚构）」  [demo_event ok]
 PASS  AC5：所有示例变量值都带虚构标记且不含真实联系方式  [patterns=4]
 PASS  AC5：所有示例值不含真实客户名与真实域名  [banned=7]
@@ -53,6 +53,9 @@ PASS  安全：全部外链锚点带 rel=noopener noreferrer  [anchors=37]
 PASS  安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本  [imgs=1 script=0 onhandlers=0]
 PASS  安全：模板内不内置 meta 版 CSP（安全头由发送侧响应头下发）  [no meta csp x10 headers_doc=ok]
 PASS  安全：签到二维码与日历附件链接走同一份白名单（QR / .ics 无例外）  [qr+ics both whitelisted, fallback+strict verified]
+PASS  安全：签到二维码只认 image_hosts、日历附件只认 calendar_hosts（不继承 static / parents）  [image_hosts=2 calendar_hosts=1 classes not inherited]
+PASS  安全：safeUrl 拒绝 javascript: / data: / userinfo / 空段 // / 超长 URL  [rejected: javascript / data / userinfo / //path / >1024]
+PASS  安全：变量值注入 HTML 特殊字符后经 fill() 全部转义，产物不残留原始标签与引号  [escaped payload x4 fields, no raw <script> or quote]
 PASS  安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）  [audit templates=10 hrefs=47 srcs=1 violations=0 hosts=events.example.com config=ok]
 PASS  安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符  [ics_filename=example-salon-20260321.ics]
 PASS  安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名  [hosts=4 all *.example.com]
@@ -62,4 +65,4 @@ PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 63  PASS 63  FAIL 0
+TOTAL 66  PASS 66  FAIL 0

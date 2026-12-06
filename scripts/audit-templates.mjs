@@ -1,6 +1,7 @@
 // audit-templates.mjs —— 对「已生成的静态 HTML」做一次独立安全审计，不依赖 render.mjs。
 // 渲染期 safeUrl 管的是「变量取值」，本审计管的是「模板里写死的东西」：协议白名单 + 主机白名单 + 禁内联事件/表单/脚本 + 不出现空 href。
-// 主机白名单与渲染期同源：只从 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE 读（static 精确 / parents 子域带点边界 / ticketing 审批追加）。
+// 主机白名单与渲染期同源：只从 EMAIL_HOST_POLICY / EMAIL_HOST_POLICY_FILE 读
+// （static 精确 / parents 子域带点边界 / ticketing 审批追加 / image_hosts 二维码等图片 / calendar_hosts .ics 日历）。
 // 用法：node scripts/audit-templates.mjs   （违规非 0 退出，并打印文件、行号与字段）
 import './_policy-env.mjs'; // 必须第一条：在读取白名单之前注入示例配置（部署时改用真实 env）
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -32,8 +33,9 @@ function policy() {
     if (!Array.isArray(raw[k])) { console.log('FAIL audit 主机白名单缺少 ' + k + ' 数组（fail-closed）'); process.exit(1); }
     return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
   };
-  const out = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
-  for (const k of ['static', 'parents', 'ticketing']) for (const h of out[k]) {
+  const KEYS = ['static', 'parents', 'ticketing', 'image_hosts', 'calendar_hosts'];
+  const out = { static: list('static'), parents: list('parents'), ticketing: list('ticketing'), image_hosts: list('image_hosts'), calendar_hosts: list('calendar_hosts') };
+  for (const k of KEYS) for (const h of out[k]) {
     if (!HOST_RE.test(h)) { console.log('FAIL audit 主机白名单的 ' + k + ' 含非法主机名 ' + h + '（fail-closed）'); process.exit(1); }
   }
   return out;
@@ -41,6 +43,19 @@ function policy() {
 const P = policy();
 const exact = new Set([...P.static, ...P.ticketing]);
 const isAllowed = (host) => exact.has(host) || P.parents.some((p) => host.endsWith('.' + p));
+// 专用清单不继承 static / parents：二维码只认 image_hosts，.ics 只认 calendar_hosts
+const imgHosts = new Set(P.image_hosts);
+const calHosts = new Set(P.calendar_hosts);
+// 与渲染期 safeUrl 对齐的四条静态检查（返回违规原因，无违规则 undefined）
+const urlShape = (value) => {
+  if (value.length > 1024) return 'URL 超过 1024 字符上限（' + value.length + '）';
+  try {
+    const u = new URL(value);
+    if (u.username || u.password) return 'URL 携带 userinfo（' + u.username + '@' + u.hostname + '），存在主机欺骗面';
+    if (u.pathname.includes('//')) return 'URL 路径含空段 //（' + u.pathname + '）';
+  } catch (err) { return 'URL 无法解析（' + value + '）'; }
+  return undefined;
+};
 
 const viol = [];
 const add = (file, line, why) => viol.push(file + ':' + line + ' ' + why);
@@ -64,9 +79,13 @@ for (const f of files) {
     if (value.startsWith('//')) { add(f, at, '协议相对链接 ' + value); continue; }
     if (BAD_PROTO.test(value)) { add(f, at, '危险协议 ' + value); continue; }
     if (!value.startsWith('https://')) { add(f, at, '非 https 且非变量 ' + value); continue; }
+    const shape = urlShape(value);
+    if (shape) { add(f, at, shape); continue; }
     const host = value.slice(8).split('/')[0].split(':')[0].toLowerCase();
     seenHosts.add(host);
-    if (!isAllowed(host)) add(f, at, '主机不在白名单（' + attr + ' 字段 ' + value + '）');
+    // src 只可能是图片位（签到二维码），必须命中 image_hosts，不走通用清单
+    if (attr === 'src' && !imgHosts.has(host)) { add(f, at, '图片主机不在 image_hosts（' + value + '）'); continue; }
+    if (attr === 'href' && !isAllowed(host)) add(f, at, '主机不在白名单（' + attr + ' 字段 ' + value + '）');
   }
   // ② 禁内联事件属性 / 表单 / 脚本 / iframe
   for (const m of html.matchAll(/\son[a-z]+\s*=/gi)) add(f, lineOf(html, m.index), '内联事件 ' + m[0].trim());
@@ -85,9 +104,16 @@ if (existsSync(manifestFile)) {
       const raw = String(x.sample || '').trim();
       if (!raw) { viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 示例值为空（会产生死链）'); continue; }
       if (!raw.startsWith('https://')) { viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 非 https：' + raw); continue; }
+      const shape = urlShape(raw);
+      if (shape) { viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' ' + shape); continue; }
       const host = raw.slice(8).split('/')[0].split(':')[0].toLowerCase();
       seenHosts.add(host);
-      if (!isAllowed(host)) viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 主机不在白名单：' + host);
+      // 与渲染期同一分流：二维码走 image_hosts，.ics 走 calendar_hosts，其余走通用清单
+      if (x.name === 'checkin_qr_url') {
+        if (!imgHosts.has(host)) viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 主机不在 image_hosts：' + host);
+      } else if (x.name === 'calendar_url' || x.name === 'calendar_ics_url') {
+        if (!calHosts.has(host)) viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 主机不在 calendar_hosts：' + host);
+      } else if (!isAllowed(host)) viol.push('templates/manifest.json ' + v.id + '.' + x.name + ' 主机不在白名单：' + host);
     }
   }
 }
@@ -99,6 +125,6 @@ if (viol.length) {
   for (const v of viol) console.log('  ' + v);
 } else {
   console.log('OK audit templates=' + files.length + ' hrefs=' + hrefs + ' srcs=' + srcs + ' violations=0');
-  console.log('hosts=[' + hosts + '] policy static=' + P.static.length + ' parents=' + P.parents.join('|') + ' ticketing=' + P.ticketing.length);
+  console.log('hosts=[' + hosts + '] policy static=' + P.static.length + ' parents=' + P.parents.join('|') + ' ticketing=' + P.ticketing.length + ' image=' + P.image_hosts.length + ' calendar=' + P.calendar_hosts.length);
 }
 process.exitCode = viol.length ? 1 : 0;

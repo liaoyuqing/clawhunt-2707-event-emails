@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, safeUrl, safeUrlOrFallback, renderVariant, ALLOWED_HOSTS, HOST_POLICY, isAllowedHost, preheaderOf, reversePreheaderStyle } from './render.mjs';
+import { escapeHtml, safeUrl, safeUrlOrFallback, renderVariant, ALLOWED_HOSTS, IMAGE_HOSTS, CALENDAR_HOSTS, HOST_POLICY, isAllowedHost, preheaderOf, reversePreheaderStyle } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -750,6 +750,49 @@ test('安全：签到二维码与日历附件链接走同一份白名单（QR / 
   }
   return 'qr+ics both whitelisted, fallback+strict verified';
 });
+
+test('安全：签到二维码只认 image_hosts、日历附件只认 calendar_hosts（不继承 static / parents）', () => {
+  const expectThrow = (value, kind, why) => { let threw = false; try { safeUrl(value, kind); } catch (err) { threw = true; } assert(threw, why + '：' + kind + ' 类 URL 未被拒 ' + value); };
+  // example.com 在 static 里，但不在 image_hosts：图片位不能借道通用清单
+  expectThrow('https://example.com/qr/x.png', 'image', '图片借道 static 主机');
+  // forms.example.com 在 image_hosts 里，但不在 calendar_hosts
+  expectThrow('https://forms.example.com/cal/x.ics', 'calendar', '.ics 借道 image_hosts 主机');
+  assert(safeUrl('https://events.example.com/qr/x.png', 'image').includes('/qr/x.png'), 'image_hosts 内的二维码被误拒');
+  assert(safeUrl('https://events.example.com/cal/x.ics', 'calendar').includes('.ics'), 'calendar_hosts 内的 .ics 被误拒');
+  return 'image_hosts=' + IMAGE_HOSTS.size + ' calendar_hosts=' + CALENDAR_HOSTS.size + ' classes not inherited';
+});
+
+test('安全：safeUrl 拒绝 javascript: / data: / userinfo / 空段 // / 超长 URL', () => {
+  const expectThrow = (value, needle, why) => {
+    let err = null;
+    try { safeUrl(value); } catch (e) { err = e; }
+    assert(err, why + '：safeUrl 未拒绝 ' + value);
+    assert(String(err.message).includes(needle), why + '：拒绝理由应为『' + needle + '』，实际『' + err.message + '』');
+  };
+  expectThrow('javascript:alert(1)', '协议不允许', '未拒绝 javascript:');
+  expectThrow('data:text/html,<script>alert(1)</script>', '协议不允许', '未拒绝 data:');
+  expectThrow('https://events.example.com@evil.com/x', '不允许携带 userinfo', '未拒绝 userinfo');
+  expectThrow('https://events.example.com//x', '路径不允许出现空段', '未拒绝路径空段');
+  expectThrow('https://events.example.com/' + 'a'.repeat(1100), '1024', '未拒绝超长 URL');
+  return 'rejected: javascript / data / userinfo / //path / >1024';
+});
+
+test('安全：变量值注入 HTML 特殊字符后经 fill() 全部转义，产物不残留原始标签与引号', () => {
+  const v = byId.get('invite-general');
+  const base = Object.fromEntries(v.variables.map((x) => [x.name, x.sample]));
+  const payload = '<script>alert("x")</script> & \'q\'';
+  for (const name of ['recipient_name', 'event_name', 'org_name', 'contact_note']) {
+    const bad = Object.assign({}, base);
+    bad[name] = payload;
+    const out = renderVariant('invite-general', bad);
+    for (const doc of [out.html, out.txt]) {
+      assert(!doc.includes('<script>'), name + ' 未转义：产物里出现原始 <script>');
+      assert(!doc.includes('alert("'), name + ' 未转义：产物里出现原始双引号');
+    }
+    assert(out.html.includes('&lt;script&gt;'), name + ' 未见转义结果 &lt;script&gt;');
+  }
+  return 'escaped payload x4 fields, no raw <script> or quote';
+});
 test('安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）', () => {
   const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'audit-templates.mjs')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, EMAIL_HOST_POLICY_NO_DEFAULT: '1' } });
   const out = ((r.stdout || '') + (r.stderr || '')).trim();
@@ -761,7 +804,9 @@ test('安全：静态模板独立审计（协议白名单 + 主机白名单 + �
   assert(/hosts=\[[^\]]*\]/.test(out), 'audit 未打印实际用到的 host 集合：' + out);
   assert(/policy static=\d+ parents=/.test(out), 'audit 未打印白名单策略来源：' + out);
   const cfg = JSON.parse(readFileSync(join(ROOT, 'config', 'allowed-hosts.example.json'), 'utf8'));
-  for (const k of ['static', 'parents', 'ticketing']) assert(Array.isArray(cfg[k]), 'allowed-hosts.example.json 缺少 ' + k + ' 数组');
+  for (const k of ['static', 'parents', 'ticketing', 'image_hosts', 'calendar_hosts']) assert(Array.isArray(cfg[k]), 'allowed-hosts.example.json 缺少 ' + k + ' 数组');
+  assert(cfg.image_hosts.length > 0 && cfg.calendar_hosts.length > 0, 'image_hosts / calendar_hosts 不能为空');
+  assert(/image=\d+ calendar=\d+/.test(out), 'audit 未打印 image_hosts / calendar_hosts 规模：' + out);
   assert(typeof cfg.fallback_url === 'string' && cfg.fallback_url.startsWith('https://'), 'config 的 fallback_url 必须是 https 绝对地址');
   return 'audit templates=' + m[1] + ' hrefs=' + m[2] + ' srcs=' + m[3] + ' violations=0 hosts=' + (out.match(/hosts=\[([^\]]*)\]/) || [])[1] + ' config=ok';
 });

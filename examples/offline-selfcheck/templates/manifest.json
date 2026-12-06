@@ -82,10 +82,10 @@
       "preheader": "时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。",
       "primary_button": "立即报名",
       "trigger": {
-        "event": "invitation_created",
-        "condition": "invitation.status 变为 sent（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）"
+        "event": "invite_issued",
+        "condition": "活动运营方确认名单后 invitation.status 变为 issued（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）"
       },
-      "timing": "活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封",
+      "timing": "名单确认后 T-14d 起分批发送；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封",
       "variables": [
         {
           "name": "recipient_name",
@@ -191,10 +191,10 @@
       "preheader": "会员席位提前 48 小时开放，登录会员账号即可锁定。",
       "primary_button": "会员通道报名",
       "trigger": {
-        "event": "invitation_created",
-        "condition": "invitation.status 变为 sent 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过"
+        "event": "invite_issued",
+        "condition": "活动运营方确认名单后 invitation.status 变为 issued 且邀请对象在会员名录内（member_eligible=true），登录态与企业归属校验通过"
       },
-      "timing": "活动开始前 16 天对会员发出；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
+      "timing": "名单确认后 T-16d 起分批向会员发送；优先窗口结束前 24 小时对未报名会员补发 1 次，同一活动对同一收件人最多 2 封",
       "variables": [
         {
           "name": "member_org_name",
@@ -302,10 +302,10 @@
       "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
       "primary_button": "提交申请",
       "trigger": {
-        "event": "invitation_created",
-        "condition": "invitation.status 变为 sent 且 invitation.access_mode 为 invite_only"
+        "event": "invite_issued",
+        "condition": "活动运营方确认名单后 invitation.status 变为 issued 且 invitation.access_mode 为 invite_only"
       },
-      "timing": "活动开始前 21 天发出；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒",
+      "timing": "名单确认后 T-21d 起分批发送；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒",
       "variables": [
         {
           "name": "recipient_name",
@@ -316,11 +316,6 @@
           "name": "event_name",
           "sample": "示例产业沙龙（虚构）",
           "note": "活动名称"
-        },
-        {
-          "name": "event_datetime",
-          "sample": "2026-03-21（周六）14:00-17:00",
-          "note": "活动时间"
         },
         {
           "name": "seat_note",
