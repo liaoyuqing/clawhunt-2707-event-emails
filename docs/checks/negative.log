@@ -1,4 +1,4 @@
-﻿CASE neg-1-missing-waitlist  exit=1  RED_AS_EXPECTED
+CASE neg-1-missing-waitlist  exit=1  RED_AS_EXPECTED
   scenario: 删掉候补变体，报名结果只剩 3 种
   FAIL  AC1：报名结果覆盖 confirmed / waitlisted / pending_review / rejected 四种  -> 实际 confirmed,pending_review,rejected
 CASE neg-2-closed-door-button  exit=1  RED_AS_EXPECTED

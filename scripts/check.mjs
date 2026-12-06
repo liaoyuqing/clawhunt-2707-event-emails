@@ -1,5 +1,6 @@
 // 校验脚本：把需求里的硬约束变成可复跑断言。
 // 只读 templates/ 与 docs/，不联网；每条用例打印 PASS/FAIL 与实测值。
+// 用法：node scripts/check.mjs [--only=关键字]  只跑名字里含该关键字的用例（大小写不敏感）。
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,11 @@ let pass = 0;
 const failures = [];
 
 function test(name, fn) {
+  if (ONLY && !name.toLowerCase().includes(ONLY)) {
+    skipped += 1;
+    console.log('SKIP  ' + name);
+    return;
+  }
   try {
     const detail = fn();
     pass += 1;
@@ -29,6 +35,10 @@ const assert = (cond, msg) => {
 };
 
 const cjkLen = (s) => [...s].length;
+
+// --only 过滤：给单条 AC 做定点复跑用，被跳过的用例既不计 PASS 也不计 FAIL
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).toLowerCase();
+let skipped = 0;
 
 const variants = manifest.variants;
 const byId = new Map(variants.map((v) => [v.id, v]));
@@ -106,8 +116,16 @@ test('AC2：闭门会邀请按钮文案为「提交申请」', () => {
   assert(v, '缺少 invite-closed-door 变体');
   assert(v.primary_button === '提交申请', 'manifest 按钮为 ' + v.primary_button);
   const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-  assert(html.includes('>提交申请<'), 'HTML 主按钮不是「提交申请」');
-  return 'primary_button=提交申请';
+  // 邮件按钮写两遍：Outlook 走 VML roundrect，其余客户端走 <a>，两处文案必须一致
+  const hits = (html.match(/>提交申请</g) || []).length;
+  assert(hits === 2, 'VML 与 <a> 两处应各有一处「提交申请」，实际 ' + hits + ' 处');
+  // 文件里不止一个 MSO 条件块（head 里还有一个 PixelsPerInch），只挑按钮那个 v:roundrect 块
+  const vml = [...html.matchAll(/<!--\[if mso\]>[\s\S]*?<!\[endif\]-->/g)]
+    .map((m) => m[0])
+    .find((block) => block.includes('v:roundrect'));
+  assert(vml, '缺少 VML roundrect 按钮块');
+  assert(vml.includes('提交申请'), 'VML 按钮文案不是「提交申请」');
+  return 'primary_button=提交申请 x' + hits;
 });
 
 test('AC2：闭门会模板不含嘉宾与议程内容', () => {
@@ -339,7 +357,7 @@ test('语气：不使用感叹号连用与催单话术', () => {
 
 const total = pass + failures.length;
 console.log('');
-console.log('TOTAL ' + total + '  PASS ' + pass + '  FAIL ' + failures.length);
+console.log('TOTAL ' + total + '  PASS ' + pass + '  FAIL ' + failures.length + (skipped ? '  SKIP ' + skipped : ''));
 if (failures.length > 0) {
   console.log('FAILED CASES:');
   for (const f of failures) console.log('  - ' + f.name + ' :: ' + f.message);
