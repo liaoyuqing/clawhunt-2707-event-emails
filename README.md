@@ -36,7 +36,8 @@ templates/           9 个 .html + 9 个 .txt 源模板，变量标记未替换
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，53 条用例，即 npm test
+  check.mjs          校验脚本，56 条用例，即 npm test
+  check-inline.mjs   独立复核：只读 templates/，不读 manifest、不 import 仓库脚本
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
@@ -45,6 +46,8 @@ docs/
   ics-attachment.md  .ics 附件字段说明与完整示例
   screenshots/       18 张 PNG（9 变体 × desktop/mobile）
   checks/            测试日志与 AC 状态表
+examples/
+  offline-selfcheck/ 可整目录拷走的离线自检包（templates/ 19 个文件逐字节副本 + run.mjs + README）
 assets/
   checkin-qr-sample.png  示例签到二维码（虚构票号）
 ```
@@ -54,7 +57,9 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 53 条校验用例，输出落 docs/checks/test.log
+npm test             # 56 条校验用例，输出落 docs/checks/test.log
+npm run verify       # 独立复核 templates/（等价 scripts/check-inline.mjs）
+cd examples/offline-selfcheck && node run.mjs   # 离线自检：只需 node，断网可跑
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
@@ -62,6 +67,8 @@ npm run shot-index   # 重新生成 docs/checks/screenshot-index.log
 npm run negative     # 反向对照：12 条篡改，要求逐条变红
 npm run ac-states    # 重新生成 docs/checks/ac-states.log（从 logs 与 manifest 取值，不手填）
 ```
+
+`examples/offline-selfcheck/` 可以整目录拷到任意位置、断网运行，只读该目录内的 `templates/`（9 份 `.html` + 9 份 `.txt` + `manifest.json` 的逐字节副本）；副本与主目录的一致性由 `npm test` 的「离线自检包的 templates 副本与主目录逐字节相等（防漂移）」用例守着。
 
 截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
 
