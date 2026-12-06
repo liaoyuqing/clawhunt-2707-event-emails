@@ -1,21 +1,21 @@
 # 截图索引
 # 字段：文件 | 变体 | 视口 | 宽 | 高 | 字节 | 画面要点
 
-invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 67642 | 闭门会说明、席位/参会范围、地点披露与申请截止/审核时长、提交申请按钮；无嘉宾与议程
-invite-closed-door-mobile.png | invite-closed-door | mobile | 1962 | 4704 | 92598 | 闭门会说明、席位/参会范围、地点披露与申请截止/审核时长、提交申请按钮；无嘉宾与议程
-invite-general-desktop.png | invite-general | desktop | 1440 | 2200 | 58137 | 收件人称呼+活动名+活动类型、时间地点席位一行、3 条看点与嘉宾称呼、立即报名按钮、退订页脚
-invite-general-mobile.png | invite-general | mobile | 1962 | 4704 | 82213 | 收件人称呼+活动名+活动类型、时间地点席位一行、3 条看点与嘉宾称呼、立即报名按钮、退订页脚
-reminder-24h-desktop.png | reminder-24h | desktop | 1440 | 2200 | 64981 | 明日开始说明、签到时间与须知、交通须知、签到二维码、查看签到码按钮
-reminder-24h-mobile.png | reminder-24h | mobile | 1962 | 4704 | 89865 | 明日开始说明、签到时间与须知、交通须知、签到二维码、查看签到码按钮
-reminder-2h-desktop.png | reminder-2h | desktop | 1440 | 2200 | 79705 | 2 小时后开始说明、座位与票号、到场/签到/交通三项须知、签到二维码、查看签到码按钮
-reminder-2h-mobile.png | reminder-2h | mobile | 1962 | 4704 | 104783 | 2 小时后开始说明、座位与票号、到场/签到/交通三项须知、签到二维码、查看签到码按钮
-result-confirmed-desktop.png | result-confirmed | desktop | 1440 | 2200 | 72504 | 成功说明、签到二维码 168x168 与签到须知、日历附件四字段、加入日历按钮
-result-confirmed-mobile.png | result-confirmed | mobile | 1962 | 4704 | 96565 | 成功说明、签到二维码 168x168 与签到须知、日历附件四字段、加入日历按钮
-result-pending-desktop.png | result-pending | desktop | 1440 | 2200 | 56238 | 申请单号、审核时长与预计结果、查看申请状态按钮
-result-pending-mobile.png | result-pending | mobile | 1962 | 4704 | 80154 | 申请单号、审核时长与预计结果、查看申请状态按钮
-result-rejected-desktop.png | result-rejected | desktop | 1440 | 2200 | 56412 | 结论句、推荐活动名/时间/说明、浏览其他活动按钮
-result-rejected-mobile.png | result-rejected | mobile | 1962 | 4704 | 80486 | 结论句、推荐活动名/时间/说明、浏览其他活动按钮
-result-waitlist-desktop.png | result-waitlist | desktop | 1440 | 2200 | 58132 | 候补序号 {{waitlist_no}}、候补规则、确认继续候补按钮
-result-waitlist-mobile.png | result-waitlist | mobile | 1962 | 4704 | 82515 | 候补序号 {{waitlist_no}}、候补规则、确认继续候补按钮
+invite-closed-door-desktop.png | invite-closed-door | desktop | 1440 | 2200 | 65235 | 闭门会说明、席位/参会范围、地点披露与申请截止/审核时长、提交申请按钮；无嘉宾与议程
+invite-closed-door-mobile.png | invite-closed-door | mobile | 1962 | 4704 | 90191 | 闭门会说明、席位/参会范围、地点披露与申请截止/审核时长、提交申请按钮；无嘉宾与议程
+invite-general-desktop.png | invite-general | desktop | 1440 | 2200 | 66987 | 收件人称呼+活动名+活动类型、时间地点席位一行、3 条看点与嘉宾称呼、立即报名按钮、退订页脚
+invite-general-mobile.png | invite-general | mobile | 1962 | 4704 | 92006 | 收件人称呼+活动名+活动类型、时间地点席位一行、3 条看点与嘉宾称呼、立即报名按钮、退订页脚
+reminder-24h-desktop.png | reminder-24h | desktop | 1440 | 2200 | 63318 | 明日开始说明、签到时间与须知、交通须知、签到二维码、查看签到码按钮
+reminder-24h-mobile.png | reminder-24h | mobile | 1962 | 4704 | 87615 | 明日开始说明、签到时间与须知、交通须知、签到二维码、查看签到码按钮
+reminder-2h-desktop.png | reminder-2h | desktop | 1440 | 2200 | 78804 | 2 小时后开始说明、座位与票号、到场/签到/交通三项须知、签到二维码、查看签到码按钮
+reminder-2h-mobile.png | reminder-2h | mobile | 1962 | 4704 | 103892 | 2 小时后开始说明、座位与票号、到场/签到/交通三项须知、签到二维码、查看签到码按钮
+result-confirmed-desktop.png | result-confirmed | desktop | 1440 | 2200 | 75618 | 成功说明、签到二维码 168x168 与签到须知、日历附件四字段、加入日历按钮
+result-confirmed-mobile.png | result-confirmed | mobile | 1962 | 4704 | 99438 | 成功说明、签到二维码 168x168 与签到须知、日历附件四字段、加入日历按钮
+result-pending-desktop.png | result-pending | desktop | 1440 | 2200 | 58337 | 申请单号、审核时长与预计结果、查看申请状态按钮
+result-pending-mobile.png | result-pending | mobile | 1962 | 4704 | 82618 | 申请单号、审核时长与预计结果、查看申请状态按钮
+result-rejected-desktop.png | result-rejected | desktop | 1440 | 2200 | 56537 | 结论句、推荐活动名/时间/说明、浏览其他活动按钮
+result-rejected-mobile.png | result-rejected | mobile | 1962 | 4704 | 80590 | 结论句、推荐活动名/时间/说明、浏览其他活动按钮
+result-waitlist-desktop.png | result-waitlist | desktop | 1440 | 2200 | 57362 | 候补序号 {{waitlist_no}}、候补规则、确认继续候补按钮
+result-waitlist-mobile.png | result-waitlist | mobile | 1962 | 4704 | 81737 | 候补序号 {{waitlist_no}}、候补规则、确认继续候补按钮
 thankyou-desktop.png | thankyou | desktop | 1440 | 2200 | 79589 | 感谢出席、资料/讲义/回放与有效期、下载资料与填写问卷按钮、下一场预告
 thankyou-mobile.png | thankyou | mobile | 1962 | 4704 | 104213 | 感谢出席、资料/讲义/回放与有效期、下载资料与填写问卷按钮、下一场预告

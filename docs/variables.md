@@ -48,8 +48,8 @@
 | `{{highlight_2}}` | 3 个真实需求现场对接 | 亮点第 2 条，建议 18 字以内 |
 | `{{highlight_3}}` | 茶歇与自由洽谈 40 分钟 | 亮点第 3 条，建议 18 字以内 |
 | `{{guest_honorific}}` | 王工 | 嘉宾称呼（仅显示称呼，不显示机构全称与职务） |
-| `{{event_type_label}}` | 公开活动 | 活动类型标签，公开活动填「公开活动」，会员专享填「会员专享」 |
-| `{{member_note}}` | 会员专享场次需登录会员账号报名，可为同事实名报名。 | 会员专享差异说明；公开活动传空字符串则整行隐藏 |
+| `{{event_type_label}}` | 公开活动 | 活动类型标签：公开活动填「公开活动」，会员专享填「会员专享」 |
+| `{{member_note}}` | 对会员与非会员同时开放，会员可优先锁定前排席位 | 会员差异说明：公开活动写开放范围，会员专享写「需登录会员账号报名」等差异说明；与 event_type_label 组成一句 |
 | `{{signup_url}}` | https://events.example.com/signup/0000 | 报名页地址，带活动与渠道参数 |
 | `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址，由发送平台生成 |
 
@@ -70,7 +70,7 @@
 | `{{event_name}}` | 示例产业沙龙（虚构） | 活动名称 |
 | `{{seat_note}}` | 本场限 20 席，同一企业最多 2 位。 | 席位与人数限制说明 |
 | `{{audience_note}}` | 面向会员企业负责人及业务一号位。 | 参会范围说明，不披露具体名单 |
-| `{{review_window}}` | 2 个工作日内 | 审核时长 |
+| `{{review_window}}` | 2 个工作日 | 审核时长 |
 | `{{application_deadline}}` | 2026-03-14 18:00 | 申请截止时间 |
 | `{{location_disclosure_note}}` | 会场位于市中心，审核通过后随确认函告知。 | 地点披露策略说明，不写具体地址 |
 | `{{application_url}}` | https://events.example.com/apply/0000 | 申请表单地址 |
@@ -121,7 +121,7 @@
 | `{{waitlist_no}}` | 7 | 候补序号，从 1 开始的正整数，按提交时间排序 |
 | `{{queue_note}}` | 如有席位释放，将按候补序号依次通知。 | 候补规则说明 |
 | `{{notice_window}}` | 活动前 48 小时 | 最晚通知时间点 |
-| `{{confirm_deadline}}` | 收到通知后 12 小时内 | 候补转正后的确认时限 |
+| `{{confirm_deadline}}` | 收到通知后 12 小时 | 候补转正后的确认时限 |
 | `{{status_url}}` | https://events.example.com/status/0000 | 报名状态查询地址 |
 | `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |
 
@@ -142,8 +142,8 @@
 | `{{event_name}}` | 示例产业沙龙（虚构） | 活动名称 |
 | `{{event_datetime}}` | 2026-03-21（周六）14:00-17:00 | 活动时间 |
 | `{{application_no}}` | AP-0321-018 | 申请单号，与后台一致 |
-| `{{review_window}}` | 2 个工作日内 | 审核时长 |
-| `{{expected_result_date}}` | 2026-03-16 前 | 预计出结果日期 |
+| `{{review_window}}` | 2 个工作日 | 审核时长 |
+| `{{expected_result_date}}` | 2026-03-16 | 预计出结果日期 |
 | `{{materials_note}}` | 如资料不全，我们会通过本邮件联系您补充。 | 补充材料说明 |
 | `{{status_url}}` | https://events.example.com/status/0000 | 申请状态查询地址 |
 | `{{unsubscribe_url}}` | https://events.example.com/u/0000 | 退订地址 |

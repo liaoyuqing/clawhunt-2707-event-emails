@@ -1,5 +1,5 @@
 {{recipient_name}}，{{event_name}}（{{event_datetime}}）申请已提交，编号 {{application_no}}。
-{{review_window}}内完成审核，{{expected_result_date}}前回复。
+{{review_window}}内完成审核，{{expected_result_date}} 前回复。
 {{materials_note}}
 查看申请状态 {{status_url}}
 退订 {{unsubscribe_url}}

@@ -27,6 +27,6 @@ AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts
 框架 | 瘦骨架体量（单行 HEAD + 4-5 行正文 + 单行 TAIL） | 每份 <=1000 字符且 <=12 行 | 9/9 合格 | templates/*.html | PASS
 框架 | 纯文本版 | 9 份，无 HTML 标签，LF 换行 | 9/9 合格 | templates/*.txt | PASS
 语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
-证据 | 截图覆盖 | 9 变体 x desktop/mobile = 18 | 18 张，最小 56238 字节 | docs/screenshots/ | PASS
+证据 | 截图覆盖 | 9 变体 x desktop/mobile = 18 | 18 张，最小 56537 字节 | docs/screenshots/ | PASS
 证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=20 red=20 unexpected_green=0 | docs/checks/negative.log | PASS
 证据 | 校验用例 | 全部 PASS | TOTAL 69  PASS 69  FAIL 0 | docs/checks/test.log | PASS

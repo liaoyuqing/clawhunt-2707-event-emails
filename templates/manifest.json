@@ -137,12 +137,12 @@
         {
           "name": "event_type_label",
           "sample": "公开活动",
-          "note": "活动类型标签，公开活动填「公开活动」，会员专享填「会员专享」"
+          "note": "活动类型标签：公开活动填「公开活动」，会员专享填「会员专享」"
         },
         {
           "name": "member_note",
-          "sample": "会员专享场次需登录会员账号报名，可为同事实名报名。",
-          "note": "会员专享差异说明；公开活动传空字符串则整行隐藏"
+          "sample": "对会员与非会员同时开放，会员可优先锁定前排席位",
+          "note": "会员差异说明：公开活动写开放范围，会员专享写「需登录会员账号报名」等差异说明；与 event_type_label 组成一句"
         },
         {
           "name": "signup_url",
@@ -196,7 +196,7 @@
         },
         {
           "name": "review_window",
-          "sample": "2 个工作日内",
+          "sample": "2 个工作日",
           "note": "审核时长"
         },
         {
@@ -357,7 +357,7 @@
         },
         {
           "name": "confirm_deadline",
-          "sample": "收到通知后 12 小时内",
+          "sample": "收到通知后 12 小时",
           "note": "候补转正后的确认时限"
         },
         {
@@ -415,12 +415,12 @@
         },
         {
           "name": "review_window",
-          "sample": "2 个工作日内",
+          "sample": "2 个工作日",
           "note": "审核时长"
         },
         {
           "name": "expected_result_date",
-          "sample": "2026-03-16 前",
+          "sample": "2026-03-16",
           "note": "预计出结果日期"
         },
         {

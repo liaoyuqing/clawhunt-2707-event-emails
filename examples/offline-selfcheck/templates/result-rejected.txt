@@ -1,4 +1,4 @@
-{{recipient_name}}，感谢申请{{event_name}}。{{decision_note}}
+{{recipient_name}}，感谢您申请{{event_name}}。{{decision_note}}
 推荐 {{recommend_event_name}}（{{recommend_event_date}}）：{{recommend_event_note}}
 浏览其他活动 {{recommend_url}}｜申请状态 {{status_url}}
 退订 {{unsubscribe_url}}

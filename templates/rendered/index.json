@@ -7,8 +7,8 @@
       "subject": "邀请｜示例产业沙龙（虚构）",
       "preheader": "时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。",
       "primary_button": "立即报名",
-      "html_bytes": 901,
-      "text_bytes": 370
+      "html_bytes": 970,
+      "text_bytes": 439
     },
     {
       "id": "invite-closed-door",
@@ -16,8 +16,8 @@
       "subject": "闭门会邀请｜示例产业沙龙（虚构）",
       "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
       "primary_button": "提交申请",
-      "html_bytes": 950,
-      "text_bytes": 426
+      "html_bytes": 947,
+      "text_bytes": 423
     },
     {
       "id": "result-confirmed",
@@ -34,8 +34,8 @@
       "subject": "已进入候补｜示例产业沙龙（虚构）",
       "preheader": "您的候补序号为 7，有空位会第一时间通知。",
       "primary_button": "确认继续候补",
-      "html_bytes": 859,
-      "text_bytes": 337
+      "html_bytes": 856,
+      "text_bytes": 334
     },
     {
       "id": "result-pending",
@@ -43,8 +43,8 @@
       "subject": "申请已提交｜示例产业沙龙（虚构）",
       "preheader": "我们会在 2 个工作日内告知审核结果。",
       "primary_button": "查看申请状态",
-      "html_bytes": 856,
-      "text_bytes": 343
+      "html_bytes": 850,
+      "text_bytes": 337
     },
     {
       "id": "result-rejected",
@@ -52,8 +52,8 @@
       "subject": "关于您的申请｜示例产业沙龙（虚构）",
       "preheader": "本次席位已满，另一场活动仍可报名。",
       "primary_button": "浏览其他活动",
-      "html_bytes": 931,
-      "text_bytes": 358
+      "html_bytes": 934,
+      "text_bytes": 361
     },
     {
       "id": "reminder-24h",

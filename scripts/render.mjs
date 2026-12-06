@@ -205,7 +205,6 @@ function snapshotAll() {
   for (const variant of manifest.variants) {
     const vars = {};
     for (const x of variant.variables) vars[x.name] = x.sample;
-    if (variant.id === 'invite-general') vars.member_note = '';
     if (Object.prototype.hasOwnProperty.call(vars, 'checkin_qr_url')) vars.checkin_qr_url = '../../assets/checkin-qr-sample.png';
     const out = renderVariant(variant.id, vars, { snapshot: true });
     writeFileSync(join(outDir, variant.id + '.html'), out.html, 'utf8');
