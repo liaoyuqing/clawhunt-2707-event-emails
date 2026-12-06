@@ -78,8 +78,8 @@
         "member",
         "closed_door"
       ],
-      "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
-      "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",
+      "subject": "邀请｜示例产业沙龙（虚构）",
+      "preheader": "时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。",
       "primary_button": "立即报名",
       "trigger": {
         "event": "invitation_created",
@@ -736,8 +736,8 @@
         "member",
         "closed_door"
       ],
-      "subject": "明日 14:00 开始｜示例产业沙龙（虚构）",
-      "preheader": "签到 13:30 开放，附交通与入场须知。",
+      "subject": "明日开始｜示例产业沙龙（虚构）",
+      "preheader": "签到开放时间与交通须知见正文，二维码在下方。",
       "primary_button": "查看签到码",
       "trigger": {
         "event": "reminder_scheduled",
@@ -828,8 +828,8 @@
         "member",
         "closed_door"
       ],
-      "subject": "2 小时后开始｜示例产业沙龙（虚构）",
-      "preheader": "会场已就绪，出示二维码即可签到。",
+      "subject": "即将开始｜示例产业沙龙（虚构）",
+      "preheader": "会场已就绪，到场出示二维码即可签到。",
       "primary_button": "查看签到码",
       "trigger": {
         "event": "reminder_scheduled",

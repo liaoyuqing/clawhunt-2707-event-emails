@@ -471,6 +471,47 @@ test('AC5：所有示例值不含真实客户名与真实域名', () => {
   return 'banned=' + banned.length;
 });
 
+// 主题行与预览文本都靠变量撑起具体信息，示例文案里写死日期会跟「用变量占位」自相矛盾，
+// 而且换一场活动就得改模板；这里把所有绝对日期形态拦下来（3 月 21 日 / 2026-03-21 / 14:00）。
+const DATE_PATTERNS = [
+  /d{1,2}s*月s*d{1,2}s*日/,      // 3 月 21 日
+  /d{4}s*[-/.年]s*d{1,2}/,        // 2026-03 / 2026年3月
+  /d{1,2}s*周[一二三四五六日]/,      // 21 日（周六）
+  /d{1,2}:d{2}/,                    // 14:00
+];
+
+test('AC5：主题行与预览文本不写死绝对日期时间', () => {
+  for (const v of variants) {
+    for (const [field, text] of [['subject', v.subject], ['preheader', v.preheader]]) {
+      for (const re of DATE_PATTERNS) {
+        assert(!re.test(text), v.id + '.' + field + ' 写死了日期时间：' + text + '（命中 ' + String(re) + '）');
+      }
+      assert(!/{{/.test(text), v.id + '.' + field + ' 在主题行里塞了未渲染的变量占位：' + text);
+    }
+  }
+  return 'patterns=' + DATE_PATTERNS.length + ' variants=' + variants.length;
+});
+
+test('AC5：模板 <title> 与隐藏预览 div 与 manifest 逐字一致', () => {
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const pick = (open, close) => {
+      const a = html.indexOf(open);
+      if (a < 0) return null;
+      const b = html.indexOf(close, a + open.length);
+      if (b < 0) return null;
+      return html.slice(a + open.length, b);
+    };
+    const title = pick('<title>', '</title>');
+    assert(title !== null, v.id + ' 没有 title 标签');
+    assert(title === v.subject, v.id + ' title 与 manifest 主题行不一致：' + title);
+    const pv = pick('overflow:hidden">', '</div>');
+    assert(pv !== null, v.id + ' 缺少隐藏预览 div');
+    assert(pv === v.preheader, v.id + ' 预览 div 与 manifest 不一致：' + pv);
+  }
+  return 'title/preheader in sync';
+});
+
 // ---------- 框架：HTML 邮件技术约束 ----------
 test('框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询', () => {
   for (const v of variants) {
@@ -565,6 +606,43 @@ test('安全：head 内声明 Content-Security-Policy 且只允许 https 图片'
     assert(!/unsafe-eval/.test(m[1]), v.id + ' CSP 允许 unsafe-eval');
   }
   return 'csp=10 img-src https:';
+});
+
+test('安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符', () => {
+  const v = byId.get('result-confirmed');
+  const name = v.variables.find((x) => x.name === 'ics_filename').sample;
+  assert(!/[/]/.test(name), 'ics 文件名含路径分隔符，会被客户端当成子目录：' + name);
+  assert(!/^[a-zA-Z]:/.test(name), 'ics 文件名是绝对路径：' + name);
+  assert(/^[ -~]+$/.test(name), 'ics 文件名含非 ASCII 字符，Outlook/QQ 邮箱会乱码：' + name);
+  assert(/^[A-Za-z0-9._-]{1,64}$/.test(name), 'ics 文件名不合规（只允许字母数字点下划线连字符，最长 64）：' + name);
+  return 'ics_filename=' + name;
+});
+
+test('安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名', () => {
+  const hosts = [...ALLOWED_HOSTS];
+  assert(hosts.length > 0, '白名单为空');
+  const internal = /(^|.)(localhost|local|internal|intranet|corp|lan|home|test|dev|staging)(.|$)/;
+  for (const h of hosts) {
+    assert(!internal.test(h), '白名单含内部/环境主机名：' + h);
+    assert(/(^|.)example.(com|org)$/.test(h), '白名单含非虚构示例域，可能泄露真实域名：' + h);
+    assert(h === h.toLowerCase(), '白名单主机名未小写：' + h);
+    assert(!/^d+.d+.d+.d+$/.test(h), '白名单含裸 IP：' + h);
+  }
+  assert(!hosts.some((h) => h.startsWith('.')), '白名单含通配后缀，无法精确匹配');
+  return 'hosts=' + hosts.length + ' all *.example.com';
+});
+
+test('安全：CSP 追加 frame-ancestors / form-action / base-uri 三条防嵌入指令', () => {
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    const m = head.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    assert(m, v.id + ' 缺少 CSP meta');
+    assert(/frame-ancestors 'none'/.test(m[1]), v.id + ' CSP 未禁止被 iframe 嵌入: ' + m[1]);
+    assert(/form-action 'none'/.test(m[1]), v.id + ' CSP 未禁止表单外发: ' + m[1]);
+    assert(/base-uri 'none'/.test(m[1]), v.id + ' CSP 未锁定 base 标签: ' + m[1]);
+  }
+  return 'csp directives=3 x 10';
 });
 
 // ---------- 证据：截图与文档 ----------

@@ -16,8 +16,8 @@ AC2 | 会员专享版独立成立 | 不复用 recipient_name / highlight_* / gue
 AC3 | 提醒变体 24 小时版 | reminder_offset=24h 且 timing 写明 24 小时 | 24h / timing 命中 | templates/reminder-24h.html docs/variables.md | PASS
 AC3 | 提醒变体 2 小时版 | reminder_offset=2h 且 timing 写明 2 小时 | 2h / timing 命中 | templates/reminder-2h.html docs/variables.md | PASS
 AC3 | 两版均含交通与签到须知 | checkin_note 双版；transport_note(24h) 与 arrival_note(2h) | 2/2 含 checkin_note | templates/reminder-24h.html templates/reminder-2h.html | PASS
-AC4 | 主题行长度 | 全部 ≤ 25 字 | 10 个变体，最大 22 字 | docs/subjects.md docs/checks/test.log | PASS
-AC4 | 预览文本长度 | 全部 ≤ 40 字 | 10 个变体，最大 38 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 主题行长度 | 全部 ≤ 25 字 | 10 个变体，最大 17 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 预览文本长度 | 全部 ≤ 40 字 | 10 个变体，最大 27 字 | docs/subjects.md docs/checks/test.log | PASS
 AC4 | 触发事件与发送时机 | 10 个变体逐条写明事件名 + 条件 + 时机 | 10/10 齐全 | docs/variables.md templates/manifest.json | PASS
 AC4 | 变量清单与变量标记一致 | 双向零差异 | 10 个变体双向零差异，变量数 12-18 | scripts/check.mjs docs/variables.md | PASS
 AC5 | 示例活动名固定 | 示例产业沙龙（虚构） | 全部变体使用该名称 | templates/manifest.json | PASS
@@ -29,4 +29,4 @@ AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts
 语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
 证据 | 截图覆盖 | 10 变体 x desktop/mobile = 20 | 20 张，最小 117890 字节 | docs/screenshots/ | PASS
 证据 | 反向对照 | 全部篡改按预期变红 | SUMMARY negative=12 red=12 unexpected_green=0 | docs/checks/negative.log | PASS
-证据 | 校验用例 | 全部 PASS | TOTAL 44  PASS 44  FAIL 0 | docs/checks/test.log | PASS
+证据 | 校验用例 | 全部 PASS | TOTAL 53  PASS 53  FAIL 0 | docs/checks/test.log | PASS

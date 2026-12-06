@@ -1,22 +1,21 @@
-// node check-inline.mjs  ——  只用 node 标准库，不 import 仓库任何脚本
+// node check-inline.mjs —— 只读 templates/*.html|*.txt，不依赖 manifest.json 与仓库任何脚本
 import{readFileSync,readdirSync}from'node:fs';
-const D='templates',M=JSON.parse(readFileSync(D+'/manifest.json','utf8')),F=[];
+const D='templates',H=readdirSync(D).filter(f=>f.endsWith('.html')),F=[];
 const ok=(c,m)=>{if(!c)F.push(m)};
-ok(M.variants.length>=9,'变体数');
-for(const v of M.variants){
-  const h=readFileSync(D+'/'+v.id+'.html','utf8'),t=readFileSync(D+'/'+v.id+'.txt','utf8');
-  ok([...v.subject].length<=25,v.id+' 主题行>25');
-  ok([...v.preheader].length<=40,v.id+' 预览>40');
-  ok(v.trigger&&v.trigger.event&&v.trigger.condition&&v.timing,v.id+' 缺触发或时机');
-  const s=(h+t).match(/\{\{\w+\}\}/g).map(x=>x.slice(2,-2));
-  ok([...new Set(s)].sort().join()===v.variables.map(x=>x.name).sort().join(),v.id+' 变量不一致');
-  ok(h.includes('Content-Security-Policy'),v.id+' 缺 CSP');
-  for(const a of h.match(/<a\s[^>]*>/g))ok(a.includes('rel="noopener noreferrer"'),v.id+' 锚点缺 rel');
-  for(const i of h.match(/<img\s[^>]*>/g)||[])ok(i.includes('referrerpolicy="no-referrer"'),v.id+' 图片缺 referrerpolicy');
+ok(H.length>=9,'变体数='+H.length);
+for(const f of H){
+  const id=f.replace(/\.html$/,''),h=readFileSync(D+'/'+f,'utf8'),t=readFileSync(D+'/'+id+'.txt','utf8');
+  const sub=h.match(/<title>([^<]*)<\/title>/)[1],pre=h.match(/overflow:hidden">([^<]*)<\/div>/)[1];
+  ok([...sub].length<=25,id+' 主题行 '+[...sub].length);
+  ok([...pre].length<=40,id+' 预览 '+[...pre].length);
+  ok(h.includes("default-src 'none'")&&h.includes('frame-ancestors'),id+' CSP');
+  for(const a of h.match(/<a\s[^>]*>/g))ok(a.includes('rel="noopener noreferrer"'),id+' 锚点缺 rel');
+  for(const i of h.match(/<img\s[^>]*>/g)||[])ok(i.includes('referrerpolicy="no-referrer"'),id+' 图片缺 referrerpolicy');
+  const s=x=>[...new Set((x.match(/\{\{\w+\}\}/g)||[]).map(y=>y.slice(2,-2)))];
+  ok(s(t).every(n=>s(h).includes(n)),id+' txt 用到 html 没有的变量：'+s(t).filter(n=>!s(h).includes(n)).join(','));
 }
 const c=['html','txt'].map(e=>readFileSync(D+'/invite-closed-door.'+e,'utf8')).join();
 ok(c.includes('提交申请')&&!c.includes('立即报名'),'闭门会按钮');
 for(const w of['嘉宾','议程','guest','agenda','highlight'])ok(!c.includes(w),'闭门会含'+w);
-ok(readdirSync(D).filter(f=>f.endsWith('.txt')).length===M.variants.length,'txt 份数');
-console.log(F.length?'FAIL '+F.join(';'):'OK variants='+M.variants.length+' fails=0');
+console.log(F.length?'FAIL '+F.join(';'):'OK variants='+H.length+' fails=0');
 process.exit(F.length?1:0);

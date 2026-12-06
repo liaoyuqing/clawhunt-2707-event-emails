@@ -8,15 +8,15 @@
 
 | # | 变体 | 类别 | 适用活动类型 | 主题行 | 主按钮 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `invite-general` | ① 活动邀请 · **通用版** | 公开 + 会员专享 | 邀请｜示例产业沙龙（虚构）3 月 21 日 | 立即报名 |
+| 1 | `invite-general` | ① 活动邀请 · **通用版** | 公开 + 会员专享 | 邀请｜示例产业沙龙（虚构） | 立即报名 |
 | 2 | `invite-member` | ① 活动邀请 | 会员专享 | 会员专享｜示例产业沙龙（虚构） | 立即报名 |
 | 3 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
 | 4 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
 | 5 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
 | 6 | `result-pending` | ② 报名结果 | 全部 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
 | 7 | `result-rejected` | ② 报名结果 | 全部 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
-| 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日 14:00 开始｜示例产业沙龙（虚构） | 查看签到码 |
-| 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 2 小时后开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 8 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 9 | `reminder-2h` | ③ 开始前提醒 | 全部 | 即将开始｜示例产业沙龙（虚构） | 查看签到码 |
 | 10 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
 
 邀请分三版：**通用版 `invite-general`** 是工单「邀请 2」的第一版，公开活动与会员专享活动共用（涵盖活动名、时间地点占位、亮点 3 条 `highlight_1..3`、嘉宾称呼占位 `guest_honorific`、主按钮「立即报名」，`manifest.json` 里标 `coverage: "general"`）；`invite-member` 是会员专享的加强版（会员称呼、权益、优先席位，与通用版变量集合零交集）；`invite-closed-door` 是闭门会版（不展嘉宾议程、按钮「提交申请」）。报名结果/提醒/感谢**三种活动类型通用**，靠变量与分支文案区分，映射见下：
@@ -37,7 +37,7 @@ templates/           10 个 .html + 10 个 .txt 源模板，变量标记未替�
   rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
 scripts/
   render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
-  check.mjs          校验脚本，44 条用例，即 npm test
+  check.mjs          校验脚本，52 条用例，即 npm test
   screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
   gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
 docs/
@@ -55,7 +55,7 @@ assets/
 需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
 
 ```bash
-npm test             # 44 条校验用例，输出落 docs/checks/test.log
+npm test             # 52 条校验用例，输出落 docs/checks/test.log
 npm run render       # 重新生成 templates/rendered/
 npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
 npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
@@ -96,7 +96,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 1. 称「您」，不用「亲」「宝宝」等口语化称呼。
 2. 一句话不超过 40 字，段落不超过 3 行。
 3. 不使用「!!!」或连续感叹号，不使用「限时」「最后机会」「速抢」等催单话术。
-4. 时间写作 `14:00`，日期写作 `2026-03-21（周六）`。
+4. 正文时间写作 `14:00`，日期写作 `2026-03-21（周六）`；主题行与预览文本不写具体日期时间，改用「明日开始」「即将开始」这类相对说法，具体时间只放在正文变量里。
 5. 行动号召动词开头：立即报名 / 提交申请 / 加入日历 / 查看签到码 / 下载资料。
 6. 拒绝类文案先给结论再给理由，不指责收件人，不解释他人情况。
 7. 正文不出现价格、折扣与付款信息。
@@ -112,7 +112,7 @@ CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
 
 ## 8. 证据
 
-- 校验用例：`docs/checks/test.log`（44 条，全 PASS）
+- 校验用例：`docs/checks/test.log`（52 条，全 PASS）
 - AC 状态对照：`docs/checks/ac-states.log`，由 `npm run ac-states` 从 manifest 与两份日志生成
 - 截图：`docs/screenshots/`，10 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张
 
