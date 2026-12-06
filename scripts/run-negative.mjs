@@ -1,7 +1,7 @@
 // 反向对照：按 docs/checks/neg-cases.json 的声明破坏 manifest，
 // 在仓库的临时副本里跑 check.mjs，确认期望的断言真的由 PASS 变 FAIL；
 // 永远全绿的用例等于没有用例。脚本不读任何环境变量、不接受外部清单路径输入。
-import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -30,8 +30,8 @@ function apply(manifest, mutations) {
       v.variables.find((x) => x.name === m.name).sample = m.value;
     } else if (m.op === 'set_applicable_types') {
       v.applicable_event_types = m.value;
-    } else if (m.op === 'replace_in_file') {
-      // 文件级改动：用于证明安全用例能抓住未转义的渲染实现
+    } else if (m.op === 'replace_in_file' || m.op === 'remove_file') {
+      // 文件级改动：用于证明安全用例能抓住未转义的渲染实现 / 配置缺失时 fail-closed
       continue;
     } else {
       throw new Error('未知改动 op=' + m.op);
@@ -64,11 +64,26 @@ for (const c of specs.cases) {
     if (!src.includes(m.from)) throw new Error(c.id + ' 找不到待篡改片段: ' + m.from);
     writeFileSync(file, src.split(m.from).join(m.to), 'utf8');
   }
-  const r = spawnSync(process.execPath, [join(dir, 'scripts', 'check.mjs')], { cwd: dir, encoding: 'utf8' });
-  const hit = (r.stdout || '').split(/\r?\n/).find((l) => l.startsWith('FAIL') && l.includes(c.expect_fail));
-  const verdict = r.status !== 0 && hit ? 'RED_AS_EXPECTED' : 'STILL_GREEN_BAD';
+  // 文件级移除：把副本里的某个文件挪走（用于证明 fail-closed 生效），不需要用字符串替换伪造
+  for (const m of c.mutate) {
+    if (m.op !== 'remove_file') continue;
+    const target = join(dir, m.file);
+    if (!existsSync(target)) throw new Error(c.id + ' 待移除文件不存在: ' + m.file);
+    rmSync(target, { force: true });
+  }
+  // 两条独立命令各自取退出码与输出：check 是主回归，第二条用于验证「白名单文件缺失时渲染/审计必须拒绝工作」
+  const run = (script) => spawnSync(process.execPath, [join(dir, 'scripts', script)], { cwd: dir, encoding: 'utf8' });
+  const r = run('check.mjs');
+  const extra = c.expect_command ? run(c.expect_command) : null;
+  const combined = (r.stdout || '') + (r.stderr || '');
+  const all = combined.split(/\r?\n/);
+  const allCmd = extra ? ((extra.stdout || '') + (extra.stderr || '')).split(/\r?\n/) : [];
+  const hit = allCmd.find((l) => l.includes(c.expect_command_fail || '\u0000')) || all.find((l) => l.startsWith('FAIL') && l.includes(c.expect_fail)) || all.find((l) => l.includes(c.expect_fail));
+  const cmdText = (extra && ((extra.stdout || '') + (extra.stderr || ''))) || '';
+  const cmdOk = !c.expect_command || (extra.status !== 0 && cmdText.includes(c.expect_command_fail || c.expect_fail) && r.status !== 0);
+  const verdict = r.status !== 0 && hit && cmdOk ? 'RED_AS_EXPECTED' : 'STILL_GREEN_BAD';
   if (verdict !== 'RED_AS_EXPECTED') bad += 1;
-  console.log('CASE ' + c.id + '  exit=' + r.status + '  ' + verdict);
+  console.log('CASE ' + c.id + '  exit=' + r.status + (extra ? '  ' + c.expect_command + ' exit=' + extra.status : '') + '  ' + verdict);
   console.log('  scenario: ' + c.desc);
   if (hit) console.log('  ' + hit.trim());
   rows.push({ id: c.id, scenario: c.desc, exit: r.status, verdict, failed_line: hit ? hit.trim() : null });

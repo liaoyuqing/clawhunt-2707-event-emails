@@ -21,24 +21,30 @@ export const escapeHtml = (s) => String(s)
 //   parents   允许其任意子域，边界必须是「.」+ 父域（host.endsWith('.' + parent)），
 //             因此 events.example.com、2024.example.com 直接可用，而 example.com.evil.com 不通过
 //   ticketing 外部票务/直播等第三方主机，运营审批后追加
-// 配置文件缺失或损坏时回落到内置默认值并打 WARNING，绝不让渲染中断。
+// fail-closed：配置文件缺失、不是合法 JSON、schema 不合规（缺三个数组、主机名非法、fallback 非 https）
+// 一律抛错并让进程非 0 退出 —— 白名单坏了宁可不发送，也不静默放宽策略。
 const CONFIG = join(ROOT, 'config', 'allowed-hosts.json');
-const DEFAULT_HOSTS = { version: 1, static: ['example.com', 'www.example.com', 'events.example.com', 'forms.example.com'], parents: ['example.com'], ticketing: [], fallback_url: 'https://example.com/events/fallback' };
+const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 function loadHostPolicy() {
+  let raw;
   try {
-    const raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
-    const pick = (k) => Array.isArray(raw[k]) ? raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean) : [];
-    return {
-      static: pick('static'),
-      parents: pick('parents'),
-      ticketing: pick('ticketing'),
-      fallback_url: typeof raw.fallback_url === 'string' && raw.fallback_url ? raw.fallback_url : DEFAULT_HOSTS.fallback_url,
-      source: 'config',
-    };
+    raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
   } catch (err) {
-    console.error('WARN allowed-hosts config unreadable (' + err.code + '), using built-in defaults');
-    return { ...DEFAULT_HOSTS, static: [...DEFAULT_HOSTS.static], parents: [...DEFAULT_HOSTS.parents], ticketing: [], source: 'default' };
+    throw new Error('config/allowed-hosts.json 不可用（' + (err.code || err.message) + '），拒绝渲染（fail-closed）');
   }
+  const list = (k) => {
+    if (!Array.isArray(raw[k])) throw new Error('config/allowed-hosts.json 缺少 ' + k + ' 数组，拒绝渲染（fail-closed）');
+    return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+  };
+  const policy = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
+  for (const k of ['static', 'parents', 'ticketing']) for (const h of policy[k]) {
+    if (!HOST_RE.test(h)) throw new Error('config/allowed-hosts.json 的 ' + k + ' 含非法主机名 ' + h + '，拒绝渲染（fail-closed）');
+  }
+  if (typeof raw.fallback_url !== 'string' || !/^https:\/\//.test(raw.fallback_url))
+    throw new Error('config/allowed-hosts.json 的 fallback_url 必须是 https 绝对地址，拒绝渲染（fail-closed）');
+  policy.fallback_url = raw.fallback_url;
+  policy.source = 'config';
+  return policy;
 }
 export const HOST_POLICY = loadHostPolicy();
 // 兼容旧调用方：导出扁平集合（static + ticketing 的精确项），仅用于展示与自检

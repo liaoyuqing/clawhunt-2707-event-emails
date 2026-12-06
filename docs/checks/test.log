@@ -46,6 +46,7 @@ PASS  证据：离线自检包的 templates 副本与主目录逐字节相等（
 PASS  框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询  [html framework ok]
 PASS  框架：正文不写死真实邮箱与电话，发件信息由平台注入  [no mailto/tel]
 PASS  框架：纯文本版为 UTF-8 且不含 HTML 标签  [txt clean]
+PASS  AC-整体：10 份 HTML 共用同一段骨架，仅 title 与隐藏预览逐变体不同  [shared skeleton=33 lines, title+preheader vary x10, head chars=1911]
 PASS  安全：全部模板的主机地址都是 https 白名单链接  [href vars=12 all https]
 PASS  安全：全部外链锚点带 rel=noopener noreferrer  [anchors=37]
 PASS  安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本  [imgs=1 script=0 onhandlers=0]
@@ -53,8 +54,9 @@ PASS  安全：模板内不内置 meta 版 CSP（安全头由发送侧响应头�
 PASS  安全：静态模板独立审计（协议白名单 + 主机白名单 + 禁内联事件/表单/脚本）  [audit templates=10 hrefs=47 srcs=1 violations=0 hosts=events.example.com config=ok]
 PASS  安全：.ics 文件名是纯 ASCII 基名且不含路径分隔符  [ics_filename=example-salon-20260321.ics]
 PASS  安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名  [hosts=4 all *.example.com]
+PASS  安全：白名单配置无内置默认值，渲染与审计都 fail-closed  [no builtin fallback, both scripts fail-closed]
 PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=20]
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 58  PASS 58  FAIL 0
+TOTAL 60  PASS 60  FAIL 0

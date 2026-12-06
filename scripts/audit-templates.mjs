@@ -10,19 +10,27 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'templates');
 const CONFIG = join(ROOT, 'config', 'allowed-hosts.json');
 const BAD_PROTO = /^(javascript|data|vbscript|file):/i;
-const DEFAULTS = { static: ['example.com', 'www.example.com', 'events.example.com', 'forms.example.com'], parents: ['example.com'], ticketing: [] };
+const HOST_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
 
+// 与渲染期同源、同策略：配置缺失或不合规一律非 0 退出（fail-closed），不回落到内置默认值。
 function policy() {
+  let raw;
   try {
-    const raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
-    const pick = (k) => Array.isArray(raw[k]) ? raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean) : [];
-    return { static: pick('static'), parents: pick('parents'), ticketing: pick('ticketing') };
+    raw = JSON.parse(readFileSync(CONFIG, 'utf8'));
   } catch (err) {
-    console.error('WARN allowed-hosts config unreadable (' + err.code + '), using built-in defaults');
-    return { static: [...DEFAULTS.static], parents: [...DEFAULTS.parents], ticketing: [] };
+    console.log('FAIL audit config 不可用（' + (err.code || err.message) + '），审计中止（fail-closed）');
+    process.exit(1);
   }
+  const list = (k) => {
+    if (!Array.isArray(raw[k])) { console.log('FAIL audit config 缺少 ' + k + ' 数组（fail-closed）'); process.exit(1); }
+    return raw[k].map((x) => String(x).trim().toLowerCase()).filter(Boolean);
+  };
+  const out = { static: list('static'), parents: list('parents'), ticketing: list('ticketing') };
+  for (const k of ['static', 'parents', 'ticketing']) for (const h of out[k]) {
+    if (!HOST_RE.test(h)) { console.log('FAIL audit config 的 ' + k + ' 含非法主机名 ' + h + '（fail-closed）'); process.exit(1); }
+  }
+  return out;
 }
-
 const P = policy();
 const exact = new Set([...P.static, ...P.ticketing]);
 const isAllowed = (host) => exact.has(host) || P.parents.some((p) => host.endsWith('.' + p));
@@ -76,7 +84,7 @@ if (existsSync(manifestFile)) {
     }
   }
 }
-if (!existsSync(CONFIG)) viol.push('config/allowed-hosts.json 缺失（白名单必须外置可维护）');
+
 if (P.ticketing.length === 0) console.log('NOTE ticketing=0：外部票务/直播主机需运营审批后追加到 config/allowed-hosts.json');
 const hosts = [...seenHosts].sort().join(',');
 if (viol.length) {

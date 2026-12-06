@@ -624,6 +624,23 @@ test('框架：纯文本版为 UTF-8 且不含 HTML 标签', () => {
   return 'txt clean';
 });
 
+test('AC-整体：10 份 HTML 共用同一段骨架，仅 title 与隐藏预览逐变体不同', () => {
+  const heads = variants.map((v) => readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8').split('\n').slice(0, 33));
+  const ref = heads[0];
+  // 骨架 = 第 1-7 行、第 9-28 行（head 与 CSS）、第 30-33 行（body 与 600px 容器外壳）
+  for (const idx of [0, 1, 2, 3, 4, 5, 6]) assert(heads.every((h) => h[idx] === ref[idx]), '第 ' + (idx + 1) + ' 行跨变体不一致');
+  for (let i = 8; i <= 27; i += 1) assert(heads.every((h) => h[i] === ref[i]), '第 ' + (i + 1) + ' 行跨变体不一致');
+  for (let i = 29; i <= 32; i += 1) assert(heads.every((h) => h[i] === ref[i]), '第 ' + (i + 1) + ' 行跨变体不一致');
+  // 第 8 行是 title、第 29 行是隐藏预览，必须各自等于清单里的主题行与预览文本
+  for (let k = 0; k < variants.length; k += 1) {
+    const v = variants[k];
+    assert('<' + 'title>' + v.subject + '</' + 'title>' === heads[k][7], v.id + ' 的 title 与主题行不一致');
+    assert(heads[k][28].endsWith('>' + v.preheader + '</div>'), v.id + ' 的隐藏预览与预览文本不一致');
+  }
+  // 骨架本身必须是真文件里的真片段：第 1-33 行的字符数可与仓库自证
+  return 'shared skeleton=33 lines, title+preheader vary x' + variants.length + ', head chars=' + ref.join('\n').length;
+});
+
 // ---------- 安全：邮件模板的展示层防护 ----------
 test('安全：全部模板的主机地址都是 https 白名单链接', () => {
   const seen = new Set();
@@ -723,6 +740,17 @@ test('安全：ALLOWED_HOSTS 只含虚构示例域，不含内部主机名', () 
   }
   assert(!hosts.some((h) => h.startsWith('.')), '白名单含通配后缀，无法精确匹配');
   return 'hosts=' + hosts.length + ' all *.example.com';
+});
+
+test('安全：白名单配置无内置默认值，渲染与审计都 fail-closed', () => {
+  for (const f of ['scripts/render.mjs', 'scripts/audit-templates.mjs']) {
+    const src = readFileSync(join(ROOT, f), 'utf8');
+    assert(/fail-closed/.test(src), f + ' 未声明 fail-closed 策略');
+    assert(!/DEFAULT_HOSTS|using built-in defaults/.test(src), f + ' 仍存在内置默认白名单回落');
+  }
+  const cfg = join(ROOT, 'config', 'allowed-hosts.json');
+  assert(existsSync(cfg), '缺少 config/allowed-hosts.json');
+  return 'no builtin fallback, both scripts fail-closed';
 });
 
 // ---------- 证据：截图与文档 ----------

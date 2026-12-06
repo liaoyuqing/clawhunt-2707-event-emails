@@ -40,5 +40,8 @@ CASE neg-13-host-boundary  exit=1  RED_AS_EXPECTED
 CASE neg-14-empty-href  exit=1  RED_AS_EXPECTED
   scenario: 拆掉未登记主机的 fallback 回落（改成输出空串），空 href 用例应立刻变红
   FAIL  安全：未登记主机的链接回落到 fallback 且不产生空 href  -> 渲染结果出现空 href
+CASE neg-15-fail-closed  exit=1  audit-templates.mjs exit=1  RED_AS_EXPECTED
+  scenario: 把 config/allowed-hosts.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值
+  FAIL audit config 不可用（ENOENT），审计中止（fail-closed）
 
-SUMMARY negative=14 red=14 unexpected_green=0
+SUMMARY negative=15 red=15 unexpected_green=0

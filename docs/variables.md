@@ -6,6 +6,8 @@
 
 > **未登记主机不破链路**：渲染期遇到白名单外的主机不丢弃链接，改为输出一行 `WARN unlisted-host variant=<id> field=<name> host=<host> action=fallback` 并把该链接回落到配置里的 `fallback_url`（携带 ?ref=）——邮件照发、按钮始终有有效目标，永远不产生空 href；严格模式可用 `renderVariant(id, vars, { strictUrl: true })`。这类主机在 `npm run audit` 的静态审计阶段即 FAIL 并列出 host。
 
+> **配置缺失即拒绝工作（fail-closed）**：`config/allowed-hosts.json` 缺失、不是合法 JSON、缺 static/parents/ticketing 任一数组、主机名不合规、fallback_url 非 https —— 任一情况 `scripts/render.mjs` 与 `scripts/audit-templates.mjs` 都直接抛错 / 非 0 退出，**不存在内置默认白名单**；由反向对照 neg-15 逐次验证。
+
 > 直接把原始变量拼进 HTML 会让模板具备 stored XSS 攻击面：`{{member_org_name}}` 里一个 `<img src=x onerror=...>` 就能在收件人客户端执行。`npm test` 的对抗用例（HTTPS 协议、后缀欺骗主机、未登记主机回落、空 href、isAllowedHost 三分支）就是在守住这条线。
 
 约定：变量标记统一写作 `{{snake_case}}`；发送端必须为每个变量提供非空值，缺值会抛错而不是静默留空。

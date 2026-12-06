@@ -182,6 +182,19 @@
         }
       ],
       "expect_fail": "未登记主机的链接回落到 fallback"
+    },
+    {
+      "id": "neg-15-fail-closed",
+      "desc": "把 config/allowed-hosts.json 从副本里删掉，渲染与静态审计都必须拒绝工作并以非 0 退出（fail-closed），不允许静默回落到内置默认值",
+      "mutate": [
+        {
+          "op": "remove_file",
+          "file": "config/allowed-hosts.json"
+        }
+      ],
+      "expect_fail": "拒绝渲染（fail-closed）",
+      "expect_command": "audit-templates.mjs",
+      "expect_command_fail": "审计中止（fail-closed）"
     }
   ]
 }
