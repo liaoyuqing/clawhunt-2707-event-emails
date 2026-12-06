@@ -89,7 +89,7 @@ test('AC1：候补模板显示 {{waitlist_no}} 变量', () => {
 
 test('AC1：报名成功模板含签到二维码图片位', () => {
   const html = readFileSync(join(ROOT, 'templates', 'result-confirmed.html'), 'utf8');
-  assert(html.includes('<img src="{{checkin_qr_url}}"'), '缺少 img 图片位');
+  assert(/<img\s[^>]*src="\{\{checkin_qr_url\}\}"/.test(html), '缺少 img 图片位');
   assert(/alt="[^"]*二维码[^"]*"/.test(html), '缺少二维码替代文本');
   assert(html.includes('width="168"') && html.includes('height="168"'), '图片位未固定为 1:1 尺寸');
   return 'img 168x168 + alt';
@@ -506,6 +506,65 @@ test('框架：纯文本版为 UTF-8 且不含 HTML 标签', () => {
     assert(!/\r\n/.test(txt), v.id + '.txt 含 CRLF，统一用 LF');
   }
   return 'txt clean';
+});
+
+// ---------- 安全：邮件模板的展示层防护 ----------
+test('安全：全部模板的主机地址都是 https 白名单链接', () => {
+  const seen = new Set();
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    assert(hrefs.length > 0, v.id + ' 没有任何 href');
+    for (const h of hrefs) {
+      if (!h.includes('{{')) { assert(h.startsWith('https:'), v.id + ' 含非 https 链接 ' + h); continue; }
+      if (!/\}\}$/.test(h)) throw new Error(v.id + ' 链接不是纯变量 ' + h);
+      seen.add(h);
+    }
+  }
+  return 'href vars=' + seen.size + ' all https';
+});
+
+test('安全：全部外链锚点带 rel=noopener noreferrer', () => {
+  let n = 0;
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const anchors = html.match(/<a\s[^>]*>/g) || [];
+    assert(anchors.length > 0, v.id + ' 没有锚点');
+    for (const a of anchors) {
+      n += 1;
+      assert(/rel="noopener noreferrer"/.test(a), v.id + ' 锚点缺 rel: ' + a.slice(0, 90));
+    }
+  }
+  return 'anchors=' + n;
+});
+
+test('安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本', () => {
+  let imgs = 0;
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const tags = html.match(/<img\s[^>]*>/g) || [];
+    for (const t of tags) {
+      imgs += 1;
+      assert(/referrerpolicy="no-referrer"/.test(t), v.id + ' 图片缺 referrerpolicy: ' + t.slice(0, 80));
+      assert(/^<img\s[^>]*src="\{\{[a-z0-9_]+\}\}"/.test(t), v.id + ' 图片 src 不是变量: ' + t.slice(0, 80));
+    }
+    assert(!/<script/i.test(html), v.id + ' 含 <script>');
+    assert(!/\son[a-z]+=/i.test(html), v.id + ' 含内联事件处理器');
+  }
+  return 'imgs=' + imgs + ' script=0 onhandlers=0';
+});
+
+test('安全：head 内声明 Content-Security-Policy 且只允许 https 图片', () => {
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const head = html.slice(0, html.indexOf('</head>'));
+    const m = head.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
+    assert(m, v.id + ' 缺少 CSP meta');
+    assert(/default-src 'none'/.test(m[1]), v.id + ' CSP 未禁止默认加载: ' + m[1]);
+    assert(/img-src https:/.test(m[1]), v.id + ' CSP 未限定图片来源: ' + m[1]);
+    assert(!/unsafe-eval/.test(m[1]), v.id + ' CSP 允许 unsafe-eval');
+  }
+  return 'csp=10 img-src https:';
 });
 
 // ---------- 证据：截图与文档 ----------

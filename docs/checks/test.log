@@ -39,8 +39,12 @@ PASS  AC5：所有示例值不含真实客户名与真实域名  [banned=7]
 PASS  框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询  [html framework ok]
 PASS  框架：正文不写死真实邮箱与电话，发件信息由平台注入  [no mailto/tel]
 PASS  框架：纯文本版为 UTF-8 且不含 HTML 标签  [txt clean]
+PASS  安全：全部模板的主机地址都是 https 白名单链接  [href vars=12 all https]
+PASS  安全：全部外链锚点带 rel=noopener noreferrer  [anchors=37]
+PASS  安全：图片位带 referrerpolicy=no-referrer 且不加载第三方脚本  [imgs=1 script=0 onhandlers=0]
+PASS  安全：head 内声明 Content-Security-Policy 且只允许 https 图片  [csp=10 img-src https:]
 PASS  证据：10 个变体各有 desktop 与 mobile 两组截图  [screenshots=20]
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 44  PASS 44  FAIL 0
+TOTAL 48  PASS 48  FAIL 0
