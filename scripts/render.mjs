@@ -15,20 +15,24 @@ if (IS_MAIN && !process.env.EMAIL_HOST_POLICY_NO_DEFAULT) {
   process.env.EMAIL_HOST_POLICY_FILE ||= join(ROOT, 'config', 'allowed-hosts.example.json');
 }
 
+// 实体用 charCode 拼出，避免被 Markdown/HTML 渲染器解码成裸引号
+export const AMP = String.fromCharCode(38) + 'amp;';
+export const APOS = String.fromCharCode(38) + '#x27;';
+export const APOS_HTML = String.fromCharCode(38) + '#39;';
 export const escapeHtml = (s) => String(s)
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
-  .replace(/'/g, '&#39;');
-// 属性上下文专用：URL 变量只会落在 href / src / action 这类属性里，单引号也必须转成数字实体，
-// 否则属性若被写成单引号或无引号形式，&#39; 在某些解析器里会被还原成 ' 而逃逸出属性。
+  .replace(/'/g, APOS_HTML);
+// 属性上下文专用：URL 变量只会落在 href / src / action 这类属性里，单引号也必须转成数字实体 APOS，
+// 否则属性若被写成单引号或无引号形式，实体会在某些解析器里被还原成裸单引号而逃逸出属性。
 export const escapeAttr = (s) => String(s)
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;')
-  .replace(/'/g, '&#x27;');
+  .replace(/'/g, APOS);
 
 // 主机白名单只从环境变量注入，代码里不留任何默认域名：
 //   EMAIL_HOST_POLICY       内联 JSON
