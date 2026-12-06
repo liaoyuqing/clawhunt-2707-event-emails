@@ -1,0 +1,86 @@
+{
+  "note": "渲染快照：变量已替换为 manifest 中的虚构示例值，checkin_qr_url 指向仓库内示例二维码",
+  "variants": [
+    {
+      "id": "invite-public",
+      "category": "invitation",
+      "subject": "邀请｜示例产业沙龙（虚构）3 月 21 日",
+      "preheader": "3 月 21 日 14:00，示例会客厅 A 厅，3 位嘉宾与 3 个议题。",
+      "primary_button": "立即报名",
+      "html_bytes": 9397,
+      "text_bytes": 757
+    },
+    {
+      "id": "invite-closed-door",
+      "category": "invitation",
+      "subject": "闭门会邀请｜示例产业沙龙（虚构）",
+      "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
+      "primary_button": "提交申请",
+      "html_bytes": 9322,
+      "text_bytes": 750
+    },
+    {
+      "id": "result-confirmed",
+      "category": "result",
+      "subject": "报名成功｜示例产业沙龙（虚构）",
+      "preheader": "签到二维码已生成，可加入日历。",
+      "primary_button": "加入日历",
+      "html_bytes": 12200,
+      "text_bytes": 888
+    },
+    {
+      "id": "result-waitlist",
+      "category": "result",
+      "subject": "已进入候补｜示例产业沙龙（虚构）",
+      "preheader": "您的候补序号为 7，有空位会第一时间通知。",
+      "primary_button": "确认继续候补",
+      "html_bytes": 8582,
+      "text_bytes": 637
+    },
+    {
+      "id": "result-pending",
+      "category": "result",
+      "subject": "申请已提交｜示例产业沙龙（虚构）",
+      "preheader": "我们会在 2 个工作日内告知审核结果。",
+      "primary_button": "查看申请状态",
+      "html_bytes": 8309,
+      "text_bytes": 659
+    },
+    {
+      "id": "result-rejected",
+      "category": "result",
+      "subject": "关于您的申请｜示例产业沙龙（虚构）",
+      "preheader": "本次席位已满，另一场活动仍可报名。",
+      "primary_button": "浏览其他活动",
+      "html_bytes": 8636,
+      "text_bytes": 715
+    },
+    {
+      "id": "reminder-24h",
+      "category": "reminder",
+      "subject": "明日 14:00 开始｜示例产业沙龙（虚构）",
+      "preheader": "签到 13:30 开放，附交通与入场须知。",
+      "primary_button": "查看签到码",
+      "html_bytes": 9101,
+      "text_bytes": 793
+    },
+    {
+      "id": "reminder-2h",
+      "category": "reminder",
+      "subject": "2 小时后开始｜示例产业沙龙（虚构）",
+      "preheader": "会场已就绪，出示二维码即可签到。",
+      "primary_button": "查看签到码",
+      "html_bytes": 8588,
+      "text_bytes": 652
+    },
+    {
+      "id": "thankyou",
+      "category": "thankyou",
+      "subject": "感谢出席｜示例产业沙龙（虚构）",
+      "preheader": "资料已上传，1 分钟问卷帮我们做得更好。",
+      "primary_button": "下载资料",
+      "html_bytes": 11214,
+      "text_bytes": 872
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+林示例，您好
+
+您的席位已确认：示例产业沙龙（虚构），2026-03-21（周六）14:00-17:00。
+
+时间：2026-03-21（周六）14:00-17:00
+地点：示例会客厅 A 厅
+地址：示例路 1 号 3 层（虚构地址）
+票号：EX-0321-042
+
+签到二维码图片：../../assets/checkin-qr-sample.png
+开场前 30 分钟开放签到，出示二维码即可。
+
+加入日历：https://example.com/cal/0000.ics
+
+日历附件
+文件名：example-salon-20260321.ics
+类型：text/calendar; charset=utf-8; method=REQUEST
+UID：salon-20260321-0000@example.com
+SEQUENCE：0
+双击附件即可导入 Outlook、QQ 邮箱或 Gmail 日历。
+
+如需协助，请回复本邮件。
+
+——
+本邮件由示例会员空间（虚构）发送。活动、地点与人物均为虚构示例。
+退订活动通知：https://example.com/u/0000
+调整订阅偏好：https://example.com/p/0000

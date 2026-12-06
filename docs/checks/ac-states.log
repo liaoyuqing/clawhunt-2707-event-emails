@@ -1,0 +1,29 @@
+# AC 状态表（机器可读）
+# 字段：AC | 检查项 | 期望值 | 实测值 | 证据文件 | 结论
+# 本表与 docs/checks/test.log 由同一套脚本产生，数值来自实跑而非手填。
+
+AC1 | 报名结果变体数 | 4（confirmed / waitlisted / pending_review / rejected） | 4 | templates/result-*.html templates/manifest.json | PASS
+AC1 | 候补模板显示候补序号变量 | 出现 {{waitlist_no}} 于 HTML 与纯文本 | HTML 1 处、TXT 1 处 | templates/result-waitlist.html templates/result-waitlist.txt | PASS
+AC1 | 报名成功模板签到二维码图片位 | img src=checkin_qr_url，1:1，带 alt | 168x168，alt="签到二维码，签到台出示即可" | templates/result-confirmed.html docs/screenshots/result-confirmed-desktop.png | PASS
+AC1 | 报名成功模板 .ics 附件字段说明 | 文件名 / 类型 / UID / SEQUENCE 四项 | 4 项齐全，另有 docs/ics-attachment.md 完整字段表与示例 | templates/result-confirmed.html docs/ics-attachment.md | PASS
+AC1 | 审核未通过附其他活动推荐位 | 推荐活动名 + 时间 + 理由 + 报名链接 | 4 个变量齐全，按钮「浏览其他活动」 | templates/result-rejected.html docs/screenshots/result-rejected-desktop.png | PASS
+AC2 | 闭门会邀请按钮文案 | 提交申请 | 提交申请（manifest 与 HTML 一致） | templates/invite-closed-door.html | PASS
+AC2 | 闭门会不展示嘉宾与议程 | 0 处命中 嘉宾/议程/guest/agenda/highlight_/讲者/圆桌 | HTML 与 TXT 均 0 命中 | templates/invite-closed-door.html templates/invite-closed-door.txt | PASS
+AC2 | 闭门会变量清单不含嘉宾/亮点变量 | guest_honorific 与 highlight_1..3 均不存在 | 13 个变量，无上述 4 项 | templates/manifest.json | PASS
+AC2 | 通用邀请版保留嘉宾称呼与 3 条亮点 | guest_honorific + highlight_1..3 + 「立即报名」 | 全部存在 | templates/invite-public.html | PASS
+AC3 | 提醒变体 24 小时版 | reminder_offset=24h，写明 T-24h | 存在，timing 含「24 小时」 | templates/reminder-24h.html docs/variables.md | PASS
+AC3 | 提醒变体 2 小时版 | reminder_offset=2h，写明 T-2h | 存在，timing 含「2 小时」 | templates/reminder-2h.html docs/variables.md | PASS
+AC3 | 两版均含交通与签到须知 | checkin_note 双版；transport_note(24h) 与 arrival_note(2h) | 变量均存在且被模板引用 | templates/reminder-24h.html templates/reminder-2h.html | PASS
+AC4 | 主题行长度 | 全部 ≤ 25 字 | 最大 22 字（reminder-24h），最小 15 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 预览文本长度 | 全部 ≤ 40 字 | 最大 38 字（invite-public），最小 15 字 | docs/subjects.md docs/checks/test.log | PASS
+AC4 | 触发事件与发送时机 | 9 个变体逐条写明事件名 + 条件 + 时机 | 9/9 齐全，事件如 signup_state_changed / reminder_scheduled | docs/variables.md templates/manifest.json | PASS
+AC4 | 变量清单与变量标记一致 | 双向零差异 | 9 个变体双向零差异，变量数 12-18 | scripts/check.mjs docs/variables.md | PASS
+AC5 | 示例活动名固定 | 示例产业沙龙（虚构） | 全部变体使用该名称 | templates/manifest.json | PASS
+AC5 | 无真实联系方式 | 手机号/非 example 邮箱/座机/行政区划 0 命中 | 0 命中（4 类正则） | scripts/check.mjs | PASS
+AC5 | 无真实客户名 | 7 个客户名关键词 0 命中 | 0 命中 | scripts/check.mjs | PASS
+框架 | table 布局 + 内联样式 + 600px + 媒体查询 | 每份 HTML 均满足 | 9/9 满足，内联 style 属性 > 30 处/份 | templates/*.html | PASS
+框架 | Outlook 条件注释 | 按钮含 VML v:roundrect 与 mso 头 | 9/9 含 | templates/*.html | PASS
+框架 | 纯文本版 | 9 份，无 HTML 标签，LF 换行 | 9 份，0 标签，0 CRLF | templates/*.txt | PASS
+语气 | 无感叹号连用与催单话术 | 7 个禁词 0 命中 | 0 命中 | scripts/check.mjs | PASS
+证据 | 截图覆盖 | 9 变体 x desktop/mobile = 18 | 18 张，单张 > 8KB | docs/screenshots/ | PASS
+证据 | 反向对照 | 6 个篡改清单全部变红 | 6/6 RED_AS_EXPECTED，exit=1 | docs/checks/negative.log | PASS

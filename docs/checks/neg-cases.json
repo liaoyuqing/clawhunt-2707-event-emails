@@ -1,0 +1,80 @@
+{
+  "note": "反向对照用例：每条只声明对 manifest 的破坏性改动，run-negative.mjs 在内存里应用后喂给 check.mjs，确认对应断言由 PASS 变 FAIL。",
+  "cases": [
+    {
+      "id": "neg-1-missing-waitlist",
+      "desc": "删掉候补变体，报名结果只剩 3 种",
+      "expect_fail": "AC1：报名结果覆盖 confirmed",
+      "mutate": [
+        {
+          "op": "remove_variant",
+          "variant": "result-waitlist"
+        }
+      ]
+    },
+    {
+      "id": "neg-2-closed-door-button",
+      "desc": "闭门会按钮改回「立即报名」",
+      "expect_fail": "AC2：闭门会邀请按钮文案为「提交申请」",
+      "mutate": [
+        {
+          "op": "set_primary_button",
+          "variant": "invite-closed-door",
+          "value": "立即报名"
+        }
+      ]
+    },
+    {
+      "id": "neg-3-missing-2h",
+      "desc": "删掉 2 小时提醒，提醒只剩 1 版",
+      "expect_fail": "AC3：开始前提醒同时存在 24 小时与 2 小时版本",
+      "mutate": [
+        {
+          "op": "remove_variant",
+          "variant": "reminder-2h"
+        }
+      ]
+    },
+    {
+      "id": "neg-4-subject-too-long",
+      "desc": "主题行拉到 33 字，超过 25 字上限",
+      "expect_fail": "AC4：每个变体都有主题行且不超过 25 字",
+      "mutate": [
+        {
+          "op": "set_subject",
+          "variant": "invite-public",
+          "value": "邀请｜示例产业沙龙（虚构）3 月 21 日下午两点在示例会客厅举办"
+        }
+      ]
+    },
+    {
+      "id": "neg-5-ghost-variable",
+      "desc": "变量清单里塞一个模板没用到的变量",
+      "expect_fail": "AC4：模板里的变量标记与 manifest 变量清单逐一对应",
+      "mutate": [
+        {
+          "op": "add_variable",
+          "variant": "thankyou",
+          "value": {
+            "name": "ghost_variable",
+            "sample": "无",
+            "note": "故意声明但不使用"
+          }
+        }
+      ]
+    },
+    {
+      "id": "neg-6-real-phone",
+      "desc": "示例收件人里混入真实手机号",
+      "expect_fail": "AC5：所有示例变量值都带虚构标记",
+      "mutate": [
+        {
+          "op": "set_variable_sample",
+          "variant": "reminder-24h",
+          "name": "recipient_name",
+          "value": "张三 13800001234"
+        }
+      ]
+    }
+  ]
+}

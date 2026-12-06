@@ -1,0 +1,348 @@
+// 校验脚本：把需求里的硬约束变成可复跑断言。
+// 只读 templates/ 与 docs/，不联网；每条用例打印 PASS/FAIL 与实测值。
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// CLAWHUNT_MANIFEST 指向被篡改的清单，用于反向对照：证明校验用例真的会变红
+const manifestPath = process.env.CLAWHUNT_MANIFEST || join(ROOT, 'templates', 'manifest.json');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+if (process.env.CLAWHUNT_MANIFEST) console.log('MANIFEST_OVERRIDE ' + manifestPath);
+
+let pass = 0;
+const failures = [];
+
+function test(name, fn) {
+  try {
+    const detail = fn();
+    pass += 1;
+    console.log('PASS  ' + name + (detail ? '  [' + detail + ']' : ''));
+  } catch (err) {
+    failures.push({ name, message: err.message });
+    console.log('FAIL  ' + name + '  -> ' + err.message);
+  }
+}
+
+const assert = (cond, msg) => {
+  if (!cond) throw new Error(msg);
+};
+
+const cjkLen = (s) => [...s].length;
+
+const variants = manifest.variants;
+const byId = new Map(variants.map((v) => [v.id, v]));
+
+// ---------- 结构：变体数量与四件套齐全 ----------
+test('AC-整体：变体数不少于 9 个', () => {
+  assert(variants.length >= 9, '实际 ' + variants.length + ' 个');
+  return 'variants=' + variants.length;
+});
+
+test('AC-整体：四类邮件齐全（邀请 / 报名结果 / 提醒 / 会后感谢）', () => {
+  const need = ['invitation', 'result', 'reminder', 'thankyou'];
+  const got = [...new Set(variants.map((v) => v.category))];
+  for (const c of need) assert(got.includes(c), '缺少类别 ' + c);
+  return got.join(',');
+});
+
+test('AC-整体：每个变体都有 HTML 与纯文本两份', () => {
+  for (const v of variants) {
+    for (const ext of ['html', 'txt']) {
+      const p = join(ROOT, 'templates', v.id + '.' + ext);
+      assert(existsSync(p), '缺少文件 ' + v.id + '.' + ext);
+      assert(statSync(p).size > 200, v.id + '.' + ext + ' 过小');
+    }
+  }
+  return 'files=' + variants.length * 2;
+});
+
+// ---------- AC1：报名结果 4 种结果各有独立模板 ----------
+test('AC1：报名结果覆盖 confirmed / waitlisted / pending_review / rejected 四种', () => {
+  const results = variants.filter((v) => v.category === 'result');
+  const kinds = results.map((v) => v.result_kind).sort();
+  const need = ['confirmed', 'pending_review', 'rejected', 'waitlisted'];
+  assert(JSON.stringify(kinds) === JSON.stringify(need), '实际 ' + kinds.join(','));
+  return 'kinds=' + kinds.length;
+});
+
+test('AC1：候补模板显示 {{waitlist_no}} 变量', () => {
+  const v = byId.get('result-waitlist');
+  assert(v, '缺少 result-waitlist 变体');
+  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+  const txt = readFileSync(join(ROOT, 'templates', v.id + '.txt'), 'utf8');
+  assert(html.includes('{{waitlist_no}}'), 'HTML 缺少 {{waitlist_no}}');
+  assert(txt.includes('{{waitlist_no}}'), '纯文本缺少 {{waitlist_no}}');
+  return 'waitlist_no in html+txt';
+});
+
+test('AC1：报名成功模板含签到二维码图片位', () => {
+  const html = readFileSync(join(ROOT, 'templates', 'result-confirmed.html'), 'utf8');
+  assert(html.includes('<img src="{{checkin_qr_url}}"'), '缺少 img 图片位');
+  assert(/alt="[^"]*二维码[^"]*"/.test(html), '缺少二维码替代文本');
+  assert(html.includes('width="168"') && html.includes('height="168"'), '图片位未固定为 1:1 尺寸');
+  return 'img 168x168 + alt';
+});
+
+test('AC1：报名成功模板含 .ics 附件字段说明（文件名/类型/UID/SEQUENCE）', () => {
+  const html = readFileSync(join(ROOT, 'templates', 'result-confirmed.html'), 'utf8');
+  for (const key of ['{{ics_filename}}', 'text/calendar', '{{ics_uid}}', '{{ics_sequence}}']) {
+    assert(html.includes(key), '缺少字段 ' + key);
+  }
+  return '4 fields';
+});
+
+test('AC1：审核未通过含其他活动推荐位', () => {
+  const html = readFileSync(join(ROOT, 'templates', 'result-rejected.html'), 'utf8');
+  assert(html.includes('{{recommend_event_name}}'), '缺少推荐活动名称');
+  assert(html.includes('{{recommend_url}}'), '缺少推荐活动链接');
+  assert(variants.find((v) => v.id === 'result-rejected').primary_button === '浏览其他活动', '推荐按钮文案不符');
+  return 'recommend block';
+});
+
+// ---------- AC2：闭门会不展示嘉宾与议程，按钮为「提交申请」 ----------
+test('AC2：闭门会邀请按钮文案为「提交申请」', () => {
+  const v = byId.get('invite-closed-door');
+  assert(v, '缺少 invite-closed-door 变体');
+  assert(v.primary_button === '提交申请', 'manifest 按钮为 ' + v.primary_button);
+  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+  assert(html.includes('>提交申请<'), 'HTML 主按钮不是「提交申请」');
+  return 'primary_button=提交申请';
+});
+
+test('AC2：闭门会模板不含嘉宾与议程内容', () => {
+  const v = byId.get('invite-closed-door');
+  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+  const txt = readFileSync(join(ROOT, 'templates', v.id + '.txt'), 'utf8');
+  const banned = ['嘉宾', '议程', 'guest', 'agenda', 'highlight_', '讲者', '圆桌'];
+  for (const word of banned) {
+    assert(!html.toLowerCase().includes(word.toLowerCase()), 'HTML 命中禁用词 ' + word);
+    assert(!txt.toLowerCase().includes(word.toLowerCase()), '纯文本命中禁用词 ' + word);
+  }
+  return 'banned=' + banned.length;
+});
+
+test('AC2：闭门会模板变量清单也不含嘉宾/议程变量', () => {
+  const v = byId.get('invite-closed-door');
+  const names = v.variables.map((x) => x.name);
+  for (const bad of ['guest_honorific', 'highlight_1', 'highlight_2', 'highlight_3']) {
+    assert(!names.includes(bad), '变量清单残留 ' + bad);
+  }
+  return 'vars=' + names.length;
+});
+
+test('AC2：通用邀请版保留嘉宾称呼与 3 条亮点，按钮为「立即报名」', () => {
+  const v = byId.get('invite-public');
+  const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+  assert(v.primary_button === '立即报名', '按钮为 ' + v.primary_button);
+  for (const key of ['{{guest_honorific}}', '{{highlight_1}}', '{{highlight_2}}', '{{highlight_3}}']) {
+    assert(html.includes(key), '缺少 ' + key);
+  }
+  return 'guest + 3 highlights + 立即报名';
+});
+
+// ---------- AC3：提醒 24h 与 2h ----------
+test('AC3：开始前提醒同时存在 24 小时与 2 小时版本', () => {
+  const offsets = variants.filter((v) => v.category === 'reminder').map((v) => v.reminder_offset).sort();
+  assert(offsets.length === 2, '提醒变体数为 ' + offsets.length);
+  assert(offsets.includes('24h') && offsets.includes('2h'), '偏移量 = ' + offsets.join(','));
+  return 'offsets=' + offsets.join(',');
+});
+
+test('AC3：两版提醒都含交通与签到须知变量', () => {
+  for (const id of ['reminder-24h', 'reminder-2h']) {
+    const v = byId.get(id);
+    const names = v.variables.map((x) => x.name);
+    assert(names.includes('checkin_note'), id + ' 缺少 checkin_note');
+  }
+  const t24 = byId.get('reminder-24h').variables.map((x) => x.name);
+  assert(t24.includes('transport_note'), '24h 版缺少 transport_note（交通须知）');
+  const t2 = byId.get('reminder-2h').variables.map((x) => x.name);
+  assert(t2.includes('arrival_note'), '2h 版缺少 arrival_note（到场指引）');
+  return '24h: transport_note, 2h: arrival_note';
+});
+
+test('AC3：提醒发送时机分别写明 T-24h 与 T-2h', () => {
+  assert(/24 小时/.test(byId.get('reminder-24h').timing), '24h timing 未写明');
+  assert(/2 小时/.test(byId.get('reminder-2h').timing), '2h timing 未写明');
+  return 'timing ok';
+});
+
+// ---------- AC4：每个变体都有主题行/预览文本/变量/触发事件/时机 ----------
+test('AC4：每个变体都有主题行且不超过 25 字', () => {
+  const rows = [];
+  for (const v of variants) {
+    assert(typeof v.subject === 'string' && v.subject.length > 0, v.id + ' 缺少主题行');
+    const n = cjkLen(v.subject);
+    assert(n <= 25, v.id + ' 主题行 ' + n + ' 字，超过 25');
+    rows.push(v.id + '=' + n);
+  }
+  return rows.join(' ');
+});
+
+test('AC4：每个变体都有预览文本且不超过 40 字', () => {
+  const rows = [];
+  for (const v of variants) {
+    assert(typeof v.preheader === 'string' && v.preheader.length > 0, v.id + ' 缺少预览文本');
+    const n = cjkLen(v.preheader);
+    assert(n <= 40, v.id + ' 预览文本 ' + n + ' 字，超过 40');
+    rows.push(v.id + '=' + n);
+  }
+  return rows.join(' ');
+});
+
+test('AC4：每个变体都写明触发事件与发送时机', () => {
+  for (const v of variants) {
+    assert(v.trigger && typeof v.trigger.event === 'string' && v.trigger.event.length > 0, v.id + ' 缺少触发事件');
+    assert(v.trigger.condition && v.trigger.condition.length > 8, v.id + ' 触发条件过于简略');
+    assert(typeof v.timing === 'string' && v.timing.length > 8, v.id + ' 缺少发送时机');
+  }
+  return 'variants=' + variants.length;
+});
+
+test('AC4：每个变体的变量清单非空且字段完整', () => {
+  for (const v of variants) {
+    assert(Array.isArray(v.variables) && v.variables.length >= 5, v.id + ' 变量数量不足');
+    for (const x of v.variables) {
+      assert(typeof x.name === 'string' && /^[a-z0-9_]+$/.test(x.name), v.id + ' 变量名不合法：' + x.name);
+      assert(typeof x.sample === 'string', v.id + ' 变量 ' + x.name + ' 缺少示例值');
+      assert(typeof x.note === 'string' && x.note.length > 0, v.id + ' 变量 ' + x.name + ' 缺少说明');
+    }
+    const dup = v.variables.map((x) => x.name).filter((n, i, a) => a.indexOf(n) !== i);
+    assert(dup.length === 0, v.id + ' 变量重复：' + dup.join(','));
+  }
+  return 'min_vars=' + Math.min(...variants.map((v) => v.variables.length));
+});
+
+test('AC4：模板里的变量标记与 manifest 变量清单逐一对应（双向）', () => {
+  const detail = [];
+  for (const v of variants) {
+    const declared = new Set(v.variables.map((x) => x.name));
+    const used = new Set();
+    for (const ext of ['html', 'txt']) {
+      const body = readFileSync(join(ROOT, 'templates', v.id + '.' + ext), 'utf8');
+      for (const m of body.matchAll(/\{\{([a-z0-9_]+)\}\}/g)) used.add(m[1]);
+    }
+    for (const name of declared) assert(used.has(name), v.id + ' 声明了 ' + name + ' 但模板未使用');
+    for (const name of used) assert(declared.has(name), v.id + ' 模板用了 ' + name + ' 但清单未声明');
+    detail.push(v.id + '=' + used.size);
+  }
+  return detail.join(' ');
+});
+
+// ---------- AC5：示例数据全部虚构 ----------
+test('AC5：示例活动名固定为「示例产业沙龙（虚构）」', () => {
+  assert(manifest.demo_event.name === '示例产业沙龙（虚构）', '演示活动名 = ' + manifest.demo_event.name);
+  for (const v of variants) {
+    const hit = v.variables.some((x) => x.sample.includes('示例产业沙龙（虚构）'));
+    assert(hit, v.id + ' 未使用统一的示例活动名');
+  }
+  return 'demo_event ok';
+});
+
+test('AC5：所有示例变量值都带虚构标记且不含真实联系方式', () => {
+  const bad = [
+    /1[3-9]\d{9}/,                       // 手机号
+    /[\w.+-]+@(?!example\.com|example\.org)[\w-]+\.[a-z]{2,}/i,  // 非 example 域邮箱
+    /0\d{2,3}-\d{7,8}/,                 // 座机
+    /[\u4e00-\u9fa5]{2,}(省|市)([\u4e00-\u9fa5]{2,})(区|县)/,      // 真实行政区划
+  ];
+  for (const v of variants) {
+    for (const x of v.variables) {
+      for (const re of bad) {
+        assert(!re.test(x.sample), v.id + '.' + x.name + ' 命中真实信息模式：' + String(re));
+      }
+    }
+  }
+  return 'patterns=' + bad.length;
+});
+
+test('AC5：所有示例值不含真实客户名与真实域名', () => {
+  const banned = ['微信', '腾讯', '阿里巴巴', '字节跳动', '华为', '美团', '京东'];
+  for (const v of variants) {
+    for (const x of v.variables) {
+      for (const b of banned) assert(!x.sample.includes(b), v.id + '.' + x.name + ' 出现 ' + b);
+    }
+  }
+  return 'banned=' + banned.length;
+});
+
+// ---------- 框架：HTML 邮件技术约束 ----------
+test('框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询', () => {
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    assert(/<table role="presentation"/.test(html), v.id + ' 未用 table 布局');
+    assert(/width="600"/.test(html) && /max-width:600px/.test(html), v.id + ' 缺少 600px 固定宽');
+    assert(/@media only screen and \(max-width:600px\)/.test(html), v.id + ' 缺少移动端媒体查询');
+    assert(/<style>/.test(html) === true, v.id + ' 缺少 head 内样式块');
+    const inlineCount = (html.match(/style="/g) || []).length;
+    assert(inlineCount > 30, v.id + ' 内联样式仅 ' + inlineCount + ' 处');
+    assert(/<!--\[if mso\]>/.test(html), v.id + ' 缺少 Outlook 条件注释');
+    assert(html.includes('role="presentation"'), v.id + ' 缺少无障碍表格角色');
+  }
+  return 'html framework ok';
+});
+
+test('框架：正文不写死真实邮箱与电话，发件信息由平台注入', () => {
+  for (const v of variants) {
+    for (const ext of ['html', 'txt']) {
+      const body = readFileSync(join(ROOT, 'templates', v.id + '.' + ext), 'utf8');
+      assert(!/mailto:/i.test(body), v.id + ' 含 mailto 链接');
+      assert(!/tel:/i.test(body), v.id + '. 含 tel 链接');
+    }
+  }
+  return 'no mailto/tel';
+});
+
+test('框架：纯文本版为 UTF-8 且不含 HTML 标签', () => {
+  for (const v of variants) {
+    const txt = readFileSync(join(ROOT, 'templates', v.id + '.txt'), 'utf8');
+    assert(!/<[a-z/][^>]*>/i.test(txt), v.id + '.txt 混入 HTML 标签');
+    assert(txt.trim().length > 150, v.id + '.txt 过短');
+    assert(!/\r\n/.test(txt), v.id + '.txt 含 CRLF，统一用 LF');
+  }
+  return 'txt clean';
+});
+
+// ---------- 证据：截图与文档 ----------
+test('证据：9 个变体各有 desktop 与 mobile 两组截图', () => {
+  const dir = join(ROOT, 'docs', 'screenshots');
+  assert(existsSync(dir), '缺少 docs/screenshots');
+  for (const v of variants) {
+    for (const view of ['desktop', 'mobile']) {
+      const p = join(dir, v.id + '-' + view + '.png');
+      assert(existsSync(p), '缺少截图 ' + v.id + '-' + view + '.png');
+      assert(statSync(p).size > 8000, v.id + '-' + view + '.png 过小，可能空白');
+    }
+  }
+  return 'screenshots=' + variants.length * 2;
+});
+
+test('证据：变量说明与 .ics 说明文档存在', () => {
+  for (const p of ['docs/variables.md', 'docs/ics-attachment.md', 'docs/subjects.md', 'README.md']) {
+    assert(existsSync(join(ROOT, p)), '缺少 ' + p);
+  }
+  return 'docs ok';
+});
+
+// ---------- 语气指南 ----------
+test('语气：不使用感叹号连用与催单话术', () => {
+  const banned = ['!!!', '！！', '限时', '最后机会', '仅剩', '速抢', '手慢无'];
+  for (const v of variants) {
+    for (const ext of ['html', 'txt']) {
+      const body = readFileSync(join(ROOT, 'templates', v.id + '.' + ext), 'utf8');
+      for (const b of banned) assert(!body.includes(b), v.id + '.' + ext + ' 命中 ' + b);
+    }
+  }
+  return 'banned=' + banned.length;
+});
+
+const total = pass + failures.length;
+console.log('');
+console.log('TOTAL ' + total + '  PASS ' + pass + '  FAIL ' + failures.length);
+if (failures.length > 0) {
+  console.log('FAILED CASES:');
+  for (const f of failures) console.log('  - ' + f.name + ' :: ' + f.message);
+  process.exit(1);
+}
+process.exit(0);

@@ -1,0 +1,93 @@
+# 活动邮件模板四件套（9 个变体）
+
+会员空间平台「上线物料与语气指南」模块下的活动生命周期邮件模板。覆盖公开活动、会员专享、闭门会三种活动类型的差异，共 9 个变体，每个变体都有 HTML 与纯文本两份，另附主题行表、变量与触发事件说明、`.ics` 附件字段说明和逐变体截图。
+
+所有活动、地点、人物、地址、票号均为虚构示例值；变量标记统一写作 `{{snake_case}}`，发送端注入真实值。
+
+## 1. 变体清单
+
+| # | 变体 | 类别 | 适用活动类型 | 主题行 | 主按钮 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `invite-public` | ① 活动邀请 | 公开活动 / 会员专享 | 邀请｜示例产业沙龙（虚构）3 月 21 日 | 立即报名 |
+| 2 | `invite-closed-door` | ① 活动邀请 | 闭门会 | 闭门会邀请｜示例产业沙龙（虚构） | 提交申请 |
+| 3 | `result-confirmed` | ② 报名结果 | 全部 | 报名成功｜示例产业沙龙（虚构） | 加入日历 |
+| 4 | `result-waitlist` | ② 报名结果 | 全部 | 已进入候补｜示例产业沙龙（虚构） | 确认继续候补 |
+| 5 | `result-pending` | ② 报名结果 | 闭门会 | 申请已提交｜示例产业沙龙（虚构） | 查看申请状态 |
+| 6 | `result-rejected` | ② 报名结果 | 闭门会 / 会员专享 | 关于您的申请｜示例产业沙龙（虚构） | 浏览其他活动 |
+| 7 | `reminder-24h` | ③ 开始前提醒 | 全部 | 明日 14:00 开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 8 | `reminder-2h` | ③ 开始前提醒 | 全部 | 2 小时后开始｜示例产业沙龙（虚构） | 查看签到码 |
+| 9 | `thankyou` | ④ 会后感谢 | 全部 | 感谢出席｜示例产业沙龙（虚构） | 下载资料 |
+
+## 2. 目录结构
+
+```
+templates/           9 个 .html + 9 个 .txt 源模板，变量标记未替换
+  manifest.json      唯一事实源：变体、主题行、预览文本、变量、触发事件、时机
+  rendered/          渲染快照（变量已替换为虚构示例值），供截图与人工核对
+scripts/
+  render.mjs         用 manifest 的示例值填充变量标记，生成 rendered/
+  check.mjs          校验脚本，29 条用例，即 npm test
+  screenshot.mjs     CDP 驱动 headless Edge/Chrome，按 desktop / mobile 两种视口截图
+  gen-docs.mjs       从 manifest 生成 docs/subjects.md 与 docs/variables.md
+docs/
+  subjects.md        主题行与预览文本表（含实测字数）
+  variables.md       逐变体的变量清单、触发事件与发送时机
+  ics-attachment.md  .ics 附件字段说明与完整示例
+  screenshots/       18 张 PNG（9 变体 × desktop/mobile）
+  checks/            测试日志与 AC 状态表
+assets/
+  checkin-qr-sample.png  示例签到二维码（虚构票号）
+```
+
+## 3. 运行与测试
+
+需要 Node.js 20 以上。脚本只依赖 Node 内置模块，无第三方依赖，因此没有 `npm install` 步骤。
+
+```bash
+npm test             # 29 条校验用例，输出落 docs/checks/test.log
+npm run render       # 重新生成 templates/rendered/
+npm run screenshots  # 重新截图，需要本机有 Edge 或 Chrome
+npm run gen-docs     # 重新生成 docs/subjects.md 与 docs/variables.md
+```
+
+截图脚本默认按顺序查找 Edge 与 Chrome 的常见安装路径，也可用环境变量指定：
+
+```bash
+CLAWHUNT_BROWSER=/path/to/chrome npm run screenshots
+```
+
+## 4. 邮件框架约定
+
+- **table 布局**：全部使用 `role="presentation"` 的表格，不用 `div` 做栅格，Outlook 2016+（Windows）走 Word 渲染引擎时不会塌陷。
+- **内联样式**：所有视觉属性写在 `style` 属性上；`<style>` 只保留移动端媒体查询与少量重置。Gmail 会剥离 `<head>` 里的部分选择器。
+- **600px 固定宽**：容器 `width="600" max-width:600px`，视口不足时由媒体查询切到 100%。
+- **移动端媒体查询**：`@media only screen and (max-width:600px)` 下容器全宽、左右内边距收到 18px、主按钮由 `inline-block` 改为整行通栏、标题降一档字号。
+- **按钮**：Outlook 走 VML `v:roundrect`，其余客户端走 `<a>` 圆角背景，保证 Outlook 里也是实心圆角按钮而不是一条下划线链接。
+- **预览文本**：隐藏 div 放在 `<body>` 第一个元素，用 `font-size:1px; line-height:1px; max-height:0; opacity:0` 隐藏，不用 `display:none`（Gmail 会因此丢弃预览文本）。
+- **图片**：二维码图片位固定 168×168，带 `alt`，并设置 `display:block` 消除 Outlook 的行内间距。
+
+## 5. 语气指南
+
+写在 `templates/manifest.json` 的 `tone_guide` 字段，校验脚本会按此扫描：
+
+1. 称「您」，不用「亲」「宝宝」等口语化称呼。
+2. 一句话不超过 40 字，段落不超过 3 行。
+3. 不使用「!!!」或连续感叹号，不使用「限时」「最后机会」「速抢」等催单话术。
+4. 时间写作 `14:00`，日期写作 `2026-03-21（周六）`。
+5. 行动号召动词开头：立即报名 / 提交申请 / 加入日历 / 查看签到码 / 下载资料。
+6. 拒绝类文案先给结论再给理由，不指责收件人，不解释他人情况。
+7. 正文不出现价格、折扣与付款信息。
+
+## 6. 对接点
+
+模板本身不含业务逻辑，发送端需要提供三样东西：
+
+1. **变量值**：按 `docs/variables.md` 的清单逐项填充，空值会导致变量标记原样发出。
+2. **触发**：每个变体在 `manifest.json` 的 `trigger` 里写明事件名与条件，例如 `signup_state` 由 `pending` 变为 `confirmed` 时发 `result-confirmed`。
+3. **附件**：`result-confirmed` 需附带 `.ics`，字段与坑位见 `docs/ics-attachment.md`。
+
+## 7. 证据
+
+- 校验用例：`docs/checks/test.log`（29 条，全 PASS）
+- AC 状态对照：`docs/checks/ac-states.log`
+- 截图：`docs/screenshots/`，9 个变体各 desktop（720px 视口）与 mobile（375px 视口）两张

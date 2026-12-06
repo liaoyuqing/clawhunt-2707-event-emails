@@ -1,0 +1,23 @@
+{{recipient_name}}，您好
+
+感谢出席{{event_name}}（{{event_date}}）。{{attendance_note}}
+
+活动资料
+资料包：{{materials_url}}
+演讲材料：{{slides_url}}
+回放视频：{{video_url}}
+{{materials_expire_note}}
+
+1 分钟问卷，帮我们把下一场做得更好，截止 {{survey_deadline}}。
+填写问卷：{{survey_url}}
+
+下次活动预告
+活动：{{next_event_name}}
+时间：{{next_event_date}}
+说明：{{next_event_note}}
+查看并报名：{{next_event_url}}
+
+——
+本邮件由{{org_name}}发送。活动、地点与人物均为虚构示例。
+退订活动通知：{{unsubscribe_url}}
+调整订阅偏好：{{preferences_url}}

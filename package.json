@@ -1,0 +1,16 @@
+{
+  "name": "clawhunt-2707-event-emails",
+  "version": "1.0.0",
+  "private": true,
+  "description": "会员空间平台活动邮件模板四件套：9 个变体的 HTML 与纯文本版本",
+  "type": "module",
+  "scripts": {
+    "render": "node scripts/render.mjs",
+    "screenshots": "node scripts/screenshot.mjs",
+    "gen-docs": "node scripts/gen-docs.mjs",
+    "test": "node scripts/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
