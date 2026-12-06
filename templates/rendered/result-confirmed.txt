@@ -1,6 +1,6 @@
 林示例，报名成功
-示例产业沙龙（虚构）｜2026-03-21（周六）14:00-17:00｜示例会客厅 A 厅｜票号 EX-0321-042
-签到二维码 ../../assets/checkin-qr-sample.png｜开场前 30 分钟开放签到，出示二维码即可。
+示例产业沙龙（虚构） 2026-03-21（周六）14:00-17:00｜示例会客厅 A 厅｜票号 EX-0321-042
+签到 ../../assets/checkin-qr-sample.png｜开场前 30 分钟开放签到，出示二维码即可。
 加入日历 https://events.example.com/cal/0000.ics
-附件 example-salon-20260321.ics｜text/calendar｜UID salon-20260321-0000@example.com｜SEQUENCE 0
+example-salon-20260321.ics｜text/calendar｜UID salon-20260321-0000@example.com｜SEQUENCE 0
 退订 https://events.example.com/u/0000

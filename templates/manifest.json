@@ -69,7 +69,7 @@
   "variants": [
     {
       "id": "invite-general",
-      "title": "活动邀请 · 通用版（覆盖公开 / 会员专享 / 闭门会三类，会员专享另有独立变体）",
+      "title": "活动邀请 · 通用版（覆盖公开 / 会员专享 / 闭门会三类）",
       "category": "invitation",
       "event_type": "public",
       "coverage": "general",
