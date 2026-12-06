@@ -38,6 +38,9 @@ PASS  AC5：所有示例变量值都带虚构标记且不含真实联系方式  
 PASS  AC5：所有示例值不含真实客户名与真实域名  [banned=7]
 PASS  AC5：主题行与预览文本不写死绝对日期时间  [patterns=4 variants=9]
 PASS  AC5：模板 <title> 与隐藏预览 div 与 manifest 逐字一致  [title/preheader in sync]
+PASS  AC4：预览文本解析器与 style 声明顺序无关（乱序后取到同一文本）  [parser order independent x 9]
+PASS  AC4：预览文本无子标签且未被整块正文截断  [preheader plain text, max chars=27]
+PASS  证据：离线自检包的 templates 副本与主目录逐字节相等（防漂移）  [offline copy in sync: 19 files]
 PASS  框架：600px 宽 + table 布局 + 内联样式 + 移动端媒体查询  [html framework ok]
 PASS  框架：正文不写死真实邮箱与电话，发件信息由平台注入  [no mailto/tel]
 PASS  框架：纯文本版为 UTF-8 且不含 HTML 标签  [txt clean]
@@ -52,4 +55,4 @@ PASS  证据：每个变体各有 desktop 与 mobile 两组截图  [screenshots=
 PASS  证据：变量说明与 .ics 说明文档存在  [docs ok]
 PASS  语气：不使用感叹号连用与催单话术  [banned=7]
 
-TOTAL 53  PASS 53  FAIL 0
+TOTAL 56  PASS 56  FAIL 0

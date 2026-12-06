@@ -38,6 +38,41 @@ export function safeUrl(value) {
   return u.href;
 }
 
+// 隐藏预览文本：三步提取，每步与属性顺序无关。
+// ① /<div[^>]*>/gi 遍历所有 div 起始标签（属性顺序任意都能命中）
+// ② 取 style 值、split(';') 成声明集合，逐条 trim+小写后按「名字:值」比对
+// ③ 同时含 display:none、max-height:0、overflow:hidden 的那个起始标签即预览位，取其后到第一个 </div> 的文本
+const DIV_TAG = /<div\b([^>]*)>/gi;
+const STYLE_ATTR = /style\s*=\s*"([^"]*)"/i;
+export const styleDecls = (value) => value.split(';').map((d) => d.replace(/\s+/g, '').toLowerCase()).filter(Boolean);
+export const isHiddenPreheader = (ds) => ['display:none', 'max-height:0', 'overflow:hidden'].every((d) => ds.includes(d));
+
+export function preheaderOf(html) {
+  const re = new RegExp(DIV_TAG.source, 'gi');
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const st = STYLE_ATTR.exec(m[1]);
+    if (!st || !isHiddenPreheader(styleDecls(st[1]))) continue;
+    const from = m.index + m[0].length;
+    const to = html.indexOf('</div>', from);
+    return to < 0 ? '' : html.slice(from, to).trim();
+  }
+  return '';
+}
+
+// 自检用：把预览 div 的 style 声明逆序重排（属性顺序变了，文本内容不变）
+export function reversePreheaderStyle(html) {
+  const re = new RegExp(DIV_TAG.source, 'gi');
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const st = STYLE_ATTR.exec(m[1]);
+    if (!st || !isHiddenPreheader(styleDecls(st[1]))) continue;
+    const tag = m[0].replace(STYLE_ATTR, 'style="' + styleDecls(st[1]).reverse().join(';') + '"');
+    return html.slice(0, m.index) + tag + html.slice(m.index + m[0].length);
+  }
+  return html;
+}
+
 // 变量名以 _url 结尾，或属于 IMAGE_VARS，按 URL 处理；其余按文本
 const isUrlVar = (name) => name.endsWith('_url') || name === 'checkin_qr_url';
 const SNAPSHOT_RELATIVE = new Set(['checkin_qr_url']);

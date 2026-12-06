@@ -4,7 +4,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, safeUrl, renderVariant, ALLOWED_HOSTS } from './render.mjs';
+import { escapeHtml, safeUrl, renderVariant, ALLOWED_HOSTS, preheaderOf, reversePreheaderStyle } from './render.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -498,21 +498,55 @@ test('AC5：主题行与预览文本不写死绝对日期时间', () => {
 test('AC5：模板 <title> 与隐藏预览 div 与 manifest 逐字一致', () => {
   for (const v of variants) {
     const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
-    const pick = (open, close) => {
-      const a = html.indexOf(open);
-      if (a < 0) return null;
-      const b = html.indexOf(close, a + open.length);
-      if (b < 0) return null;
-      return html.slice(a + open.length, b);
-    };
-    const title = pick('<title>', '</title>');
-    assert(title !== null, v.id + ' 没有 title 标签');
+    const title = html.slice(html.indexOf('<title>') + 7, html.indexOf('</title>'));
+    assert(title !== '', v.id + ' 没有 title 标签');
     assert(title === v.subject, v.id + ' title 与 manifest 主题行不一致：' + title);
-    const pv = pick('overflow:hidden">', '</div>');
-    assert(pv !== null, v.id + ' 缺少隐藏预览 div');
+    const pv = preheaderOf(html);
+    assert(pv !== '', v.id + ' 缺少隐藏预览 div');
     assert(pv === v.preheader, v.id + ' 预览 div 与 manifest 不一致：' + pv);
   }
   return 'title/preheader in sync';
+});
+
+test('AC4：预览文本解析器与 style 声明顺序无关（乱序后取到同一文本）', () => {
+  let checked = 0;
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const before = preheaderOf(html);
+    const shuffled = reversePreheaderStyle(html);
+    assert(shuffled !== html, v.id + ' 未找到可逆序的预览 div');
+    assert(preheaderOf(shuffled) === before, v.id + ' 预览提取依赖 style 声明顺序：' + preheaderOf(shuffled));
+    assert(preheaderOf(shuffled) === v.preheader, v.id + ' 乱序后与 manifest 预览不一致');
+    checked += 1;
+  }
+  return 'parser order independent x ' + checked;
+});
+
+test('AC4：预览文本无子标签且未被整块正文截断', () => {
+  let maxLen = 0;
+  for (const v of variants) {
+    const html = readFileSync(join(ROOT, 'templates', v.id + '.html'), 'utf8');
+    const pv = preheaderOf(html);
+    assert(!pv.includes('<') && !pv.includes('>'), v.id + ' 预览文本含标签字符：' + pv);
+    assert(cjkLen(pv) === cjkLen(v.preheader), v.id + ' 预览长度与 manifest 不一致');
+    assert((html.match(/overflow:hidden/g) || []).length === 1, v.id + ' 隐藏预览 div 不唯一');
+    maxLen = Math.max(maxLen, cjkLen(pv));
+  }
+  return 'preheader plain text, max chars=' + maxLen;
+});
+
+test('证据：离线自检包的 templates 副本与主目录逐字节相等（防漂移）', () => {
+  const main = join(ROOT, 'templates');
+  const copy = join(ROOT, 'examples', 'offline-selfcheck', 'templates');
+  const expected = readdirSync(main).filter((f) => /\.(html|txt)$/.test(f) || f === 'manifest.json').sort();
+  const actual = readdirSync(copy).sort();
+  assert(expected.join(',') === actual.join(','), '两份文件清单不一致：' + actual.join(','));
+  for (const f of expected) {
+    const a = readFileSync(join(main, f));
+    const b = readFileSync(join(copy, f));
+    assert(a.equals(b), f + ' 副本与主目录不一致（改模板后需同步离线包）');
+  }
+  return 'offline copy in sync: ' + expected.length + ' files';
 });
 
 // ---------- 框架：HTML 邮件技术约束 ----------

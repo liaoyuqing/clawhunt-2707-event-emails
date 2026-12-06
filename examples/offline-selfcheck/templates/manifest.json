@@ -1,0 +1,934 @@
+{
+  "schema_version": "1.0",
+  "locale": "zh-CN",
+  "updated_for": "【S4-BRAND-019】活动邮件四件套 · 10 个变体",
+  "sender": {
+    "brand": "示例会员空间（虚构）",
+    "from_name": "示例会员空间 · 活动组",
+    "from_email_note": "发件域名与发件地址由发送平台配置，模板内不写死任何真实邮箱",
+    "reply_to_note": "回复地址由发送平台的 reply_to 字段注入，模板不写死"
+  },
+  "demo_event": {
+    "name": "示例产业沙龙（虚构）",
+    "series": "示例产业沙龙系列（虚构）",
+    "venue": "示例会客厅 A 厅",
+    "address": "示例路 1 号 3 层（虚构地址）",
+    "datetime": "2026-03-21（周六）14:00-17:00",
+    "organizer": "示例会员空间活动组（虚构）",
+    "recipient": "林示例（虚构）",
+    "note": "活动、地点、收件人、嘉宾称呼、票号与申请单号全部为虚构示例值"
+  },
+  "event_types": [
+    {
+      "key": "public",
+      "label": "公开活动",
+      "audience": "站外公开报名，无需会员身份",
+      "invite_button": "立即报名",
+      "shows_guests_and_agenda": true,
+      "qualification_check": "无"
+    },
+    {
+      "key": "member",
+      "label": "会员专享",
+      "audience": "仅会员企业员工，需登录会员账号报名",
+      "invite_button": "立即报名",
+      "shows_guests_and_agenda": true,
+      "qualification_check": "登录态 + 企业归属校验"
+    },
+    {
+      "key": "closed_door",
+      "label": "闭门会",
+      "audience": "限邀约制，需提交申请并人工审核",
+      "invite_button": "提交申请",
+      "shows_guests_and_agenda": false,
+      "qualification_check": "人工审核"
+    }
+  ],
+  "tone_guide": [
+    "称「您」，不使用「亲」「宝宝」等口语化称呼",
+    "一句话不超过 40 字，段落不超过 3 行",
+    "不使用「!!!」或连续感叹号，不使用「限时」「最后机会」等催单话术",
+    "时间写作 14:00，日期写作 2026-03-21（周六）",
+    "行动号召动词开头：立即报名 / 提交申请 / 加入日历 / 查看签到码 / 下载资料",
+    "拒绝类文案先给结论再给理由，不指责收件人，不解释他人情况",
+    "正文不出现价格、折扣与付款信息"
+  ],
+  "html_framework": {
+    "layout": "table 布局（role=presentation）",
+    "styling": "全部内联样式，head 内仅保留移动端媒体查询与 Outlook 字体兜底",
+    "width": "600px 固定宽度，移动端 100% 自适应",
+    "media_query": "max-width:600px 时容器 100% 宽、左右内边距收窄、按钮全宽",
+    "compatibility": [
+      "Outlook 2016+（Windows）",
+      "QQ 邮箱",
+      "Gmail"
+    ],
+    "queried_by": "scripts/check.mjs 的 html 用例"
+  },
+  "variants": [
+    {
+      "id": "invite-general",
+      "title": "活动邀请 · 通用版（公开 / 会员专享 / 闭门会共用，会员差异走 member_note）",
+      "category": "invitation",
+      "event_type": "public",
+      "coverage": "general",
+      "description": "通用版邀请：一份模板覆盖公开活动、会员专享、闭门会三类；含活动名、时间地点、亮点 3 条（highlight_1..3）、嘉宾称呼（guest_honorific）、主按钮「立即报名」。会员专享场景不另建变体，由 member_note 注入会员层级与优先窗口说明（member_priority_note 的文案），event_type_label 显示「会员专享」。闭门会场景另提供 invite-closed-door（不展示嘉宾与议程、按钮「提交申请」），本版覆盖不等于专用版失效。",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "邀请｜示例产业沙龙（虚构）",
+      "preheader": "时间地点、3 条看点与嘉宾称呼见正文，报名入口在下方。",
+      "primary_button": "立即报名",
+      "trigger": {
+        "event": "invitation_created",
+        "condition": "invitation.status 变为 sent（活动发布后由运营批量触发，或报名页「邀请同事」触达单条）"
+      },
+      "timing": "活动开始前 14 天发送首轮；活动开始前 7 天对未报名者补发 1 次，同一活动对同一收件人最多 2 封",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼，取会员档案或报名留存的姓名"
+        },
+        {
+          "name": "event_type_label",
+          "sample": "公开活动",
+          "note": "活动类型标签，公开活动填「公开活动」，会员专享填「会员专享」"
+        },
+        {
+          "name": "member_note",
+          "sample": "会员专享场次需登录会员账号报名，可为同事实名报名。",
+          "note": "会员专享差异说明；公开活动传空字符串则整行隐藏"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_series",
+          "sample": "示例产业沙龙系列（虚构）",
+          "note": "系列活动名，用于副标题"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间，含日期、星期与起止时间"
+        },
+        {
+          "name": "event_venue",
+          "sample": "示例会客厅 A 厅",
+          "note": "场地名称"
+        },
+        {
+          "name": "event_address",
+          "sample": "示例路 1 号 3 层（虚构地址）",
+          "note": "场地地址，虚构"
+        },
+        {
+          "name": "highlight_1",
+          "sample": "上下游企业面对面交流",
+          "note": "亮点第 1 条，建议 18 字以内"
+        },
+        {
+          "name": "highlight_2",
+          "sample": "3 个真实需求现场对接",
+          "note": "亮点第 2 条，建议 18 字以内"
+        },
+        {
+          "name": "highlight_3",
+          "sample": "茶歇与自由洽谈 40 分钟",
+          "note": "亮点第 3 条，建议 18 字以内"
+        },
+        {
+          "name": "guest_honorific",
+          "sample": "王工",
+          "note": "嘉宾称呼（仅显示称呼，不显示机构全称与职务）"
+        },
+        {
+          "name": "seat_note",
+          "sample": "限 60 席，额满即止。",
+          "note": "名额说明"
+        },
+        {
+          "name": "signup_url",
+          "sample": "https://events.example.com/signup/0000",
+          "note": "报名页地址，带活动与渠道参数"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明，不写真实电话与邮箱"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址，由发送平台生成"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址，由发送平台生成"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称，虚构"
+        }
+      ]
+    },
+    {
+      "id": "invite-closed-door",
+      "title": "活动邀请 · 闭门会版（不展示嘉宾与议程，按钮为提交申请）",
+      "category": "invitation",
+      "event_type": "closed_door",
+      "applicable_event_types": [
+        "closed_door"
+      ],
+      "subject": "闭门会邀请｜示例产业沙龙（虚构）",
+      "preheader": "限邀约制，需提交申请，审核通过后告知地点。",
+      "primary_button": "提交申请",
+      "trigger": {
+        "event": "invitation_created",
+        "condition": "invitation.status 变为 sent 且 invitation.access_mode 为 invite_only"
+      },
+      "timing": "活动开始前 21 天发出；申请截止后不再补发，仅对已提交申请者在审核前 1 天提醒",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "seat_note",
+          "sample": "本场限 20 席，同一企业最多 2 位。",
+          "note": "席位与人数限制说明"
+        },
+        {
+          "name": "audience_note",
+          "sample": "面向会员企业负责人及业务一号位。",
+          "note": "参会范围说明，不披露具体名单"
+        },
+        {
+          "name": "location_disclosure_note",
+          "sample": "会场位于市中心，审核通过后随确认函告知。",
+          "note": "地点披露策略说明，不写具体地址"
+        },
+        {
+          "name": "application_deadline",
+          "sample": "2026-03-14 18:00",
+          "note": "申请截止时间"
+        },
+        {
+          "name": "review_window",
+          "sample": "2 个工作日内",
+          "note": "审核时长"
+        },
+        {
+          "name": "application_url",
+          "sample": "https://events.example.com/apply/0000",
+          "note": "申请表单地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "result-confirmed",
+      "title": "报名结果 · 报名成功（含签到二维码图片位与 .ics 附件字段说明）",
+      "category": "result",
+      "result_kind": "confirmed",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "报名成功｜示例产业沙龙（虚构）",
+      "preheader": "签到二维码已生成，可加入日历。",
+      "primary_button": "加入日历",
+      "trigger": {
+        "event": "signup_state_changed",
+        "condition": "signup_state 由 pending 或 waitlisted 变为 confirmed"
+      },
+      "timing": "状态变更后 60 秒内发送；同一报名同一状态只发一次，重发需人工触发",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "event_venue",
+          "sample": "示例会客厅 A 厅",
+          "note": "场地名称"
+        },
+        {
+          "name": "event_address",
+          "sample": "示例路 1 号 3 层（虚构地址）",
+          "note": "场地地址"
+        },
+        {
+          "name": "ticket_no",
+          "sample": "EX-0321-042",
+          "note": "签到票号，与签到系统一致"
+        },
+        {
+          "name": "checkin_qr_url",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
+          "note": "签到二维码图片地址，1:1 方形，建议 480×480 以上"
+        },
+        {
+          "name": "checkin_note",
+          "sample": "开场前 30 分钟开放签到，出示二维码即可。",
+          "note": "签到须知"
+        },
+        {
+          "name": "calendar_url",
+          "sample": "https://events.example.com/cal/0000.ics",
+          "note": "在线加入日历链接，与会话内 .ics 附件同源"
+        },
+        {
+          "name": "ics_filename",
+          "sample": "example-salon-20260321.ics",
+          "note": ".ics 附件文件名（ASCII，避免客户端乱码）"
+        },
+        {
+          "name": "ics_uid",
+          "sample": "salon-20260321-0000@example.com",
+          "note": "VEVENT 的 UID，同一活动固定不变"
+        },
+        {
+          "name": "ics_sequence",
+          "sample": "0",
+          "note": "VEVENT 的 SEQUENCE，活动信息变更时递增"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "result-waitlist",
+      "title": "报名结果 · 进入候补（显示候补序号）",
+      "category": "result",
+      "result_kind": "waitlisted",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "已进入候补｜示例产业沙龙（虚构）",
+      "preheader": "您的候补序号为 7，有空位会第一时间通知。",
+      "primary_button": "确认继续候补",
+      "trigger": {
+        "event": "signup_state_changed",
+        "condition": "signup_state 由 pending 变为 waitlisted（名额已满时写入 waitlist_no）"
+      },
+      "timing": "状态变更后 60 秒内发送；候补转为 confirmed 或 expired 时另发对应结果邮件，不重复发送本模板",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "waitlist_no",
+          "sample": "7",
+          "note": "候补序号，从 1 开始的正整数，按提交时间排序"
+        },
+        {
+          "name": "queue_note",
+          "sample": "如有席位释放，将按候补序号依次通知。",
+          "note": "候补规则说明"
+        },
+        {
+          "name": "notice_window",
+          "sample": "活动前 48 小时",
+          "note": "最晚通知时间点"
+        },
+        {
+          "name": "confirm_deadline",
+          "sample": "收到通知后 12 小时内",
+          "note": "候补转正后的确认时限"
+        },
+        {
+          "name": "status_url",
+          "sample": "https://events.example.com/status/0000",
+          "note": "报名状态查询地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "result-pending",
+      "title": "报名结果 · 申请已提交待审核",
+      "category": "result",
+      "result_kind": "pending_review",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "申请已提交｜示例产业沙龙（虚构）",
+      "preheader": "我们会在 2 个工作日内告知审核结果。",
+      "primary_button": "查看申请状态",
+      "trigger": {
+        "event": "signup_state_changed",
+        "condition": "signup_state 由 draft 变为 pending_review（提交报名后进入待审核状态，三种活动类型通用；公开与会员活动仅在开启人工审核时出现）"
+      },
+      "timing": "提交成功后即时发送；审核结果出来时另发 confirmed 或 rejected 模板",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "application_no",
+          "sample": "AP-0321-018",
+          "note": "申请单号，与后台一致"
+        },
+        {
+          "name": "review_window",
+          "sample": "2 个工作日内",
+          "note": "审核时长"
+        },
+        {
+          "name": "expected_result_date",
+          "sample": "2026-03-16 前",
+          "note": "预计出结果日期"
+        },
+        {
+          "name": "materials_note",
+          "sample": "如资料不全，我们会通过本邮件联系您补充。",
+          "note": "补充材料说明"
+        },
+        {
+          "name": "status_url",
+          "sample": "https://events.example.com/status/0000",
+          "note": "申请状态查询地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "result-rejected",
+      "title": "报名结果 · 审核未通过（语气得体 + 其他活动推荐位）",
+      "category": "result",
+      "result_kind": "rejected",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "关于您的申请｜示例产业沙龙（虚构）",
+      "preheader": "本次席位已满，另一场活动仍可报名。",
+      "primary_button": "浏览其他活动",
+      "trigger": {
+        "event": "signup_state_changed",
+        "condition": "signup_state 由 submitted 或 pending_review 变为 rejected（人工审核未通过或名额不足，三种活动类型通用）"
+      },
+      "timing": "审核结论落库后 60 秒内发送；同一报名只发一次，不重复触达",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "decision_note",
+          "sample": "本场席位已满，未能为您安排。",
+          "note": "结论说明，先给结论，不指责收件人"
+        },
+        {
+          "name": "recommend_event_name",
+          "sample": "示例供应链对接会（虚构）",
+          "note": "推荐活动名称"
+        },
+        {
+          "name": "recommend_event_date",
+          "sample": "2026-04-11 14:00",
+          "note": "推荐活动时间"
+        },
+        {
+          "name": "recommend_event_note",
+          "sample": "同为主题对接，尚有余位。",
+          "note": "推荐理由，一句话"
+        },
+        {
+          "name": "recommend_url",
+          "sample": "https://events.example.com/events/0001",
+          "note": "推荐活动报名地址"
+        },
+        {
+          "name": "status_url",
+          "sample": "https://events.example.com/status/0000",
+          "note": "申请状态查询地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "reminder-24h",
+      "title": "开始前提醒 · 24 小时版（含交通与签到须知）",
+      "category": "reminder",
+      "reminder_offset": "24h",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "明日开始｜示例产业沙龙（虚构）",
+      "preheader": "签到开放时间与交通须知见正文，二维码在下方。",
+      "primary_button": "查看签到码",
+      "trigger": {
+        "event": "reminder_scheduled",
+        "condition": "signup_state 为 confirmed 且距 event_start 恰好 24 小时（定时任务每小时扫描一次）"
+      },
+      "timing": "活动开始前 24 小时（T-24h），按活动开始时间倒推，误差不超过 15 分钟",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "event_venue",
+          "sample": "示例会客厅 A 厅",
+          "note": "场地名称"
+        },
+        {
+          "name": "event_address",
+          "sample": "示例路 1 号 3 层（虚构地址）",
+          "note": "场地地址"
+        },
+        {
+          "name": "checkin_open_time",
+          "sample": "13:30",
+          "note": "签到开放时间"
+        },
+        {
+          "name": "checkin_note",
+          "sample": "出示签到二维码与本人证件即可入场。",
+          "note": "签到须知"
+        },
+        {
+          "name": "transport_note",
+          "sample": "地铁 2 号线示例站 B 口步行 6 分钟；楼下车位有限，建议绿色出行。",
+          "note": "交通须知，虚构站点"
+        },
+        {
+          "name": "ticket_no",
+          "sample": "EX-0321-042",
+          "note": "签到票号"
+        },
+        {
+          "name": "checkin_qr_url",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
+          "note": "签到二维码图片地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "reminder-2h",
+      "title": "开始前提醒 · 2 小时版（临场须知）",
+      "category": "reminder",
+      "reminder_offset": "2h",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "即将开始｜示例产业沙龙（虚构）",
+      "preheader": "会场已就绪，到场出示二维码即可签到。",
+      "primary_button": "查看签到码",
+      "trigger": {
+        "event": "reminder_scheduled",
+        "condition": "signup_state 为 confirmed 且距 event_start 恰好 2 小时（定时任务每 15 分钟扫描一次）"
+      },
+      "timing": "活动开始前 2 小时（T-2h），误差不超过 10 分钟；未签到时不再补发",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_datetime",
+          "sample": "2026-03-21（周六）14:00-17:00",
+          "note": "活动时间"
+        },
+        {
+          "name": "event_venue",
+          "sample": "示例会客厅 A 厅",
+          "note": "场地名称"
+        },
+        {
+          "name": "arrival_note",
+          "sample": "签到口在一层大堂右侧，电梯直达 3 层。",
+          "note": "到场指引"
+        },
+        {
+          "name": "checkin_note",
+          "sample": "出示签到二维码，30 秒完成签到。",
+          "note": "签到须知"
+        },
+        {
+          "name": "seat_note",
+          "sample": "座位不设编号，先到先坐。",
+          "note": "座位说明"
+        },
+        {
+          "name": "ticket_no",
+          "sample": "EX-0321-042",
+          "note": "签到票号"
+        },
+        {
+          "name": "checkin_qr_url",
+          "sample": "https://events.example.com/qr/EX-0321-042.png",
+          "note": "签到二维码图片地址"
+        },
+        {
+          "name": "contact_note",
+          "sample": "如需协助，请回复本邮件。",
+          "note": "联系说明"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    },
+    {
+      "id": "thankyou",
+      "title": "会后感谢（资料下载 + 满意度问卷 + 下次活动预告）",
+      "category": "thankyou",
+      "event_type": "public",
+      "applicable_event_types": [
+        "public",
+        "member",
+        "closed_door"
+      ],
+      "subject": "感谢出席｜示例产业沙龙（虚构）",
+      "preheader": "资料已上传，1 分钟问卷帮我们做得更好。",
+      "primary_button": "下载资料",
+      "trigger": {
+        "event": "event_ended",
+        "condition": "event.status 变为 ended 且该收件人的 attendance 为 checked_in"
+      },
+      "timing": "活动结束后次日 10:00 发送；未签到者不发，改走「未能到场」单独流程",
+      "variables": [
+        {
+          "name": "recipient_name",
+          "sample": "林示例",
+          "note": "收件人称呼"
+        },
+        {
+          "name": "event_name",
+          "sample": "示例产业沙龙（虚构）",
+          "note": "活动名称"
+        },
+        {
+          "name": "event_date",
+          "sample": "2026-03-21（周六）",
+          "note": "活动日期"
+        },
+        {
+          "name": "attendance_note",
+          "sample": "您全程参与了本场活动，感谢您的投入。",
+          "note": "出席情况说明"
+        },
+        {
+          "name": "materials_url",
+          "sample": "https://events.example.com/mat/0000",
+          "note": "资料打包下载地址，含有效期"
+        },
+        {
+          "name": "slides_url",
+          "sample": "https://events.example.com/mat/0000/slides",
+          "note": "演讲材料地址"
+        },
+        {
+          "name": "video_url",
+          "sample": "https://events.example.com/mat/0000/video",
+          "note": "回放视频地址"
+        },
+        {
+          "name": "materials_expire_note",
+          "sample": "链接 30 天内有效，过期可回复本邮件索取。",
+          "note": "下载有效期说明"
+        },
+        {
+          "name": "survey_url",
+          "sample": "https://events.example.com/s/0000",
+          "note": "满意度问卷地址，约 1 分钟"
+        },
+        {
+          "name": "survey_deadline",
+          "sample": "2026-03-28",
+          "note": "问卷截止日期"
+        },
+        {
+          "name": "next_event_name",
+          "sample": "示例供应链对接会（虚构）",
+          "note": "下次活动名称"
+        },
+        {
+          "name": "next_event_date",
+          "sample": "2026-04-11 14:00",
+          "note": "下次活动时间"
+        },
+        {
+          "name": "next_event_note",
+          "sample": "同为主题对接，已开放报名。",
+          "note": "预告说明"
+        },
+        {
+          "name": "next_event_url",
+          "sample": "https://events.example.com/events/0001",
+          "note": "下次活动报名地址"
+        },
+        {
+          "name": "unsubscribe_url",
+          "sample": "https://events.example.com/u/0000",
+          "note": "退订地址"
+        },
+        {
+          "name": "preferences_url",
+          "sample": "https://events.example.com/p/0000",
+          "note": "订阅偏好地址"
+        },
+        {
+          "name": "org_name",
+          "sample": "示例会员空间（虚构）",
+          "note": "发件方名称"
+        }
+      ]
+    }
+  ],
+  "ics_attachment": {
+    "filename_var": "{{ics_filename}}",
+    "mime_type": "text/calendar; charset=utf-8; method=REQUEST",
+    "content_disposition": "attachment; filename=\"{{ics_filename}}\"",
+    "method": "REQUEST",
+    "required_fields": [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID",
+      "BEGIN:VEVENT",
+      "UID",
+      "SEQUENCE",
+      "DTSTAMP",
+      "DTSTART",
+      "DTEND",
+      "SUMMARY",
+      "LOCATION",
+      "DESCRIPTION",
+      "STATUS:CONFIRMED",
+      "ORGANIZER",
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ],
+    "timezone": "DTSTART;TZID=Asia/Shanghai:20260321T140000",
+    "used_by": [
+      "result-confirmed"
+    ],
+    "doc": "docs/ics-attachment.md"
+  }
+}
